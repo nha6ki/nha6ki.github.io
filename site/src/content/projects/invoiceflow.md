@@ -47,7 +47,7 @@ Confirming the transcription records that a reviewer checked the invoice against
 
 On a fixed first run with five previously unused public invoices across two layout families, InvoiceFlow produced usable invoice JSON for one of the five. The report shows where the other four runs failed and which discrepancies passed automated validation on the usable output.
 
-[Read the extraction evaluation](/projects/invoiceflow/extraction-evaluation/) · [Download the field summary CSV](/projects/invoiceflow/extraction-evaluation/field-summary.csv)
+[Read the extraction evaluation](/projects/invoiceflow/extraction-evaluation/)
 
 ## Google Sheets integration
 
