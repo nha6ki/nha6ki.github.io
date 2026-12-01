@@ -55,6 +55,8 @@ A fixed first run on five previously unused public invoices from two layout fami
 
 The local application sends a confirmed record to an n8n webhook. The Google Sheets node appends or updates the row using `record_key`. The response is checked against the invoice and confirmation fields. An uncertain response is retained in the delivery history for review.
 
+[Read the English Sheets delivery and recovery report](/projects/invoiceflow/sheets-recovery/). It separates five simulated recovery cases from a read-only check of the existing Google Sheets sample register.
+
 <div class="invoice-figure" style="--figure-width:720px"><a href="/images/projects/invoiceflow/n8n-workflow.png"><img src="/images/projects/invoiceflow/n8n-workflow.png" alt="n8n workflow linking a webhook to the Google Sheets append or update node." width="560" height="275" loading="lazy"></a></div>
 
 [Open the sample Google Sheets register](https://docs.google.com/spreadsheets/d/1lMzjNoQJdlf1jaMvwN8BAMunPins4vZB73U1CruHy88/edit?usp=sharing)

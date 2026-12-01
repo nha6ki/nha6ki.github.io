@@ -1,0 +1,7 @@
+{
+  "kind": "live_read_only_historical_demo",
+  "recorded_utc": "2026-12-01T09:52:11.711Z",
+  "range": "Invoices!A1:N40",
+  "data_rows": 15,
+  "distinct_keys": 15
+}

@@ -1,0 +1,287 @@
+{
+  "environment": {
+    "mode": "mock",
+    "commit": "0e9146483549314976ad266ec0b252baab239202",
+    "start_utc": "2026-12-01T09:51:07.871679+00:00",
+    "finish_utc": "2026-12-01T09:51:10.382323+00:00",
+    "browser": "158.0.8127.0",
+    "initial_qa_count": 0,
+    "method": "independent read of mock in-memory JSON ledger",
+    "scope": "One InvoiceFlow UI server; two tabs for concurrency; live mode pauses the QA writer, mock mode blocks before the writer; the relay drops the response only after upstream HTTP 200."
+  },
+  "checkpoints": [
+    {
+      "case": "normal",
+      "phase": "normal",
+      "utc": "2026-12-01T09:51:09.344421+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "9031ac5861d582a5db29907cfc34385484539d549674c302b73806c90db76592",
+        "invoice_number": "00049909201",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245001.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "9031ac5861d582a5db29907cfc34385484539d549674c302b73806c90db76592",
+          "invoice_number": "00049909201",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245001.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    },
+    {
+      "case": "sequential",
+      "phase": "sequential_first",
+      "utc": "2026-12-01T09:51:09.532316+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "d94ffd7f6ac8cd4db327b16ea28e7766dfec641bc51403f7532d9026dc73b17e",
+        "invoice_number": "00049909202",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245002.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "d94ffd7f6ac8cd4db327b16ea28e7766dfec641bc51403f7532d9026dc73b17e",
+          "invoice_number": "00049909202",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245002.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    },
+    {
+      "case": "sequential",
+      "phase": "sequential_repeat",
+      "utc": "2026-12-01T09:51:09.592510+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "d94ffd7f6ac8cd4db327b16ea28e7766dfec641bc51403f7532d9026dc73b17e",
+        "invoice_number": "00049909202",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245002.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "d94ffd7f6ac8cd4db327b16ea28e7766dfec641bc51403f7532d9026dc73b17e",
+          "invoice_number": "00049909202",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245002.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed",
+        "confirmed"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    },
+    {
+      "case": "pause_recovery",
+      "phase": "paused_before_n8n",
+      "utc": "2026-12-01T09:51:09.781746+00:00",
+      "expected_row_count": 0,
+      "observed_row_count": 0,
+      "expected": {
+        "record_key": "7f7f4632f0c66906e273394f13b0efe8f174be9fba48ca8f2f1417527db165c2",
+        "invoice_number": "00049909203",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245003.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [],
+      "all_14_payload_fields_match": null,
+      "delivery_history_latest_first": [
+        "unknown"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "結果未確認：送信結果を確認できません。n8nとシートを確認してから再送してください。 HTTP Error 503: Service Unavailable",
+      "ui_banner": "送信結果を確認できません。n8nとシートを確認してから再送してください。 HTTP Error 503: Service Unavailable"
+    },
+    {
+      "case": "pause_recovery",
+      "phase": "restored_retry",
+      "utc": "2026-12-01T09:51:09.841866+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "7f7f4632f0c66906e273394f13b0efe8f174be9fba48ca8f2f1417527db165c2",
+        "invoice_number": "00049909203",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245003.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "7f7f4632f0c66906e273394f13b0efe8f174be9fba48ca8f2f1417527db165c2",
+          "invoice_number": "00049909203",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245003.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed",
+        "unknown"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    },
+    {
+      "case": "response_lost",
+      "phase": "write_then_lost_response",
+      "utc": "2026-12-01T09:51:10.025653+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "8e585d8bfc81ed555488d56b77b8fa923aefeb97a171902bd66ab4ac0ec0cbb7",
+        "invoice_number": "00049909204",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245004.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "8e585d8bfc81ed555488d56b77b8fa923aefeb97a171902bd66ab4ac0ec0cbb7",
+          "invoice_number": "00049909204",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245004.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "unknown"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "結果未確認：送信結果を確認できません。n8nとシートを確認してから再送してください。 Remote end closed connection without response",
+      "ui_banner": "送信結果を確認できません。n8nとシートを確認してから再送してください。 Remote end closed connection without response"
+    },
+    {
+      "case": "response_lost",
+      "phase": "response_restored_retry",
+      "utc": "2026-12-01T09:51:10.074503+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "8e585d8bfc81ed555488d56b77b8fa923aefeb97a171902bd66ab4ac0ec0cbb7",
+        "invoice_number": "00049909204",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245004.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "8e585d8bfc81ed555488d56b77b8fa923aefeb97a171902bd66ab4ac0ec0cbb7",
+          "invoice_number": "00049909204",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245004.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed",
+        "unknown"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    },
+    {
+      "case": "concurrent",
+      "phase": "concurrent_rejected_while_first_pending",
+      "utc": "2026-12-01T09:51:10.354823+00:00",
+      "expected_row_count": 0,
+      "observed_row_count": 0,
+      "expected": {
+        "record_key": "89d6a8a17c304d9681b544250d4b9fbe99624d06c4045d745648140ef40019cc",
+        "invoice_number": "00049909205",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245005.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [],
+      "all_14_payload_fields_match": null,
+      "delivery_history_latest_first": [
+        "unknown"
+      ],
+      "ui_http_status": 400,
+      "ui_result": "送信結果を確認できません。請求書を開き直すと保存済みの履歴を確認できます。",
+      "ui_banner": "送信確認が完了しませんでした：別の送信が進行中です。完了後に再試行してください。。再送前に実行履歴とシートを確認してください。"
+    },
+    {
+      "case": "concurrent",
+      "phase": "concurrent_first_completed",
+      "utc": "2026-12-01T09:51:10.381760+00:00",
+      "expected_row_count": 1,
+      "observed_row_count": 1,
+      "expected": {
+        "record_key": "89d6a8a17c304d9681b544250d4b9fbe99624d06c4045d745648140ef40019cc",
+        "invoice_number": "00049909205",
+        "issue_date": "2026-12-01",
+        "currency": "JPY",
+        "gross_total": "245005.25",
+        "payment_status": "not_approved"
+      },
+      "observed": [
+        {
+          "record_key": "89d6a8a17c304d9681b544250d4b9fbe99624d06c4045d745648140ef40019cc",
+          "invoice_number": "00049909205",
+          "issue_date": "2026-12-01",
+          "currency": "JPY",
+          "gross_total": "245005.25",
+          "payment_status": "not_approved"
+        }
+      ],
+      "all_14_payload_fields_match": true,
+      "delivery_history_latest_first": [
+        "confirmed"
+      ],
+      "ui_http_status": 200,
+      "ui_result": "送信確認済み：n8nから請求書・確認情報の一致する応答を確認しました。",
+      "ui_banner": "Google Sheetsへの送信を確認しました。"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InvoiceFlow Google Sheets Delivery and Recovery</title>
+<meta name="description" content="Five simulated InvoiceFlow recovery cases and a separate read-only Google Sheets check.">
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#152f32;background:#edf3f0}*{box-sizing:border-box}
+body{margin:0}main{max-width:1040px;margin:auto;padding:40px;background:#fff}h1,h2,h3{color:#164136;line-height:1.2}
+h1{font-size:2.2rem;margin:.2rem 0 .5rem}h2{font-size:1.4rem;margin:1.35rem 0 .55rem}h3{font-size:1.05rem;margin:.85rem 0 .35rem}
+p{margin:.35rem 0 .65rem}.eyebrow{font-size:.75rem;color:#245348;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.lead{border-left:4px solid #317c63;background:#f0f7f3;padding:.7rem .9rem;margin:.8rem 0}.small,figcaption{font-size:.83rem;color:#324e51}
+a{color:#116246;text-underline-offset:.16em}code{overflow-wrap:anywhere;font-size:.88em}blockquote{margin:.35rem 0 .55rem;padding-left:.7rem;border-left:2px solid #d4e2db}
+[lang=ja]{font-family:"Noto Sans CJK JP",system-ui,sans-serif}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vertical-align:top}th{background:#e8f3ed}ul,ol{padding-left:1.3rem;margin:.35rem 0 .6rem}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}figure{margin:0}img{display:block;height:auto;max-width:100%;border:1px solid #d1e1d8}figcaption{margin-top:.2rem}
+@media(max-width:600px){main{padding:20px}h1{font-size:1.75rem}.gallery{grid-template-columns:1fr}}
+
+.table-scroll{overflow-x:auto;margin:.65rem 0 1rem}
+.table-scroll table{min-width:460px}
+thead th{font-weight:700}
+.downloads a{display:inline-block;margin:0 1.1rem .35rem 0}
+.back{font-size:.86rem}
+</style>
+</head>
+<body><main>
+<p class="back">
+<a href="../">Back to InvoiceFlow</a>
+</p>
+<p class="eyebrow">
+InvoiceFlow · Integration evaluation · 1 December 2026
+</p>
+<h1 id="google-sheets-delivery-and-recovery">Google Sheets Delivery and
+Recovery</h1>
+<p class="lead">
+<strong>Simulated ledger: five cases passed across nine
+checkpoints.</strong> After a simulated write whose response was lost,
+the same record occupied one row before and after retry. A separate,
+read-only check of the existing Google Sheets register found <strong>15
+data rows and 15 distinct record keys</strong> in the inspected range.
+The five recovery cases were not run against live Google Sheets.
+</p>
+<h2 id="controlled-recovery-test">Controlled recovery test</h2>
+<p>On 1 December 2026, headless Chromium 158.0.8127.0 drove the real
+InvoiceFlow Review UI at <a
+href="https://github.com/nha6ki/InvoiceFlow/commit/0e9146483549314976ad266ec0b252baab239202">commit
+<code>0e91464</code></a>. A local relay injected the failures, and an
+in-memory ledger stored synthetic records by <code>record_key</code>.
+Independent reads checked how many rows matched that key and compared
+their stored values with the submitted payload. Fourteen existing sender
+and delivery UI tests also passed.</p>
+<div class="table-scroll" tabindex="0" role="region"
+aria-label="Simulated recovery results">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th scope="col">Case</th>
+<th scope="col">Review UI and recorded delivery history</th>
+<th scope="col">Independent mock read-back</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normal send</td>
+<td>Delivery confirmed; one confirmed attempt.</td>
+<td>1 row; all submitted fields matched.</td>
+</tr>
+<tr class="even">
+<td>Sequential resend</td>
+<td>Both sends confirmed; two confirmed attempts.</td>
+<td>1 → 1 row under the same key; values unchanged.</td>
+</tr>
+<tr class="odd">
+<td>Destination unavailable, then restored</td>
+<td>The relay returned HTTP 503 before the write. InvoiceFlow reported
+the result as unknown. Retry after restoration confirmed delivery; the
+unknown attempt remained in history.</td>
+<td>0 → 1 row; the stored fields matched after retry.</td>
+</tr>
+<tr class="even">
+<td>Response lost after a successful write</td>
+<td>The connection closed after the mock writer accepted the record.
+InvoiceFlow reported the result as unknown, then confirmed delivery on
+retry and retained the first attempt in history.</td>
+<td>1 row before retry and 1 afterward, with the same key and
+values.</td>
+</tr>
+<tr class="odd">
+<td>Concurrent sends for the same record</td>
+<td>Two tabs shared one InvoiceFlow server. With the first request held,
+the second was rejected with HTTP 400 and did not create a second
+attempt. The first later confirmed.</td>
+<td>0 → 1 row. Only one request reached the mock writer.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All five final reads matched the synthetic payloads, including
+invoice numbers with leading zeroes, amounts and confirmation metadata.
+No application change was needed for these simulated cases. <a
+href="./mock-checkpoints.json">Inspect the nine simulated checkpoints
+(JSON)</a> for the record keys, selected expected and observed values,
+history statuses and original UI messages.</p>
+<h2 id="read-only-google-sheets-check">Read-only Google Sheets
+check</h2>
+<p>An unformatted read of the existing sample register,
+<code>Invoices!A1:N40</code>, returned <strong>15 data rows with 15
+distinct record keys</strong> on 1 December 2026. No rows were written
+or changed in this check. A sample whose earlier delivery
+acknowledgement was unconfirmed had a matching row. The available
+records do not show which attempt wrote that row or why the
+acknowledgement was unconfirmed. This was a snapshot of the specified
+range, not a before-and-after test. <a
+href="./sheets-readback-summary.json">View the read-back summary
+(JSON)</a>.</p>
+<h2 id="what-the-results-establish">What the results establish</h2>
+<p>The mock run shows how InvoiceFlow distinguishes a confirmed delivery
+from an unknown outcome when the destination stores records by a stable
+key. The mock itself updates by key, so it cannot establish that n8n and
+Google Sheets prevent duplicates across independent writers. The
+concurrent case tested the guard on a single InvoiceFlow server, not
+simultaneous writes from separate services. A matching delivery
+acknowledgement is not a substitute for independently reading the
+destination.</p>
+<p>If a send result is unknown, check <strong>n8n execution history and
+the row in Sheets by its record key before retrying</strong>. Recovery
+against an authenticated n8n-to-Sheets test ledger remains unverified in
+this report. See the <a
+href="https://github.com/nha6ki/InvoiceFlow/blob/0e9146483549314976ad266ec0b252baab239202/docs/N8N.md">InvoiceFlow
+integration documentation</a> for the delivery workflow.</p>
+</main></body>
+</html>
