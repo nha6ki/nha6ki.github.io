@@ -11,6 +11,7 @@ interface WorkSample {
   description: string;
   artifactLabel: string;
   artifactUrl: string;
+  preview?: { url: string; alt: string };
   downloadFilename?: string;
   source?: { label: string; url: string };
   projectUrl: string;
@@ -21,6 +22,10 @@ export const workSamples: readonly WorkSample[] = [
     group: 'Data analysis & reporting',
     id: 'financial-reconciliation',
     title: 'Financial reconciliation workbook',
+    preview: {
+      url: '/images/nvidia-quarterly-cash-flow.png',
+      alt: 'NVIDIA operating cash flow, capital expenditures and free cash flow in USD millions for FY2027 Q2 and Q3',
+    },
     description: 'Follow NVIDIA’s quarterly figures from the trend sheet to the source amounts, SEC filings, and formulas behind each comparison. The English workbook also lists discrepancies and comparisons that need review.',
     artifactLabel: 'Download Excel workbook',
     artifactUrl: 'https://nha6ki.github.io/CompanyDisclosureMonitor/reports/NVDA-en.xlsx',

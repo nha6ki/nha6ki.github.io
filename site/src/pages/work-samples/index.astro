@@ -15,9 +15,14 @@ const description = 'Open sample deliverables from my research and software proj
         <h2>{group}</h2>
         <div class="sample-list">
           {workSamples.filter((sample) => sample.group === group).map((sample) => (
-            <article class="sample" id={sample.id} aria-labelledby={`${sample.id}-title`}>
+            <article class:list={['sample', { 'with-preview': sample.preview }]} id={sample.id} aria-labelledby={`${sample.id}-title`}>
               <h3 id={`${sample.id}-title`}>{sample.title}</h3>
               <p>{sample.description}</p>
+              {sample.preview && (
+                <a class="sample-preview" href={sample.preview.url} aria-label={`Open full-size preview: ${sample.preview.alt}`}>
+                  <img src={sample.preview.url} alt={sample.preview.alt} width="960" height="464" />
+                </a>
+              )}
               <div class="sample-links">
                 <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
                 {sample.source && <a class="text-link" href={sample.source.url}>{sample.source.label}</a>}
@@ -46,6 +51,38 @@ const description = 'Open sample deliverables from my research and software proj
     border: 1px solid #e8ebef;
     border-radius: 12px;
     padding: clamp(16px, 4vw, 28px);
+  }
+
+  .sample-preview {
+    display: block;
+    margin-bottom: .5rem;
+  }
+
+  .sample-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #dce3e7;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 52rem) {
+    .with-preview {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: 1.5rem;
+    }
+
+    .with-preview > :not(.sample-preview) {
+      grid-column: 1;
+    }
+
+    .sample-preview {
+      grid-area: 1 / 2 / span 3;
+      align-self: center;
+      margin: 0;
+    }
   }
 
   .sample:target {
