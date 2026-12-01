@@ -33,7 +33,7 @@ The November 19, 2026 edition covered 56 fiscal quarters across Alphabet, Amazon
 
 An analyst updating a comparison sheet can export the latest earnings to CSV. The seven companies have different fiscal calendars, so the analyst can use each company’s quarter-end date to identify the period before comparing results.
 
-A colleague preparing a briefing can use the company workbook to see which figures still need a second source. The colleague can open **Items to review**, look up the original row and period in **Sources and calculations**, and follow the link to the SEC document. For a management change mentioned in the briefing, the filing highlights provide the relevant source paragraphs. [Download the NVIDIA workbook (Excel)](https://nha6ki.github.io/CompanyDisclosureMonitor/reports/NVDA-en.xlsx)
+A colleague preparing a briefing can use the company workbook to see which figures still need a second source. The colleague can open **Items to review**, look up the original row and period in **Sources and calculations**, and follow the link to the SEC document. For a management change mentioned in the briefing, the filing highlights provide the relevant source paragraphs. [View the NVIDIA sample workbook in Google Sheets](https://docs.google.com/spreadsheets/d/1jJEGM2Xav8CyqLoVErLYs0O7iBxNG9DY/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true)
 
 ## Reconstructing NVIDIA’s fourth-quarter operating income
 

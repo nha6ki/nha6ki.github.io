@@ -31,7 +31,7 @@ The browser demo includes 15 sample invoices. Open one, compare the invoice fiel
 
 Start with **Big Corp** to see how a discount appears in the export. The CSV keeps the −€10 discount on its own row and leaves unit prices blank because the invoice shows line amounts but no separate unit prices. Try **NI57721** for a Japanese invoice, or **Azure Interior** for grouped line items and quantities that include units. Source and license details appear next to each document.
 
-<a href="/projects/invoiceflow/review/big-corp-invoice-lines.csv" download>Download the Big Corp line-item CSV</a> · [View the source invoice (PDF)](/projects/invoiceflow/review/sample-11.pdf)
+[View the Big Corp line items in Google Sheets](https://docs.google.com/spreadsheets/d/1QcNdaTs3__prvDHHKnmFULmLnyEwGaDn6pMWXKfOXdU/edit?usp=sharing) · [View the source invoice (PDF)](/projects/invoiceflow/review/sample-11.pdf)
 
 The demo starts from saved extraction results. You can edit, confirm and export records in the browser; reloading resets your changes. The Sheets panel displays saved delivery history. Live extraction and sending are available in the local application.
 
