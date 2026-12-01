@@ -20,7 +20,7 @@ const description = 'Browse a financial workbook, findings from a Japanese surve
               <p>{sample.description}</p>
               {sample.preview && (
                 <a class="sample-preview" href={sample.preview.url} aria-label={`Open full-size preview: ${sample.preview.alt}`}>
-                  <img src={sample.preview.url} alt={sample.preview.alt} width="960" height="464" />
+                  <img src={sample.preview.url} alt={sample.preview.alt} width={sample.preview.width} height={sample.preview.height} />
                 </a>
               )}
               <div class="sample-links">
