@@ -32,4 +32,12 @@ export const workSamples: readonly WorkSample[] = [
     artifactUrl: 'https://nha6ki.github.io/demos/web-regression/en/WC-07.html',
     projectUrl: '/projects/web-regression/',
   },
+  {
+    id: 'shopify-checkout-qa',
+    title: 'Shopify checkout QA report',
+    description: 'Follow a guest checkout from a declined test payment to a successful retry with express shipping. Compare the updated shipping charge and total with the order saved in Shopify.',
+    artifactLabel: 'View Shopify QA report',
+    artifactUrl: 'https://nha6ki.github.io/demos/web-regression/en/SH-18.html',
+    projectUrl: '/projects/web-regression/',
+  },
 ];
