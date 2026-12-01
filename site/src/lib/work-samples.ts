@@ -63,4 +63,12 @@ export const workSamples: readonly WorkSample[] = [
     artifactUrl: '/projects/invoiceflow/localization-qa/',
     projectUrl: '/projects/invoiceflow/',
   },
+  {
+    id: 'invoice-workflow-recovery-qa',
+    title: 'Invoice workflow recovery QA',
+    description: 'I tested five delivery and recovery scenarios using a simulated invoice register. When a write succeeded but its response was lost, I verified that retrying left exactly one row for the invoice.',
+    artifactLabel: 'View recovery QA report',
+    artifactUrl: 'https://nha6ki.github.io/projects/invoiceflow/sheets-recovery/',
+    projectUrl: '/projects/invoiceflow/',
+  },
 ];
