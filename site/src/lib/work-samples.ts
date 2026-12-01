@@ -27,10 +27,10 @@ export const workSamples: readonly WorkSample[] = [
       alt: 'NVIDIA operating cash flow, capital expenditures and free cash flow in USD millions for FY2027 Q2 and Q3',
     },
     description: 'Compare quarterly earnings across seven U.S. companies, then open the NVIDIA workbook to trace individual figures to SEC filings and review discrepancies.',
-    artifactLabel: 'Compare earnings across 7 companies',
-    artifactUrl: 'https://nha6ki.github.io/CompanyDisclosureMonitor/?lang=en',
+    artifactLabel: 'Open 7-company comparison in Google Sheets',
+    artifactUrl: 'https://docs.google.com/spreadsheets/d/1Y2_C-v2ozsphdxl61xpaKRue0zeVbjqG/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
     source: {
-      label: 'Open NVIDIA workbook in Google Sheets',
+      label: 'Open NVIDIA reconciliation workbook',
       url: 'https://docs.google.com/spreadsheets/d/1jJEGM2Xav8CyqLoVErLYs0O7iBxNG9DY/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
     },
     projectUrl: '/projects/company-disclosure-monitor/',
