@@ -57,7 +57,7 @@ The local app sends confirmed records through n8n, which uses a stable record ke
 
 [Open the sample Google Sheets register](https://docs.google.com/spreadsheets/d/1lMzjNoQJdlf1jaMvwN8BAMunPins4vZB73U1CruHy88/edit?usp=sharing)
 
-### Delivery and recovery evaluation
+## Delivery and recovery evaluation
 
 Five simulated recovery scenarios passed. In the lost-response test, the simulated write completed and retrying left one row under the same key. In a separate read-only check, the inspected range of the existing Google Sheets register contained 15 rows with 15 distinct keys.
 
