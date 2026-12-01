@@ -23,8 +23,8 @@ This project uses Playwright to check how ten web applications handle changes to
 
 **Shopify · 21 tests.** These cases follow a purchase from the storefront to the order saved by the store. Three examples show what the tests compare:
 
-- [Recover from a declined payment](/demos/web-regression/en/SH-12.html). The guest retries in the same checkout, then the test uses the confirmation number to find the paid order.
-- [Change shipping before retrying](/demos/web-regression/en/SH-16.html). The order records $15 express shipping and a $45 total after the buyer switches from standard delivery.
+- [Recover from a declined payment](/demos/web-regression/en/SH-16.html). The guest retries in the same checkout, then the test uses the confirmation number to find the paid order.
+- [Change shipping before retrying](/demos/web-regression/en/SH-18.html). The order records $15 express shipping and a $45 total after the buyer switches from standard delivery.
 - [Fulfill a personalized order](/demos/web-regression/en/SH-20.html). The store receives separate instructions for two blue notebooks engraved ALPHA and one engraved BRAVO.
 
 [Browse all 21 Shopify tests by workflow](/demos/web-regression/en/overview.html#app-shopify).
