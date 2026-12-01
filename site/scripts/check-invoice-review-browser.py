@@ -1,4 +1,5 @@
 """Exercise the built Invoice Review page with its real browser worker."""
+import csv
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -15,27 +16,37 @@ CDN = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 
 def check(page, english=False):
     expect(page.locator('header button[onclick="load()"]')).to_have_count(0)
-    needs_review = "Matching needs review" if english else "照合要確認"
     expect(page.locator("#queue tr")).to_have_count(15, timeout=60_000)
     for supplier, number, media in [('Joe Shmoe', 8, 'pdf'), ('Sparksuite, Inc.', 9, 'pdf'), ('NI57721', 10, 'png'), ('Big Corp',11,'pdf'), ('Test Company',12,'pdf'), ('famoser GmbH',13,'pdf'), ('Sammy Maystone',14,'pdf'), ('Azure Interior',15,'pdf')]:
         page.locator('#queue tr').filter(has_text=supplier).get_by_role('button').click()
-        expect(page.locator('#public-source-info')).to_contain_text(('Saved Qwen' if number >= 11 else 'manually transcribed') if english else ('Qwen' if number >= 11 else '手作業'))
         original = page.locator('#source-image' if media == 'png' else '#pdf')
         expect(original).to_have_attribute('src', f'./sample-{number}.{media}')
+        provenance = {
+            True: ("Input values: extracted by Qwen", "入力値の作成方法：Qwenで抽出"),
+            False: ("Input values: manually transcribed", "入力値の作成方法：手作業で転記"),
+        }[number >= 11]
+        expect(page.locator('#public-source-info strong')).to_have_text(provenance[0 if english else 1])
         response = page.request.get(original.evaluate('e => e.src'))
         assert response.ok
         assert response.body().startswith(b'\x89PNG' if media == 'png' else b'%PDF-')
     page.locator('#queue tr').filter(has_text='Big Corp').get_by_role('button').click()
+    expect(page.locator('#pdf')).to_have_attribute('src', './sample-11.pdf')
     page.locator('#actor').fill('Browser test')
     page.locator('#note').fill('Test confirmation, not payment approval')
     page.locator('#source-checked').check()
     if page.locator('#exceptions-checked').is_visible():
         page.locator('#exceptions-checked').check()
-    with page.expect_download() as downloading:
+    # Reopening the original PDF may also emit a download in headless Chromium.
+    with page.expect_download(
+        predicate=lambda item: item.suggested_filename == 'invoice-11-confirmed-transcription.csv'
+    ) as downloading:
         page.locator('#confirm-transcription').click()
     expect(page.locator('#workflow-states')).to_contain_text('Transcription confirmed' if english else '転記確認済み')
-    downloaded = Path(downloading.value.path()).read_text(encoding='utf-8-sig')
-    assert 'not_approved' in downloaded and 'transcription_status' in downloaded
+    with Path(downloading.value.path()).open(encoding='utf-8-sig', newline='') as exported:
+        rows = list(csv.DictReader(exported))
+    assert len(rows) == 2 and all(row['invoice_number'] == '1' and row['supplier'] == 'Big Corp'
+                                 and row['transcription_status'] == 'confirmed'
+                                 and row['payment_status'] == 'not_approved' for row in rows), rows
     page.locator('#lines tr').first.locator('[data-key="item"]').fill('Test edit')
     expect(page.locator('#confirm-transcription')).to_be_enabled()
     correction = page.locator("#queue tr").filter(has_text="F202600025")

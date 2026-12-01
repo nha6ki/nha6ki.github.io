@@ -33,7 +33,7 @@ input{width:100%}label{display:block;font-size:13px;color:#526963}select{max-wid
 <section class="review-summary" tabindex="-1" id="summary" hidden><h2 id="summary-title">Review status</h2><div id="workflow-states"></div></section><div class="split"><section class="pdf-panel"><p id="pdfnote" class="muted" hidden></p><iframe class="pdf" title="Source invoice" id="pdf"></iframe><img id="source-image" alt="Source invoice" style="max-width:100%;height:auto" hidden></section>
 <div><section><h2 id="title">Review the source and transcription</h2><p class="muted">Compare the source with the fields, correct any errors, then select Confirm and export CSV.</p><div id="fields" class="fields"></div>
 <section id="structure" hidden><h3>Original extracted line structure</h3><p>Missing extracted values are shown as —.</p><div id="structure-table" class="scroll"></div></section><h3>Invoice lines</h3><div class="scroll"><table><thead><tr><th>Line ID</th><th>Item name</th><th>Quantity</th><th>Unit price (excl. tax)</th><th>Line amount (excl. tax)</th></tr></thead><tbody id="lines"></tbody></table></div>
-<section id="transcription-panel"><h3>Confirm and export the transcription</h3><p>Check that the transcription matches the source. This is not payment approval or tax validation. Leave unprinted values missing rather than guessing.</p><div id="transcription-checks"></div><label>Reviewer<input id="actor" autocomplete="name"></label><label>Review and correction notes<textarea id="note" placeholder="What you checked, reasons for corrections, and remaining limitations"></textarea></label><label><input type="checkbox" id="source-checked" style="width:auto"> I compared the input with the source document</label><label><input type="checkbox" id="exceptions-checked" style="width:auto"> I checked the warnings and recorded any necessary details in the notes.</label><div class="toolbar"><button class="primary" id="confirm-transcription">Confirm and export CSV</button></div><p class="muted">Any changes are saved in the history, your confirmation is recorded, and CSV is exported.</p></section><section id="delivery-panel" hidden><h2>Google Sheets delivery</h2><p class="muted">Send the details checked against the source. Confirm again after editing. Sending the same invoice updates its existing row.</p><button id="sheets-send" class="primary" disabled aria-describedby="delivery-mode"></button> <small id="delivery-mode" class="muted">Sending is available in the local app.</small><p id="sheets-result" role="status" aria-live="polite"></p><details id="delivery-log"><summary>Delivery history (latest 20 attempts)</summary><div id="sheets-history" class="scroll"></div><a href="https://docs.google.com/spreadsheets/d/1lMzjNoQJdlf1jaMvwN8BAMunPins4vZB73U1CruHy88/edit">Open spreadsheet</a></details></section></section><details><summary>Original extraction, normalization, corrections and approvals</summary><pre id="history"></pre></details></div></div></div>
+<section id="transcription-panel"><h3>Confirm and export the transcription</h3><p>Check that the transcription matches the source. This is not payment approval or tax validation. Leave unprinted values missing rather than guessing.</p><div id="transcription-checks"></div><p id="saved-confirmation-note" class="muted" hidden>If you export without changing the invoice fields, the CSV uses the saved reviewer and notes. Edits to the reviewer and notes alone are not saved.</p><label>Reviewer<input id="actor" autocomplete="name"></label><label>Review and correction notes<textarea id="note" placeholder="What you checked, reasons for corrections, and remaining limitations"></textarea></label><label><input type="checkbox" id="source-checked" style="width:auto"> I compared the input with the source document</label><label><input type="checkbox" id="exceptions-checked" style="width:auto"> I checked the warnings and recorded any necessary details in the notes.</label><div class="toolbar"><button class="primary" id="confirm-transcription">Confirm and export CSV</button></div><p class="muted">Any changes are saved in the history, your confirmation is recorded, and CSV is exported.</p></section><section id="delivery-panel" hidden><h2>Google Sheets delivery</h2><p class="muted">Send the details checked against the source. Confirm again after editing. Sending the same invoice updates its existing row.</p><button id="sheets-send" class="primary" disabled aria-describedby="delivery-mode"></button> <small id="delivery-mode" class="muted">Sending is available in the local app.</small><p id="sheets-result" role="status" aria-live="polite"></p><details id="delivery-log"><summary>Delivery history (latest 20 attempts)</summary><div id="sheets-history" class="scroll"></div><a href="https://docs.google.com/spreadsheets/d/1lMzjNoQJdlf1jaMvwN8BAMunPins4vZB73U1CruHy88/edit">Open spreadsheet</a></details></section></section><details><summary>Original extraction, normalization, corrections and approvals</summary><pre id="history"></pre></details></div></div></div>
 <footer class="muted"><a href="./public-samples.json">Sources and licenses</a></footer></main>
 <script src="./review_source.js?v=shared-1"></script>
 <script src="./review-client.js?v=shared-layout-1"></script>
@@ -102,9 +102,27 @@ for(const [id,values]of [["answer",files.answers],["po",files.pos]]){const selec
 }
 $("ingest").onclick=async()=>{try{const r=await api("/api/ingest",{answer:$("answer").value,po:$("po").value,comma:$("comma").checked});await load();await openReview(r.id);message(r.reused?"Opened the existing review.":"Imported the extraction.")}catch(e){message(e.message)}};
 
-function transcriptionCheck(text){const terms={"required for export": "required for export", "not recorded; verify against source": "not recorded; verify against source", "use YYYY-MM-DD": "use YYYY-MM-DD", "use a three-letter code or leave missing": "use a three-letter code or leave missing", "not recorded": "not recorded", "invalid decimal": "invalid decimal", "quantity × unit price differs from line amount; verify discounts, charges and price basis": "quantity × unit price differs from line amount; verify discounts, charges and price basis", "no line items recorded": "no line items recorded", "structured rows require manual verification; do not sum parent and child rows together": "structured rows require manual verification; do not sum parent and child rows together", "possible duplicate review IDs": "possible duplicate review IDs"};for(const [key,value] of Object.entries(terms))text=text.replace(key,value);return text}
+function transcriptionFieldLabel(key){
+ const line=/^line\[(\d+)\](?:\.(\w+))?$/.exec(key);
+ if(line){
+  const fields={quantity:"Quantity",unit_price:"Unit price (excl. tax)",line_total:"Line amount (excl. tax)"};
+  return "Line "+line[1]+(fields[line[2]]?" · "+fields[line[2]]:"");
+ }
+ if(key==="lines")return "Invoice lines";
+ return labels[key.replace(/^invoice\./,"")]??key;
+}
+function transcriptionCheck(text){const terms={"required for export": "required for export", "not recorded; verify against source": "not recorded; verify against source", "use YYYY-MM-DD": "use YYYY-MM-DD", "use a three-letter code or leave missing": "use a three-letter code or leave missing", "not recorded": "not recorded", "invalid decimal": "Enter a number without grouping separators or currency symbols.", "quantity × unit price differs from line amount; verify discounts, charges and price basis": "quantity × unit price differs from line amount; verify discounts, charges and price basis", "no line items recorded": "no line items recorded", "structured rows require manual verification; do not sum parent and child rows together": "structured rows require manual verification; do not sum parent and child rows together", "possible duplicate review IDs": "possible duplicate review IDs"}; const detail=/^([^:]+): (.+)$/.exec(text);
+ if(detail && Object.hasOwn(terms,detail[2])){
+  const label=transcriptionFieldLabel(detail[1]);
+  const example=detail[1]==="invoice.gross_total" && detail[2]==="invalid decimal" ? " Example: 2640000." : "";
+  return label+": "+terms[detail[2]]+example;
+ }
+ for(const [key,value] of Object.entries(terms))text=text.replace(key,value);
+ return text;
+}
 function showTranscription(){
  const t=current.transcription;
+ $("saved-confirmation-note").hidden=t?.status!=="confirmed";
  if(!t){
   $("workflow-states").replaceChildren();
   $("transcription-checks").replaceChildren(el("p","Review status could not be loaded. Reload this page. The source document is still available."));
@@ -128,6 +146,7 @@ $("confirm-transcription").onclick=async()=>{const b=$("confirm-transcription");
  const id=current.id, edited=invoice(), actor=$("actor").value.trim(), note=$("note").value.trim();
  const checked=$("source-checked").checked, exceptions=$("exceptions-checked").checked;
  const changed=JSON.stringify(edited)!==JSON.stringify(current.current);
+ const unchangedConfirmed=current.transcription.status==="confirmed";
  if(changed || current.transcription.status!=="confirmed"){
   if(!checked)throw Error("Compare the input with the source and tick the confirmation box.");
   if(!actor || !note)throw Error("Enter the reviewer and notes.");
@@ -141,15 +160,16 @@ $("confirm-transcription").onclick=async()=>{const b=$("confirm-transcription");
   }
   await api("/api/confirm-transcription",{id,invoice:current.current,revision:current.transcription.revision,actor,note,source_checked:checked,exceptions_checked:exceptions});
  }
- await load();await openReview(id);await downloadCSV();
+ const reused=!changed && unchangedConfirmed;
+ await load();await openReview(id);await downloadCSV(reused,Boolean(actor || note));
  }catch(e){message(e.message)}finally{b.disabled=!current?.transcription}};
 
-async function downloadCSV(){try{
+async function downloadCSV(reused,metadataEntered){try{
  if(JSON.stringify(invoice())!==JSON.stringify(current.current))throw Error("Save your edits and confirm again.");
  const data=await api("/api/export-transcription",{id:current.id,revision:current.transcription.revision});
  const url=URL.createObjectURL(new Blob(["\ufeff",data.csv],{type:"text/csv;charset=utf-8"}));
  const a=el("a");a.href=url;a.download=data.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- message("Confirmed CSV exported. No payment was approved and nothing was sent to Google Sheets.");
+ message(reused ? (metadataEntered ? "Re-exported the saved confirmation. Changes to the reviewer or notes were not saved." : "Re-exported the saved confirmation.") : "Confirmed CSV exported. No payment was approved and nothing was sent to Google Sheets.");
  }catch(e){message(e.message)}};
 
 window.invoiceReviewPDF=id=>"./sample-"+id+".pdf";
