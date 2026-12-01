@@ -32,6 +32,8 @@ The demo contains 15 sample invoices in several layouts. Select a document, comp
 
 Try **Big Corp** to review a discount line, or **Azure Interior** for grouped products and quantities with units. **NI57721** provides a Japanese invoice image. Source and license details are available beside each document.
 
+<a href="/projects/invoiceflow/review/big-corp-invoice-lines.csv" download>Download the Big Corp line-item CSV</a> and compare it with the [sample invoice PDF](/projects/invoiceflow/review/sample-11.pdf). The export keeps the −€10 discount on its own row and leaves unit prices blank because the PDF prints line subtotals only.
+
 The demo uses saved sample data. Edits and confirmations stay in the current browser tab and reset on reload. The Google Sheets panel shows saved delivery history; sending is available in the local installation.
 
 ## Processing flow
