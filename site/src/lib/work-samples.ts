@@ -21,14 +21,18 @@ export const workSamples: readonly WorkSample[] = [
   {
     group: 'Data analysis & reporting',
     id: 'financial-reconciliation',
-    title: 'Financial reconciliation workbook',
+    title: 'Quarterly earnings comparison and reconciliation',
     preview: {
       url: '/images/nvidia-quarterly-cash-flow.png',
       alt: 'NVIDIA operating cash flow, capital expenditures and free cash flow in USD millions for FY2027 Q2 and Q3',
     },
-    description: 'Follow NVIDIA’s quarterly figures from the trend sheet to the source amounts, SEC filings, and formulas behind each comparison. The English workbook also lists discrepancies and comparisons that need review.',
-    artifactLabel: 'Open in Google Sheets',
-    artifactUrl: 'https://docs.google.com/spreadsheets/d/1jJEGM2Xav8CyqLoVErLYs0O7iBxNG9DY/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
+    description: 'Compare quarterly earnings across seven U.S. companies, then open the NVIDIA workbook to trace individual figures to SEC filings and review discrepancies.',
+    artifactLabel: 'Compare earnings across 7 companies',
+    artifactUrl: 'https://nha6ki.github.io/CompanyDisclosureMonitor/?lang=en',
+    source: {
+      label: 'Open NVIDIA workbook in Google Sheets',
+      url: 'https://docs.google.com/spreadsheets/d/1jJEGM2Xav8CyqLoVErLYs0O7iBxNG9DY/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
+    },
     projectUrl: '/projects/company-disclosure-monitor/',
   },
   {
