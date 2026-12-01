@@ -61,8 +61,8 @@ export const workSamples: readonly WorkSample[] = [
   {
     group: 'Invoice processing & automation',
     id: 'invoice-line-item-csv',
-    title: 'Invoice line-item CSV',
-    description: 'Compare the exported line items with the original Big Corp invoice. The CSV keeps the €10 discount on its own row and leaves unit prices blank because the invoice lists only line amounts.',
+    title: 'Invoice line-item export',
+    description: 'Compare the exported line items with the original Big Corp invoice. The €10 discount appears on its own row, and unit prices are blank because the invoice lists only line amounts.',
     artifactLabel: 'Open in Google Sheets',
     artifactUrl: 'https://docs.google.com/spreadsheets/d/1QcNdaTs3__prvDHHKnmFULmLnyEwGaDn6pMWXKfOXdU/edit?usp=sharing',
     source: {
