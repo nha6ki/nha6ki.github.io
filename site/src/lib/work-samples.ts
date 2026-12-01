@@ -24,4 +24,12 @@ export const workSamples: readonly WorkSample[] = [
     artifactUrl: 'https://nha6ki.github.io/economy-watchers-explorer/#industry-results',
     projectUrl: '/projects/economy-watchers-evidence-explorer/',
   },
+  {
+    id: 'web-qa-report',
+    title: 'Web QA report',
+    description: 'See how a WooCommerce coupon discount changes when the quantity doubles. Compare the expected totals with the reloaded cart and saved order, then inspect the screenshots and Playwright test run.',
+    artifactLabel: 'View QA report',
+    artifactUrl: 'https://nha6ki.github.io/demos/web-regression/en/WC-07.html',
+    projectUrl: '/projects/web-regression/',
+  },
 ];
