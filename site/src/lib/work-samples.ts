@@ -91,6 +91,15 @@ export const workSamples: readonly WorkSample[] = [
   },
   {
     group: 'Invoice processing & automation',
+    id: 'invoice-register',
+    title: 'Invoice register in Google Sheets',
+    description: 'Browse a sample invoice register populated by InvoiceFlow through n8n. Each row brings together the supplier, invoice total, currency, and review details, with a record key for tracking the invoice.',
+    artifactLabel: 'Open sample register',
+    artifactUrl: 'https://docs.google.com/spreadsheets/d/1lMzjNoQJdlf1jaMvwN8BAMunPins4vZB73U1CruHy88/edit?usp=sharing',
+    projectUrl: '/projects/invoiceflow/',
+  },
+  {
+    group: 'Invoice processing & automation',
     id: 'invoice-workflow-recovery-qa',
     title: 'Invoice workflow recovery QA',
     description: 'I tested five delivery and recovery scenarios using a simulated invoice register. When a write succeeded but its response was lost, I verified that retrying left exactly one row for the invoice.',
