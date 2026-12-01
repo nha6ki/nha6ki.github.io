@@ -1,0 +1,9 @@
+﻿cohort,document_id,source_filename,status,reference_rows,predicted_rows,paired_rows,missing_rows,extra_rows,validation_errors,validation_warnings,error,tax_probe_status,tax_probe_error
+holdout,U01,MustangGnuaccountingBeispielRE-20201121_508.pdf,ok,3,3,3,0,0,,,,ok,
+holdout,U02,zugferd_2p0_BASIC_Taxifahrt.pdf,processing_failure,2,,,,,,,ValueError: Invalid model field types or missing keys,ok,
+holdout,U03,zugferd_2p0_EN16931_Rabatte.pdf,processing_failure,4,,,,,,,"RuntimeError: Ollama HTTP 400: {""error"":""request (9147 tokens) exceeds the available context size (8192 tokens), try increasing it""}",processing_failure,HTTP Error 400: Bad Request
+holdout,U04,zugferd_2p0_EN16931_Innergemeinschaftliche_Lieferungen.pdf,processing_failure,2,,,,,,,ValueError: Invalid model field types or missing keys,ok,
+holdout,U05,zugferd_2p0_EXTENDED_Fremdwaehrung.pdf,processing_failure,1,,,,,,,"RuntimeError: Ollama HTTP 400: {""error"":""request (9147 tokens) exceeds the available context size (8192 tokens), try increasing it""}",processing_failure,HTTP Error 400: Bad Request
+historical,K01,UC1_F202500003_00-INV_20250701_EN16931_FX.pdf,ok,2,2,2,0,0,,"line[1]: quantity × unit price differs from line amount; verify discounts, charges and price basis",,not_applicable,
+historical,K02,sample-13.pdf,ok,2,2,2,0,0,invoice.gross_total: invalid decimal; line[1].quantity: invalid decimal; line[1].line_total: invalid decimal; line[2].quantity: invalid decimal; line[2].line_total: invalid decimal,,,not_applicable,
+historical,K03,sample-14.pdf,ok,2,2,2,0,0,,lines: structured rows require manual verification; do not sum parent and child rows together,,not_applicable,

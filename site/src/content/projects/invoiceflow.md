@@ -45,6 +45,12 @@ The demo uses saved sample data. Edits and confirmations stay in the current bro
 
 The browser demo starts with saved inputs and does not run model extraction. A transcription confirmation records the review of the source document. Purchase-order matching and payment approval are separate steps.
 
+## Extraction evaluation
+
+A fixed first run on five previously unused public invoices from two layout families produced valid invoice JSON on one of five attempts. The report explains the four processing failures and the source discrepancies that passed automated validation on the one usable output.
+
+[Read the English evaluation report](/projects/invoiceflow/extraction-evaluation/) · [Download the field summary CSV](/projects/invoiceflow/extraction-evaluation/field-summary.csv)
+
 ## Google Sheets integration
 
 The local application sends a confirmed record to an n8n webhook. The Google Sheets node appends or updates the row using `record_key`. The response is checked against the invoice and confirmation fields. An uncertain response is retained in the delivery history for review.

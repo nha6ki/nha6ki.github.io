@@ -1,0 +1,136 @@
+﻿cohort,document_id,arm,field,reference_row,predicted_row,alignment,reference,prediction,result,printed_reference
+holdout,U01,stock,invoice_number,,,,RE-20201121/508,RE-20201121/508,match,1
+holdout,U01,stock,issue_date,,,,2020-11-21,2020-11-21,match,1
+holdout,U01,stock,currency,,,,EUR,EUR,match,1
+holdout,U01,stock,gross_total,,,,,571.04,false_fill,0
+holdout,U01,stock,tax_total,,,,75.04,,unsupported,1
+holdout,U01,stock,line.line_id,1,1,item,,1,false_fill,0
+holdout,U01,stock,line.item,1,1,item,Design (hours),Design (hours),match,1
+holdout,U01,stock,line.quantity,1,1,item,1,1.00,match,1
+holdout,U01,stock,line.unit_price,1,1,item,160,160.00,match,1
+holdout,U01,stock,line.line_total,1,1,item,160,160.00,match,1
+holdout,U01,stock,line.line_id,2,2,item,,2,false_fill,0
+holdout,U01,stock,line.item,2,2,item,Ballons,Ballons,match,1
+holdout,U01,stock,line.quantity,2,2,item,400,400.00,match,1
+holdout,U01,stock,line.unit_price,2,2,item,0.79,0.79,match,1
+holdout,U01,stock,line.line_total,2,2,item,316,316.00,match,1
+holdout,U01,stock,line.line_id,3,3,position_in_equal_gap,,3,false_fill,0
+holdout,U01,stock,line.item,3,3,position_in_equal_gap,Hot air „heiße Luft“ (litres),Hot air,mismatch,1
+holdout,U01,stock,line.quantity,3,3,position_in_equal_gap,800,800.00,match,1
+holdout,U01,stock,line.unit_price,3,3,position_in_equal_gap,0.025,0.025,match,1
+holdout,U01,stock,line.line_total,3,3,position_in_equal_gap,20,20.00,match,1
+holdout,U01,tax_probe,tax_total,,,,75.04,75.04,match,1
+holdout,U02,stock,invoice_number,,,,TX-471102,,processing_failure,1
+holdout,U02,stock,issue_date,,,,2018-10-30,,processing_failure,1
+holdout,U02,stock,currency,,,,EUR,,processing_failure,1
+holdout,U02,stock,gross_total,,,,18.08,,processing_failure,1
+holdout,U02,stock,tax_total,,,,1.18,,unsupported,1
+holdout,U02,stock,line.line_id,1,,processing_failure,1,,processing_failure,1
+holdout,U02,stock,line.item,1,,processing_failure,Grundpreis,,processing_failure,1
+holdout,U02,stock,line.quantity,1,,processing_failure,1,,processing_failure,1
+holdout,U02,stock,line.unit_price,1,,processing_failure,3.9000,,processing_failure,1
+holdout,U02,stock,line.line_total,1,,processing_failure,3.90,,processing_failure,1
+holdout,U02,stock,line.line_id,2,,processing_failure,2,,processing_failure,1
+holdout,U02,stock,line.item,2,,processing_failure,Stadtfahrt,,processing_failure,1
+holdout,U02,stock,line.quantity,2,,processing_failure,6.5,,processing_failure,1
+holdout,U02,stock,line.unit_price,2,,processing_failure,2.0000,,processing_failure,1
+holdout,U02,stock,line.line_total,2,,processing_failure,13.00,,processing_failure,1
+holdout,U02,tax_probe,tax_total,,,,1.18,1.18,match,1
+holdout,U03,stock,invoice_number,,,,471102,,processing_failure,1
+holdout,U03,stock,issue_date,,,,2018-06-05,,processing_failure,1
+holdout,U03,stock,currency,,,,EUR,,processing_failure,1
+holdout,U03,stock,gross_total,,,,215.07,,processing_failure,1
+holdout,U03,stock,tax_total,,,,21.30,,unsupported,1
+holdout,U03,stock,line.line_id,1,,processing_failure,1,,processing_failure,1
+holdout,U03,stock,line.item,1,,processing_failure,Kunstrasen grün 3m breit,,processing_failure,1
+holdout,U03,stock,line.quantity,1,,processing_failure,3,,processing_failure,1
+holdout,U03,stock,line.unit_price,1,,processing_failure,3.3333,,processing_failure,1
+holdout,U03,stock,line.line_total,1,,processing_failure,10.00,,processing_failure,1
+holdout,U03,stock,line.line_id,2,,processing_failure,2,,processing_failure,1
+holdout,U03,stock,line.item,2,,processing_failure,Schweinesteak,,processing_failure,1
+holdout,U03,stock,line.quantity,2,,processing_failure,5,,processing_failure,1
+holdout,U03,stock,line.unit_price,2,,processing_failure,5.5000,,processing_failure,1
+holdout,U03,stock,line.line_total,2,,processing_failure,27.50,,processing_failure,1
+holdout,U03,stock,line.line_id,3,,processing_failure,3,,processing_failure,1
+holdout,U03,stock,line.item,3,,processing_failure,"Mineralwasser Medium 12 x 1,0l PET",,processing_failure,1
+holdout,U03,stock,line.quantity,3,,processing_failure,20,,processing_failure,1
+holdout,U03,stock,line.unit_price,3,,processing_failure,5.4900,,processing_failure,1
+holdout,U03,stock,line.line_total,3,,processing_failure,109.80,,processing_failure,1
+holdout,U03,stock,line.line_id,4,,processing_failure,4,,processing_failure,1
+holdout,U03,stock,line.item,4,,processing_failure,Pfand,,processing_failure,1
+holdout,U03,stock,line.quantity,4,,processing_failure,20,,processing_failure,1
+holdout,U03,stock,line.unit_price,4,,processing_failure,2.7700,,processing_failure,1
+holdout,U03,stock,line.line_total,4,,processing_failure,55.40,,processing_failure,1
+holdout,U03,tax_probe,tax_total,,,,21.30,,processing_failure,1
+holdout,U04,stock,invoice_number,,,,47110818,,processing_failure,1
+holdout,U04,stock,issue_date,,,,2018-10-31,,processing_failure,1
+holdout,U04,stock,currency,,,,EUR,,processing_failure,1
+holdout,U04,stock,gross_total,,,,2000.00,,processing_failure,1
+holdout,U04,stock,tax_total,,,,0.00,,unsupported,1
+holdout,U04,stock,line.line_id,1,,processing_failure,1,,processing_failure,1
+holdout,U04,stock,line.item,1,,processing_failure,Stahlcoil,,processing_failure,1
+holdout,U04,stock,line.quantity,1,,processing_failure,10,,processing_failure,1
+holdout,U04,stock,line.unit_price,1,,processing_failure,100.0000,,processing_failure,1
+holdout,U04,stock,line.line_total,1,,processing_failure,1000.00,,processing_failure,1
+holdout,U04,stock,line.line_id,2,,processing_failure,2,,processing_failure,1
+holdout,U04,stock,line.item,2,,processing_failure,Stoßfänger,,processing_failure,1
+holdout,U04,stock,line.quantity,2,,processing_failure,10,,processing_failure,1
+holdout,U04,stock,line.unit_price,2,,processing_failure,100.0000,,processing_failure,1
+holdout,U04,stock,line.line_total,2,,processing_failure,1000.00,,processing_failure,1
+holdout,U04,tax_probe,tax_total,,,,0.00,0.00,match,1
+holdout,U05,stock,invoice_number,,,,47110815,,processing_failure,1
+holdout,U05,stock,issue_date,,,,2018-10-31,,processing_failure,1
+holdout,U05,stock,currency,,,,GBP,,processing_failure,1
+holdout,U05,stock,gross_total,,,,1021.91,,processing_failure,1
+holdout,U05,stock,tax_total,,,,163.16,,unsupported,1
+holdout,U05,stock,line.line_id,1,,processing_failure,1,,processing_failure,1
+holdout,U05,stock,line.item,1,,processing_failure,Stahlcoil,,processing_failure,1
+holdout,U05,stock,line.quantity,1,,processing_failure,10,,processing_failure,1
+holdout,U05,stock,line.unit_price,1,,processing_failure,100.0000,,processing_failure,1
+holdout,U05,stock,line.line_total,1,,processing_failure,850.00,,processing_failure,1
+holdout,U05,tax_probe,tax_total,,,,163.16,,processing_failure,1
+historical,K01,archive_pre_edit,invoice_number,,,,F202500003,F202500003,match,1
+historical,K01,archive_pre_edit,issue_date,,,,2025-07-01,2025-07-01,match,1
+historical,K01,archive_pre_edit,currency,,,,EUR,EUR,match,1
+historical,K01,archive_pre_edit,gross_total,,,,12000.00,12000.00,match,1
+historical,K01,archive_pre_edit,tax_total,,,,2000.00,,unsupported,1
+historical,K01,archive_pre_edit,line.line_id,1,1,line_id,1,1,match,1
+historical,K01,archive_pre_edit,line.item,1,1,line_id,SERVICE_FOURNI1,SERVICE_FOURNI - Description,mismatch,1
+historical,K01,archive_pre_edit,line.quantity,1,1,line_id,200,200,match,1
+historical,K01,archive_pre_edit,line.unit_price,1,1,line_id,40,400.00,mismatch,1
+historical,K01,archive_pre_edit,line.line_total,1,1,line_id,8000,8000.00,match,1
+historical,K01,archive_pre_edit,line.line_id,2,2,line_id,2,2,match,1
+historical,K01,archive_pre_edit,line.item,2,2,line_id,SERVICE_FOURNI2,SERVICE_FOURNI2 - Description,mismatch,1
+historical,K01,archive_pre_edit,line.quantity,2,2,line_id,5,20,mismatch,1
+historical,K01,archive_pre_edit,line.unit_price,2,2,line_id,400,100.00,mismatch,1
+historical,K01,archive_pre_edit,line.line_total,2,2,line_id,2000,2000.00,match,1
+historical,K02,archive_pre_edit,invoice_number,,,,UZH-ZI-5,UZH-ZI-5,match,1
+historical,K02,archive_pre_edit,issue_date,,,,2023-06-30,2023-06-30,match,1
+historical,K02,archive_pre_edit,currency,,,,,CHF,false_fill,0
+historical,K02,archive_pre_edit,gross_total,,,,8390.40,8'390.40,mismatch,1
+historical,K02,archive_pre_edit,tax_total,,,,1030.40,,unsupported,1
+historical,K02,archive_pre_edit,line.line_id,1,1,line_id,1,1,match,1
+historical,K02,archive_pre_edit,line.item,1,1,line_id,Concept work,Concept work,match,1
+historical,K02,archive_pre_edit,line.quantity,1,1,line_id,12,12 h,mismatch,1
+historical,K02,archive_pre_edit,line.unit_price,1,1,line_id,160,160.00,match,1
+historical,K02,archive_pre_edit,line.line_total,1,1,line_id,1920,1'920.00,mismatch,1
+historical,K02,archive_pre_edit,line.line_id,2,2,line_id,2,2,match,1
+historical,K02,archive_pre_edit,line.item,2,2,line_id,Implementation,Implementation,match,1
+historical,K02,archive_pre_edit,line.quantity,2,2,line_id,34,34 h,mismatch,1
+historical,K02,archive_pre_edit,line.unit_price,2,2,line_id,160,160.00,match,1
+historical,K02,archive_pre_edit,line.line_total,2,2,line_id,5440,5'440.00,mismatch,1
+historical,K03,archive_pre_edit,invoice_number,,,,invoice_number_1,invoice_number_1,match,1
+historical,K03,archive_pre_edit,issue_date,,,,2022-01-01,2022-01-01,match,1
+historical,K03,archive_pre_edit,currency,,,,,USD,false_fill,0
+historical,K03,archive_pre_edit,gross_total,,,,127.50,127.50,match,1
+historical,K03,archive_pre_edit,tax_total,,,,0.00,,unsupported,1
+historical,K03,archive_pre_edit,line.line_id,1,1,item,,Service A,false_fill,0
+historical,K03,archive_pre_edit,line.item,1,1,item,Service A,Service A,match,1
+historical,K03,archive_pre_edit,line.quantity,1,1,item,12,12,match,1
+historical,K03,archive_pre_edit,line.unit_price,1,1,item,10,10.00,match,1
+historical,K03,archive_pre_edit,line.line_total,1,1,item,120,120.00,match,1
+historical,K03,archive_pre_edit,line.line_id,2,2,item,,Service B,false_fill,0
+historical,K03,archive_pre_edit,line.item,2,2,item,Service B,Service B,match,1
+historical,K03,archive_pre_edit,line.quantity,2,2,item,5,5,match,1
+historical,K03,archive_pre_edit,line.unit_price,2,2,item,1.50,1.50,match,1
+historical,K03,archive_pre_edit,line.line_total,2,2,item,7.50,7.50,match,1

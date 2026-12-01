@@ -1,0 +1,20 @@
+﻿cohort,document_id,field,reference_row,predicted_row,discrepancy,expected,observed,same_field_or_arithmetic_flag,flags,document_review
+holdout,U01,gross_total,,,false_fill,,571.04,no,,no_automated_alert
+holdout,U01,line.line_id,1,1,false_fill,,1,no,,no_automated_alert
+holdout,U01,line.line_id,2,2,false_fill,,2,no,,no_automated_alert
+holdout,U01,line.line_id,3,3,false_fill,,3,no,,no_automated_alert
+holdout,U01,line.item,3,3,mismatch,Hot air „heiße Luft“ (litres),Hot air,no,,no_automated_alert
+historical,K01,line.item,1,1,mismatch,SERVICE_FOURNI1,SERVICE_FOURNI - Description,no,,warning
+historical,K01,line.unit_price,1,1,mismatch,40,400.00,yes,"line[1]: quantity × unit price differs from line amount; verify discounts, charges and price basis",warning
+historical,K01,line.item,2,2,mismatch,SERVICE_FOURNI2,SERVICE_FOURNI2 - Description,no,,warning
+historical,K01,line.quantity,2,2,mismatch,5,20,no,,warning
+historical,K01,line.unit_price,2,2,mismatch,400,100.00,no,,warning
+historical,K02,currency,,,false_fill,,CHF,no,,blocked
+historical,K02,gross_total,,,mismatch,8390.40,8'390.40,yes,invoice.gross_total: invalid decimal,blocked
+historical,K02,line.quantity,1,1,mismatch,12,12 h,yes,line[1].quantity: invalid decimal,blocked
+historical,K02,line.line_total,1,1,mismatch,1920,1'920.00,yes,line[1].line_total: invalid decimal,blocked
+historical,K02,line.quantity,2,2,mismatch,34,34 h,yes,line[2].quantity: invalid decimal,blocked
+historical,K02,line.line_total,2,2,mismatch,5440,5'440.00,yes,line[2].line_total: invalid decimal,blocked
+historical,K03,currency,,,false_fill,,USD,no,,warning
+historical,K03,line.line_id,1,1,false_fill,,Service A,no,,warning
+historical,K03,line.line_id,2,2,false_fill,,Service B,no,,warning
