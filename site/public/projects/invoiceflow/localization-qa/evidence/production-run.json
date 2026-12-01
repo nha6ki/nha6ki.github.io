@@ -1,0 +1,36 @@
+{
+  "started_check_utc": "2026-12-01T06:24:59.120Z",
+  "finished_utc": "2026-12-01T06:25:11.231Z",
+  "environment": "Cloud Chrome, desktop Linux, live GitHub Pages, public Japanese demo",
+  "url": "https://nha6ki.github.io/projects/invoiceflow/review/",
+  "deployment": "https://github.com/nha6ki/nha6ki.github.io/actions/runs/46590030029",
+  "deployment_commit": "4a351540b8fbd8cb14defaedace25553dbc5eb50",
+  "invoice_number": "20250125-001",
+  "JA-01": {
+    "input": "2,640,000",
+    "warning": "請求総額（税込）：桁区切り（,）や通貨記号は入れずに数値を入力してください。 例：2640000",
+    "pre_correction_download_within_7_seconds": false,
+    "corrected": "2640000",
+    "notice": "確認済みCSVを出力しました。支払承認・Google Sheets送信は行っていません。",
+    "result": "pass"
+  },
+  "JA-02": {
+    "note_attempt": "本番QA：この変更は保存されないことを確認。",
+    "notice": "保存済みの確認内容でCSVを再出力しました。入力した確認者・メモの変更は保存されていません。",
+    "persisted_note": "本番QA：原本の税込合計2,640,000円を確認。",
+    "persisted_reviewer": "日本語QA",
+    "persisted_confirmation_time": "2026-12-01T06:25:05.065999+00:00",
+    "byte_identical": true,
+    "result": "pass"
+  },
+  "csv": {
+    "rows": 3,
+    "sha256": "f75d41de6a58cdbbbe557382bfa4b4f9bfcdc477edd870778bf4625ba0f0b005"
+  },
+  "local_regression": {
+    "date_utc": "2026-12-01",
+    "astro_check": "pass",
+    "astro_build": "pass",
+    "bilingual_browser_check": "pass"
+  }
+}

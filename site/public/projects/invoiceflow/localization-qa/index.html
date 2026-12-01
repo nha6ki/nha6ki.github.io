@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Localization QA Report | InvoiceFlow</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#152f32;background:#edf3f0}*{box-sizing:border-box}
+body{margin:0}main{max-width:1040px;margin:auto;padding:40px;background:#fff}h1,h2,h3{color:#164136;line-height:1.2}
+h1{font-size:2.2rem;margin:.2rem 0 .5rem}h2{font-size:1.4rem;margin:1.35rem 0 .55rem}h3{font-size:1.05rem;margin:.85rem 0 .35rem}
+p{margin:.35rem 0 .65rem}.eyebrow{font-size:.75rem;color:#245348;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.lead{border-left:4px solid #317c63;background:#f0f7f3;padding:.7rem .9rem;margin:.8rem 0}.small,figcaption{font-size:.83rem;color:#324e51}
+a{color:#116246;text-underline-offset:.16em}code{overflow-wrap:anywhere;font-size:.88em}blockquote{margin:.35rem 0 .55rem;padding-left:.7rem;border-left:2px solid #d4e2db}
+[lang=ja]{font-family:"Noto Sans CJK JP",system-ui,sans-serif}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vertical-align:top}th{background:#e8f3ed}ul,ol{padding-left:1.3rem;margin:.35rem 0 .6rem}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}figure{margin:0}img{display:block;height:auto;max-width:100%;border:1px solid #d1e1d8}figcaption{margin-top:.2rem}
+@media(max-width:600px){main{padding:20px}h1{font-size:1.75rem}.gallery{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:12mm 14mm}:root{font-size:10pt;line-height:1.4;background:white}main{padding:0}h2{margin:.95rem 0 .45rem}h3{margin:.6rem 0 .3rem}p{margin:.22rem 0 .5rem}th,td{padding:.27rem .4rem}.page{break-before:page}.lead,th{print-color-adjust:exact}.downloads,.evidence-links{display:none}h2,h3{break-after:avoid}tr,figure,blockquote{break-inside:avoid}.gallery{grid-template-columns:1fr 1fr}.gallery img{width:100%;max-height:102mm;object-fit:contain;object-position:top left;border:none}}
+</style>
+<main>
+<p class="eyebrow">InvoiceFlow · Self-directed QA sample · 1 December 2026 · Production verification added</p>
+<h1>Japanese Localization QA Report</h1>
+<p>Source review, correction, confirmation and CSV export for a Japanese yen invoice.</p>
+<div class="lead"><strong>Outcome:</strong> Two feedback defects were reproduced on the public demo. Both fixes passed local retesting and were then released on the public review demo without changing validation, amount handling or audit rules. The corrected CSV matched all three invoiced lines and the JPY 2,640,000 total.</div>
+<p class="small downloads"><a href="./japanese-localization-qa.pdf" download>Download report (PDF)</a> · <a href="./invoiceflow-japanese-qa-evidence.zip" download>Download evidence (ZIP)</a></p>
+<h2>Test data and scope</h2>
+<p>I opened <a href="https://nha6ki.github.io/projects/invoiceflow/review/">InvoiceFlow’s Japanese review demo</a>, chose <code>20250125-001</code> (NI57721) and visually compared it with the <a href="https://nha6ki.github.io/projects/invoiceflow/review/sample-10.png">original Japanese invoice image</a>, an <a href="https://github.com/NI57721/typst-invoice-ja/tree/5d5e3dc19effadafe651f84f3497241f244ec779">MIT-licensed template sample</a>. This is not a client invoice or a live transaction.</p>
+<p>The <a href="https://github.com/nha6ki/nha6ki.github.io/blob/0b56a7d73622d61331c92129fddf1e5595a41506/site/scripts/check-invoice-review-browser.py">existing browser check</a> opens this source and covers CSV export on Big Corp and a missing-price draft on another sample. The added cases follow the Japanese invoice through grouped-yen input, Japanese review notes, confirmation and exported values.</p>
+
+<h2>JA-01 · The amount error did not tell the reviewer what to change</h2>
+<p><strong>Impact:</strong> Medium. Copying the printed total as <code>2,640,000</code> correctly blocks export, but the message exposes an internal field name and asks for a decimal point even for a whole-yen amount. A reviewer has to guess how to correct the entry. No invalid CSV was exported.</p>
+<p><strong>Reproduce:</strong> Open <code>20250125-001</code>, replace <span lang="ja">「請求総額（税込）」</span> with <code>2,640,000</code>, supply a reviewer and note, check <span lang="ja">「原本と入力内容を比較しました」</span>, then choose <span lang="ja">「確認してCSV出力」</span>.</p>
+<blockquote lang="ja">Before: invoice.gross_total: 小数点を使った数値に直してください</blockquote>
+<blockquote lang="ja">After: 請求総額（税込）：桁区切り（,）や通貨記号は入れずに数値を入力してください。 例：2640000</blockquote>
+<p><strong>Fix and retest:</strong> Use the visible field label and give a valid example. The grouped input still blocks export and is saved as an unconfirmed draft in that tab. Reopen, replace it with <code>2640000</code>, review, and export successfully. No automatic separator conversion was added.</p>
+
+<h2>JA-02 · Re-export looked like a new confirmation</h2>
+<p><strong>Impact:</strong> Medium. On an already confirmed invoice, editing only <span lang="ja">「確認・修正メモ」</span> and exporting keeps the previous reviewer and note. The default success message does not say the new note was ignored; this can leave a reviewer expecting an audit note that is absent.</p>
+<p><strong>Reproduce:</strong> Open the pre-confirmed sample in a fresh tab, type a new note, leave invoice values unchanged, then export and inspect <code>confirmation_note</code>.</p>
+<blockquote lang="ja">Before: 確認済みCSVを出力しました。支払承認・Google Sheets送信は行っていません。</blockquote>
+<blockquote lang="ja">After: 保存済みの確認内容でCSVを再出力しました。入力した確認者・メモの変更は保存されていません。</blockquote>
+<p><strong>Fix and retest:</strong> Added an explanation before export and a distinct re-export message. The prior attestation is still preserved; an actual correction followed by confirmation records the new Japanese reviewer and note. Note-only editing is not newly supported.</p>
+
+<section class="page">
+<h2>Environment and results</h2>
+<div class="table"><table><thead><tr><th>Environment</th><th>Coverage</th><th>Result</th></tr></thead><tbody>
+<tr><td>Cloud Chrome, Linux desktop<br>Public demo before the fix; browser interaction</td><td>Opened source and invoice, note-only export, grouped amount, corrected amount and CSV.</td><td>Both issues reproduced. Corrected CSV opened and parsed.</td></tr>
+<tr><td>Chromium 158.0.8127.0, Linux desktop<br>Local build, 1440 × 900 CSS px</td><td>Full Japanese workflow, both issues, draft reopen, quantity check, CSV, layout.</td><td>Baseline reproduced; both fixes passed. No document-level horizontal overflow.</td></tr>
+<tr><td>Same Chromium engine<br>375 × 812 and 390 × 844 CSS px<br>Touch emulation, not physical phones</td><td>Same workflow; source precedes form, row controls reachable by table scrolling, Japanese validation wraps, export button 44 CSS px high.</td><td>Both fixes passed at both widths. The table still scrolls horizontally; the page does not.</td></tr>
+<tr><td>Same Chromium, English desktop<br>Local build</td><td>Matched amount-warning and re-export copy.</td><td>Both targeted smoke checks passed.</td></tr>
+<tr><td>Cloud Chrome, Linux desktop<br>Public demo after deployment</td><td>JA-01 and JA-02, two downloaded CSVs checked.</td><td>Passed. The corrected amount and saved confirmation were preserved.</td></tr>
+<tr><td>Physical devices and other engines</td><td>iPhone Safari, Android Chrome, native Japanese IME and Excel import.</td><td>Not verified. Confirm actual keyboard and CSV hand-off on devices; check Excel separately.</td></tr>
+</tbody></table></div>
+<p class="small">Initial local run: 1 December 2026 at about 06:00 UTC. Local contexts used Playwright 1.62.0, locale <code>ja-JP</code> for the Japanese runs and the real Pyodide 314.0.8 browser worker. The public Japanese entry page and 10 supporting assets were byte-matched to the local baseline. Width and clipping checks cover the tested labels, messages and workflow, not every control or device.</p>
+
+<h2>Source-to-CSV check</h2>
+<div class="table"><table><thead><tr><th>Printed line</th><th>Quantity</th><th>Unit price (JPY)</th><th>Line amount (JPY)</th><th>Parsed CSV</th></tr></thead><tbody>
+<tr><td>Service Foo</td><td>11</td><td>100,000</td><td>1,100,000</td><td>Exact match</td></tr>
+<tr><td>Service Bar</td><td>4</td><td>300,000</td><td>1,200,000</td><td>Exact match</td></tr>
+<tr><td>Service Baz</td><td>10</td><td>10,000</td><td>100,000</td><td>Exact match</td></tr>
+<tr><td>Total including tax</td><td colspan="2">Line sum: 2,400,000; printed tax: 240,000</td><td>2,640,000</td><td><code>gross_total=2640000</code></td></tr>
+</tbody></table></div>
+<p><strong>Passed:</strong> Changing an invoice value cleared the source-confirmation checkbox. Missing source confirmation or reviewer details produced Japanese prompts. A test quantity of 12 on line 1 raised a quantity × price warning and did not export; reopening the saved draft and restoring 11 allowed export. No PO was invented and the <span lang="ja">「備考欄」</span> note was not exported as a fourth line. The UTF-8 BOM CSV preserved <span lang="ja">「日本語QA」</span> and <span lang="ja">「原本照合：請求総額は2,640,000円。」</span>, with <code>transcription_status=confirmed</code> and <code>payment_status=not_approved</code>. The demo did not test payments, live Sheets delivery or extraction accuracy.</p>
+<h2>Production verification</h2>
+<p><strong>1 December 2026, 06:24–06:25 UTC:</strong> On the deployed Japanese demo, <code>2,640,000</code> produced the revised message and blocked export. Correcting it to <code>2640000</code> produced a three-line CSV with the new Japanese reviewer and note. Editing only the note and exporting again showed the saved-confirmation message. The second CSV retained the first CSV’s confirmation timestamp, reviewer and note; all rows and file bytes matched.</p>
+<p class="small evidence-links"><a href="./evidence/production-run.json">Production run record</a> · <a href="./evidence/production-ja-01.csv" download>JA-01 CSV</a> · <a href="./evidence/production-ja-02.csv" download>JA-02 CSV</a> · <a href="https://github.com/nha6ki/nha6ki.github.io/actions/runs/46590030029">Demo deployment</a>.</p>
+<p><strong>Regression suite:</strong> On 1 December 2026 the full Japanese/English Invoice Review browser check passed after aligning the English extraction-origin assertion with the actual source label and targeting the CSV download by filename. Astro check and build also passed. Physical-device, IME and Excel import checks remain open.</p>
+</section>
+
+<section class="page">
+<h2>Evidence snapshots</h2>
+<p>Actual Chromium captures at 375 CSS px with touch emulation. Images show the confirmation panel or its status message, not a physical device.</p>
+<h3>JA-01 · Grouped amount rejected</h3>
+<div class="gallery"><figure><a href="evidence/chromium-narrow-375-before-validation.png"><img src="evidence/chromium-narrow-375-before-validation.png" alt="Before: gross total field shown as an internal key with a vague decimal message"></a><figcaption>Before: internal identifier and no example.</figcaption></figure>
+<figure><a href="evidence/chromium-narrow-375-after-validation.png"><img src="evidence/chromium-narrow-375-after-validation.png" alt="After: Japanese gross total label, no grouping separator, and 2640000 example"></a><figcaption>After: the visible field and valid format are named.</figcaption></figure></div>
+<h3>JA-02 · Note-only export</h3>
+<div class="gallery"><figure><a href="evidence/chromium-narrow-375-before-reexport.png"><img src="evidence/chromium-narrow-375-before-reexport.png" alt="Before: generic confirmed CSV success status"></a><figcaption>Before: generic success despite reuse.</figcaption></figure>
+<figure><a href="evidence/chromium-narrow-375-after-reexport.png"><img src="evidence/chromium-narrow-375-after-reexport.png" alt="After: message says the saved confirmation was re-exported and note edits were not saved"></a><figcaption>After: re-export and unsaved note are explicit.</figcaption></figure></div>
+</section>
+</main></html>

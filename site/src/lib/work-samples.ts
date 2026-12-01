@@ -55,4 +55,12 @@ export const workSamples: readonly WorkSample[] = [
     },
     projectUrl: '/projects/invoiceflow/',
   },
+  {
+    id: 'japanese-localization-qa',
+    title: 'Japanese localization QA report',
+    description: 'See how the Japanese invoice review handles a grouped yen amount and a note-only re-export. Compare the original and revised messages, then inspect the CSVs verified on the live demo.',
+    artifactLabel: 'View Japanese localization QA report',
+    artifactUrl: '/projects/invoiceflow/localization-qa/',
+    projectUrl: '/projects/invoiceflow/',
+  },
 ];
