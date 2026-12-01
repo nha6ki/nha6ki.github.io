@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { workSamples } from '../../lib/work-samples';
+import { sampleGroups, workSamples } from '../../lib/work-samples';
 
 const description = 'Open sample deliverables from my research and software projects.';
 ---
@@ -10,27 +10,36 @@ const description = 'Open sample deliverables from my research and software proj
     <h1>Work Samples</h1>
     <p class="lead">{description}</p>
 
-    <div class="sample-list">
-      {workSamples.map((sample) => (
-        <article class="sample" id={sample.id} aria-labelledby={`${sample.id}-title`}>
-          <h2 id={`${sample.id}-title`}>{sample.title}</h2>
-          <p>{sample.description}</p>
-          <div class="sample-links">
-            <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
-            {sample.source && <a class="text-link" href={sample.source.url}>{sample.source.label}</a>}
-            <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
-          </div>
-        </article>
-      ))}
-    </div>
+    {sampleGroups.map((group) => (
+      <section class="sample-group">
+        <h2>{group}</h2>
+        <div class="sample-list">
+          {workSamples.filter((sample) => sample.group === group).map((sample) => (
+            <article class="sample" id={sample.id} aria-labelledby={`${sample.id}-title`}>
+              <h3 id={`${sample.id}-title`}>{sample.title}</h3>
+              <p>{sample.description}</p>
+              <div class="sample-links">
+                <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
+                {sample.source && <a class="text-link" href={sample.source.url}>{sample.source.label}</a>}
+                <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
   </div>
 </BaseLayout>
 
 <style>
+  .sample-group {
+    margin-top: 2rem;
+  }
+
   .sample-list {
     display: grid;
     gap: 20px;
-    margin-top: 28px;
+    margin-top: 1rem;
   }
 
   .sample {
@@ -43,7 +52,7 @@ const description = 'Open sample deliverables from my research and software proj
     border-color: #2563eb;
   }
 
-  h2 {
+  h2, h3 {
     margin: 0;
   }
 

@@ -1,4 +1,11 @@
+export const sampleGroups = [
+  'Data analysis & reporting',
+  'E-commerce & localization QA',
+  'Invoice processing & automation',
+] as const;
+
 interface WorkSample {
+  group: (typeof sampleGroups)[number];
   id: string;
   title: string;
   description: string;
@@ -11,6 +18,7 @@ interface WorkSample {
 
 export const workSamples: readonly WorkSample[] = [
   {
+    group: 'Data analysis & reporting',
     id: 'financial-reconciliation',
     title: 'Financial reconciliation workbook',
     description: 'Follow NVIDIA’s quarterly figures from the trend sheet to the source amounts, SEC filings, and formulas behind each comparison. The English workbook also lists discrepancies and comparisons that need review.',
@@ -19,6 +27,7 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/company-disclosure-monitor/',
   },
   {
+    group: 'Data analysis & reporting',
     id: 'japanese-survey-analysis',
     title: 'Japanese survey analysis',
     description: 'Read English findings from Japan’s Economy Watchers Survey and open the supporting Japanese comments by response ID. The supermarket example shows how steady sales can coincide with fewer items bought.',
@@ -27,14 +36,16 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/economy-watchers-evidence-explorer/',
   },
   {
+    group: 'E-commerce & localization QA',
     id: 'web-qa-report',
-    title: 'Web QA report',
+    title: 'WooCommerce coupon QA report',
     description: 'See how a WooCommerce coupon discount changes when the quantity doubles. Compare the expected totals with the reloaded cart and saved order, then inspect the screenshots and Playwright test run.',
     artifactLabel: 'View QA report',
     artifactUrl: 'https://nha6ki.github.io/demos/web-regression/en/WC-07.html',
     projectUrl: '/projects/web-regression/',
   },
   {
+    group: 'E-commerce & localization QA',
     id: 'shopify-checkout-qa',
     title: 'Shopify checkout QA report',
     description: 'Follow a guest checkout from a declined test payment to a successful retry with express shipping. Compare the updated shipping charge and total with the order saved in Shopify.',
@@ -43,6 +54,7 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/web-regression/',
   },
   {
+    group: 'Invoice processing & automation',
     id: 'invoice-line-item-csv',
     title: 'Invoice line-item CSV',
     description: 'Compare the exported line items with the original Big Corp invoice. The CSV keeps the €10 discount on its own row and leaves unit prices blank because the invoice lists only line amounts.',
@@ -56,6 +68,7 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/invoiceflow/',
   },
   {
+    group: 'E-commerce & localization QA',
     id: 'japanese-localization-qa',
     title: 'Japanese localization QA report',
     description: 'See how the Japanese invoice review handles a grouped yen amount and a note-only re-export. Compare the original and revised messages, then inspect the CSVs verified on the live demo.',
@@ -64,6 +77,7 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/invoiceflow/',
   },
   {
+    group: 'Invoice processing & automation',
     id: 'invoice-workflow-recovery-qa',
     title: 'Invoice workflow recovery QA',
     description: 'I tested five delivery and recovery scenarios using a simulated invoice register. When a write succeeded but its response was lost, I verified that retrying left exactly one row for the invoice.',
