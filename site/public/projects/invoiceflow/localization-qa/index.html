@@ -15,7 +15,7 @@ th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vert
 @media print{@page{size:A4;margin:12mm 14mm}:root{font-size:10pt;line-height:1.4;background:white}main{padding:0}h2{margin:.95rem 0 .45rem}h3{margin:.6rem 0 .3rem}p{margin:.22rem 0 .5rem}th,td{padding:.27rem .4rem}.page{break-before:page}.lead,th{print-color-adjust:exact}.downloads,.evidence-links{display:none}h2,h3{break-after:avoid}tr,figure,blockquote{break-inside:avoid}.gallery{grid-template-columns:1fr 1fr}.gallery img{width:100%;max-height:102mm;object-fit:contain;object-position:top left;border:none}}
 </style>
 <main>
-<p class="eyebrow">InvoiceFlow · Self-directed QA sample · 1 December 2026 · Production verification added</p>
+<p class="eyebrow">InvoiceFlow · Self-directed QA sample · 1 December 2026 · Production verification: Chrome and Firefox</p>
 <h1>Japanese Localization QA Report</h1>
 <p>Source review, correction, confirmation and CSV export for a Japanese yen invoice.</p>
 <div class="lead"><strong>Outcome:</strong> Two feedback defects were reproduced on the public demo. Both fixes passed local retesting and were then released on the public review demo without changing validation, amount handling or audit rules. The corrected CSV matched all three invoiced lines and the JPY 2,640,000 total.</div>
@@ -46,7 +46,8 @@ th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vert
 <tr><td>Same Chromium engine<br>375 × 812 and 390 × 844 CSS px<br>Touch emulation, not physical phones</td><td>Same workflow; source precedes form, row controls reachable by table scrolling, Japanese validation wraps, export button 44 CSS px high.</td><td>Both fixes passed at both widths. The table still scrolls horizontally; the page does not.</td></tr>
 <tr><td>Same Chromium, English desktop<br>Local build</td><td>Matched amount-warning and re-export copy.</td><td>Both targeted smoke checks passed.</td></tr>
 <tr><td>Cloud Chrome, Linux desktop<br>Public demo after deployment</td><td>JA-01 and JA-02, two downloaded CSVs checked.</td><td>Passed. The corrected amount and saved confirmation were preserved.</td></tr>
-<tr><td>Physical devices and other engines</td><td>iPhone Safari, Android Chrome, native Japanese IME and Excel import.</td><td>Not verified. Confirm actual keyboard and CSV hand-off on devices; check Excel separately.</td></tr>
+<tr><td>Firefox 153.0, Debian GNU/Linux 13 (trixie) (x86_64)<br>Headless desktop, cloud runner, 1440 × 900 CSS px<br>Live GitHub Pages demo</td><td>JA-01 grouped yen input, correction and three-line CSV; JA-02 note-only re-export.</td><td>Both passed on 1 December 2026. Tax-inclusive total: JPY 2,640,000. Both Firefox CSVs were byte-identical.</td></tr>
+<tr><td>Physical devices and untested engines</td><td>iPhone Safari, Android Chrome, native Japanese IME and Excel import.</td><td>Not verified. Confirm actual keyboard and CSV hand-off on devices; check Excel separately.</td></tr>
 </tbody></table></div>
 <p class="small">Initial local run: 1 December 2026 at about 06:00 UTC. Local contexts used Playwright 1.62.0, locale <code>ja-JP</code> for the Japanese runs and the real Pyodide 314.0.8 browser worker. The public Japanese entry page and 10 supporting assets were byte-matched to the local baseline. Width and clipping checks cover the tested labels, messages and workflow, not every control or device.</p>
 
@@ -58,13 +59,14 @@ th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vert
 <tr><td>Total including tax</td><td colspan="2">Line sum: 2,400,000; printed tax: 240,000</td><td>2,640,000</td><td><code>gross_total=2640000</code></td></tr>
 </tbody></table></div>
 <p><strong>Passed:</strong> Changing an invoice value cleared the source-confirmation checkbox. Missing source confirmation or reviewer details produced Japanese prompts. A test quantity of 12 on line 1 raised a quantity × price warning and did not export; reopening the saved draft and restoring 11 allowed export. No PO was invented and the <span lang="ja">「備考欄」</span> note was not exported as a fourth line. The UTF-8 BOM CSV preserved <span lang="ja">「日本語QA」</span> and <span lang="ja">「原本照合：請求総額は2,640,000円。」</span>, with <code>transcription_status=confirmed</code> and <code>payment_status=not_approved</code>. The demo did not test payments, live Sheets delivery or extraction accuracy.</p>
+</section>
+<section class="page">
 <h2>Production verification</h2>
 <p><strong>1 December 2026, 06:24–06:25 UTC:</strong> On the deployed Japanese demo, <code>2,640,000</code> produced the revised message and blocked export. Correcting it to <code>2640000</code> produced a three-line CSV with the new Japanese reviewer and note. Editing only the note and exporting again showed the saved-confirmation message. The second CSV retained the first CSV’s confirmation timestamp, reviewer and note; all rows and file bytes matched.</p>
 <p class="small evidence-links"><a href="./evidence/production-run.json">Production run record</a> · <a href="./evidence/production-ja-01.csv" download>JA-01 CSV</a> · <a href="./evidence/production-ja-02.csv" download>JA-02 CSV</a> · <a href="https://github.com/nha6ki/nha6ki.github.io/actions/runs/46590030029">Demo deployment</a>.</p>
+<p><strong>Firefox, 1 December 2026, 06:51:12–06:51:48 UTC:</strong> The same validation and re-export messages appeared. The corrected CSV matched all three line items and the JPY 2,640,000 tax-inclusive total. Note-only re-export reused the saved confirmation and returned the same bytes. Compared with the previous public Chromium-based Chrome run, the only differing CSV field was <code>confirmed_at</code>, as expected for separate runs. No functional difference was observed in these two cases.</p>
+<p class="small evidence-links"><a href="./evidence/firefox-run.json">Firefox run record</a> · <a href="./evidence/firefox-ja-01.csv" download>Firefox JA-01 CSV</a> · <a href="./evidence/firefox-ja-02.csv" download>Firefox JA-02 CSV</a>.</p>
 <p><strong>Regression suite:</strong> On 1 December 2026 the full Japanese/English Invoice Review browser check passed after aligning the English extraction-origin assertion with the actual source label and targeting the CSV download by filename. Astro check and build also passed. Physical-device, IME and Excel import checks remain open.</p>
-</section>
-
-<section class="page">
 <h2>Evidence snapshots</h2>
 <p>Actual Chromium captures at 375 CSS px with touch emulation. Images show the confirmation panel or its status message, not a physical device.</p>
 <h3>JA-01 · Grouped amount rejected</h3>

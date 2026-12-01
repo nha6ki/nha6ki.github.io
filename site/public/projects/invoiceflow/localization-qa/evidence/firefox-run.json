@@ -1,0 +1,70 @@
+{
+  "started_utc": "2026-12-01T06:51:12.403013+00:00",
+  "finished_utc": "2026-12-01T06:51:48.867649+00:00",
+  "browser": "Firefox",
+  "version": "153.0",
+  "headless": true,
+  "driver": "Playwright 1.62.0",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "os_point_release": "13.7",
+  "kernel": "6.18.64",
+  "architecture": "x86_64",
+  "location": "Cloud execution environment; tested the public GitHub Pages deployment directly, not localhost",
+  "url": "https://nha6ki.github.io/projects/invoiceflow/review/",
+  "http_status": 200,
+  "viewport_css_px": [
+    1440,
+    900
+  ],
+  "locale": "ja-JP",
+  "invoice_number": "20250125-001",
+  "ja_01": {
+    "result": "pass",
+    "rejected_input": "2,640,000",
+    "warning": "請求総額（税込）：桁区切り（,）や通貨記号は入れずに数値を入力してください。 例：2640000",
+    "download_observed_within_7_seconds": false,
+    "corrected_input": "2640000",
+    "saved_csv_name": "invoice-10-confirmed-transcription.csv",
+    "line_items": [
+      {
+        "item": "Service Foo",
+        "quantity": "11",
+        "unit_price_excl_tax": "100000",
+        "line_amount_excl_tax": "1100000"
+      },
+      {
+        "item": "Service Bar",
+        "quantity": "4",
+        "unit_price_excl_tax": "300000",
+        "line_amount_excl_tax": "1200000"
+      },
+      {
+        "item": "Service Baz",
+        "quantity": "10",
+        "unit_price_excl_tax": "10000",
+        "line_amount_excl_tax": "100000"
+      }
+    ],
+    "tax_inclusive_total_jpy": 2640000,
+    "sha256": "399c44206b70340bbcd2f17928a33f0fb614ba61a2dc56508c8baa89c00a05ee"
+  },
+  "ja_02": {
+    "result": "pass",
+    "attempted_note": "本番QA：この変更は保存されないことを確認。",
+    "notice": "保存済みの確認内容でCSVを再出力しました。入力した確認者・メモの変更は保存されていません。",
+    "saved_csv_name": "invoice-10-confirmed-transcription.csv",
+    "retained_reviewer": "日本語QA",
+    "retained_note": "本番QA：原本の税込合計2,640,000円を確認。",
+    "retained_confirmation_time": "2026-12-01T06:51:48.601999+00:00",
+    "sha256": "399c44206b70340bbcd2f17928a33f0fb614ba61a2dc56508c8baa89c00a05ee",
+    "byte_identical_with_ja_01": true
+  },
+  "chromium_comparison": {
+    "prior_public_run_csv_sha256": "f75d41de6a58cdbbbe557382bfa4b4f9bfcdc477edd870778bf4625ba0f0b005",
+    "differing_fields_between_runs": [
+      "confirmed_at"
+    ],
+    "functional_differences_in_these_cases": []
+  },
+  "page_errors": []
+}
