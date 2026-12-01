@@ -21,6 +21,8 @@ This project uses Playwright to check how ten web applications handle changes to
 
 ## What the tests cover
 
+[View all 56 test cases in Google Sheets](https://docs.google.com/spreadsheets/d/15v2V6PqEQZbLuTHCB1n8GoVU771lz8rT/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true)
+
 **Shopify · 21 tests.** These cases follow a purchase from the storefront to the order saved by the store. Three examples show what the tests compare:
 
 - [Recover from a declined payment](/demos/web-regression/en/SH-16.html). The guest retries in the same checkout, then the test uses the confirmation number to find the paid order.
