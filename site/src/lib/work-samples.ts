@@ -42,6 +42,15 @@ export const workSamples: readonly WorkSample[] = [
   },
   {
     group: 'E-commerce & localization QA',
+    id: 'regression-test-case-matrix',
+    title: 'Regression test case matrix',
+    description: 'Filter 56 regression test cases across 10 web applications, including Shopify and WooCommerce. Each row shows the scenario, expected result, and a link to the case report.',
+    artifactLabel: 'Open in Google Sheets',
+    artifactUrl: 'https://docs.google.com/spreadsheets/d/15v2V6PqEQZbLuTHCB1n8GoVU771lz8rT/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
+    projectUrl: '/projects/web-regression/',
+  },
+  {
+    group: 'E-commerce & localization QA',
     id: 'web-qa-report',
     title: 'WooCommerce coupon QA report',
     description: 'See how a WooCommerce coupon discount changes when the quantity doubles. Compare the expected totals with the reloaded cart and saved order, then inspect the screenshots and Playwright test run.',
