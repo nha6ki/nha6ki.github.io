@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { workSamples } from '../../lib/work-samples';
+
+const description = 'Open sample deliverables from my research and software projects.';
+---
+
+<BaseLayout title="Work Samples | Haruki Niwa" description={description}>
+  <div class="content-page">
+    <h1>Work Samples</h1>
+    <p class="lead">{description}</p>
+
+    <div class="sample-list">
+      {workSamples.map((sample) => (
+        <article class="sample" id={sample.id} aria-labelledby={`${sample.id}-title`}>
+          <h2 id={`${sample.id}-title`}>{sample.title}</h2>
+          <p>{sample.description}</p>
+          <div class="sample-links">
+            <a class="primary-link" href={sample.artifactUrl}>{sample.artifactLabel}</a>
+            <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .sample-list {
+    display: grid;
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  .sample {
+    border: 1px solid #e8ebef;
+    border-radius: 12px;
+    padding: clamp(16px, 4vw, 28px);
+  }
+
+  .sample:target {
+    border-color: #2563eb;
+  }
+
+  h2 {
+    margin: 0;
+  }
+
+  .sample p {
+    margin: 10px 0 14px;
+  }
+
+  .sample-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+  }
+
+  .sample-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .primary-link {
+    color: #1d4ed8;
+    font-weight: 650;
+  }
+</style>
