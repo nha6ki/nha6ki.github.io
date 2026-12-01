@@ -27,8 +27,8 @@ export const workSamples: readonly WorkSample[] = [
       alt: 'NVIDIA operating cash flow, capital expenditures and free cash flow in USD millions for FY2027 Q2 and Q3',
     },
     description: 'Follow NVIDIA’s quarterly figures from the trend sheet to the source amounts, SEC filings, and formulas behind each comparison. The English workbook also lists discrepancies and comparisons that need review.',
-    artifactLabel: 'Download Excel workbook',
-    artifactUrl: 'https://nha6ki.github.io/CompanyDisclosureMonitor/reports/NVDA-en.xlsx',
+    artifactLabel: 'Open in Google Sheets',
+    artifactUrl: 'https://docs.google.com/spreadsheets/d/1jJEGM2Xav8CyqLoVErLYs0O7iBxNG9DY/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
     projectUrl: '/projects/company-disclosure-monitor/',
   },
   {
