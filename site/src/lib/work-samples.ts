@@ -4,6 +4,8 @@ interface WorkSample {
   description: string;
   artifactLabel: string;
   artifactUrl: string;
+  downloadFilename?: string;
+  source?: { label: string; url: string };
   projectUrl: string;
 }
 
@@ -39,5 +41,18 @@ export const workSamples: readonly WorkSample[] = [
     artifactLabel: 'View Shopify QA report',
     artifactUrl: 'https://nha6ki.github.io/demos/web-regression/en/SH-18.html',
     projectUrl: '/projects/web-regression/',
+  },
+  {
+    id: 'invoice-line-item-csv',
+    title: 'Invoice line-item CSV',
+    description: 'Compare the exported line items with the original Big Corp invoice. The CSV keeps the €10 discount on its own row and leaves unit prices blank because the invoice lists only line amounts.',
+    artifactLabel: 'Download sample CSV',
+    artifactUrl: 'https://nha6ki.github.io/projects/invoiceflow/review/big-corp-invoice-lines.csv',
+    downloadFilename: 'big-corp-invoice-lines.csv',
+    source: {
+      label: 'View source invoice (PDF)',
+      url: 'https://nha6ki.github.io/projects/invoiceflow/review/sample-11.pdf',
+    },
+    projectUrl: '/projects/invoiceflow/',
   },
 ];
