@@ -10,8 +10,39 @@
 </nav></details></aside>
 <main id="case">
 <div class="case-breadcrumb"><a class="case-back" href="overview.html#app-woocommerce"><span aria-hidden="true">←</span> Back to WooCommerce</a></div>
-<div class="meta">WooCommerce / WC-07<span class="status">✓ Passed</span></div><h1>Reconcile a coupon after changing quantity</h1><p class="lead">Increasing the eligible paper quantity from one to two doubled the discount from ¥200 to ¥400. After reload, the paper line was ¥2,000 and the envelope was ¥300. Checkout and the stored order both totaled ¥2,300.</p>
-<table class="evidence-table"><caption>Comparison results</caption><thead><tr><th scope="col">Item</th><th scope="col">Cart after reload</th><th scope="col">Store order</th></tr></thead><tbody><tr><th scope="row">2 packs of proofing paper (after discount)</th><td>¥2,000</td><td>¥2,000</td></tr><tr><th scope="row">1 envelope</th><td>¥300</td><td>¥300</td></tr><tr><th scope="row">Discount</th><td>¥400</td><td>¥400</td></tr><tr><th scope="row">Total</th><td>¥2,300</td><td>¥2,300</td></tr></tbody></table>
-<div class="pair"><figure><a class="evidence-image" href="../media/WC-07/cart-after-reload.png"><img src="../media/WC-07/cart-after-reload.png" alt="Cart totals after reload"></a><figcaption>Cart totals after reload</figcaption></figure><figure><a class="evidence-image" href="../media/WC-07/stored-order.png"><img src="../media/WC-07/stored-order.png" alt="Stored order lines"></a><figcaption>Stored order lines</figcaption></figure></div><p><a href="../media/WC-07/order-reconciliation.json">Order reconciliation (JSON)</a></p><p><a href="https://github.com/nha6ki/web-regression/blob/52a2903d2f3a2ab3153376ef2dd0ed5cea385361/tests/woocommerce.spec.ts#L165">Test code</a></p>
+<div class="meta">QA report · WooCommerce / WC-07 <span class="status">✓ Passed</span></div>
+<h1>Reconcile a coupon after changing quantity</h1>
+<p class="lead">Self-directed QA sample using a seeded test store. The cart kept the correct discount after reload, and the saved order matched the discounted cart.</p>
+
+<section aria-labelledby="scenario">
+<h2 id="scenario">Scenario</h2>
+<p>Start with one pack of proofing paper (¥1,200) and one envelope (¥300). Apply <code>proof-only</code>, a ¥200 discount per eligible pack of paper. The test checks that the initial ¥1,500 total drops to ¥1,300. Increase the paper quantity to two, update and reload the cart, then submit checkout from the same session and read back the saved order.</p>
+</section>
+
+<table class="evidence-table">
+<caption>Expected and observed values after the quantity change</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Expected</th><th scope="col">Cart after reload</th><th scope="col">Saved order #18</th></tr></thead>
+<tbody>
+<tr><th scope="row">Proofing paper: quantity, before → after discount</th><td>2; ¥2,400 → ¥2,000</td><td>2; ¥2,400 → ¥2,000</td><td>2; ¥2,400 → ¥2,000</td></tr>
+<tr><th scope="row">Envelope: quantity and line total</th><td>1; ¥300</td><td>1; ¥300</td><td>1; ¥300</td></tr>
+<tr><th scope="row">Subtotal before discount</th><td>¥2,700</td><td>¥2,700</td><td>¥2,700</td></tr>
+<tr><th scope="row">Coupon deduction</th><td>−¥400</td><td>−¥400</td><td>−¥400</td></tr>
+<tr><th scope="row">Total</th><td>¥2,300</td><td>¥2,300</td><td>¥2,300</td></tr>
+</tbody></table>
+
+<section class="block" aria-labelledby="evidence">
+<h2 id="evidence">Why it passed</h2>
+<p>The <a href="https://github.com/nha6ki/web-regression/blob/52a2903d2f3a2ab3153376ef2dd0ed5cea385361/tests/woocommerce.spec.ts#L165-L234">test assertions</a> check cart quantities and line amounts through the Store API and compare them with the order returned by the store. The cart screenshot shows the subtotal, coupon and total. The saved-order screenshot shows both line items and totals. The <a href="../media/WC-07/order-reconciliation.json">reconciliation JSON</a> records the cart and order totals, the saved discount and the order line items. It records the discount as a positive amount; the table shows it as a deduction.</p>
+<div class="pair">
+<figure><a class="evidence-image" href="../media/WC-07/cart-after-reload.png"><img src="../media/WC-07/cart-after-reload.png" alt="Cart after reload: ¥2,700 subtotal, ¥400 coupon deduction and ¥2,300 total"></a><figcaption>Cart totals after reload</figcaption></figure>
+<figure><a class="evidence-image" href="../media/WC-07/stored-order.png"><img src="../media/WC-07/stored-order.png" alt="Saved order: two packs of proofing paper and one envelope, ¥2,300 total"></a><figcaption>Saved order line items and totals</figcaption></figure>
+</div>
+</section>
+
+<section class="block" aria-labelledby="run">
+<h2 id="run">Run and environment</h2>
+<p><a href="https://github.com/nha6ki/web-regression/actions/runs/45286513822/job/138084127227">GitHub Actions run 45286513822 · regression job</a>, 23 November 2026 (UTC), commit <a href="https://github.com/nha6ki/web-regression/commit/52a2903d2f3a2ab3153376ef2dd0ed5cea385361"><code>52a2903</code></a>. The job log records WC-07 passing. Both screenshots match the run attachments byte for byte, and the published JSON values match the run attachment.</p>
+<p>Playwright 1.56.1 with Chromium, WooCommerce 11.3.0 on WordPress 7.1.5, in Docker Compose on a GitHub Actions Ubuntu 24.04 runner. The fixture used JPY, virtual products, no tax, and test bank transfer. This checks cart and order persistence, not payment processing.</p>
+</section>
 <nav class="case-nav" aria-label="Case navigation"><div class="case-neighbors"><a rel="prev" href="WC-06.html"><span class="case-nav-arrow" aria-hidden="true">←</span><span class="case-nav-copy"><small>Previous case · WC-06</small><span>Reconcile a discounted order</span></span></a></div></nav>
 </main></div></body></html>
