@@ -63,9 +63,8 @@ export const workSamples: readonly WorkSample[] = [
     id: 'invoice-line-item-csv',
     title: 'Invoice line-item CSV',
     description: 'Compare the exported line items with the original Big Corp invoice. The CSV keeps the €10 discount on its own row and leaves unit prices blank because the invoice lists only line amounts.',
-    artifactLabel: 'Download sample CSV',
-    artifactUrl: 'https://nha6ki.github.io/projects/invoiceflow/review/big-corp-invoice-lines.csv',
-    downloadFilename: 'big-corp-invoice-lines.csv',
+    artifactLabel: 'Open in Google Sheets',
+    artifactUrl: 'https://docs.google.com/spreadsheets/d/1QcNdaTs3__prvDHHKnmFULmLnyEwGaDn6pMWXKfOXdU/edit?usp=sharing',
     source: {
       label: 'View source invoice (PDF)',
       url: 'https://nha6ki.github.io/projects/invoiceflow/review/sample-11.pdf',
