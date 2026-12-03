@@ -34,10 +34,10 @@ const description = 'I checked shared stock at checkout, repeated sync after an 
           <tr class:list={[{ held: review === 'True' }]}><th scope="row">{event}</th><td>{onHand}</td><td>{trios}</td><td>{revision}</td></tr>
         ))}</tbody>
       </table>
-      <p><a download href="/projects/pouch-and-shelf/inventory-qa/stock-events.csv">Download the eight recorded states (CSV)</a></p>
+      <p><a href="https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing">View all eight stock observations in Google Sheets</a></p>
       <h2>What the results cover</h2>
       <p>The emulator run recorded nine passes and three untested checks. Both stock scenarios passed. Manual entry after camera denial, scanning a printed QR code and large text on a device remain unverified. The log does not distinguish automatic sync from a manual retry.</p>
-      <p>The CSV contains the stock observations from the test store. It omits device identifiers and individual operation IDs. The cart check and the Android test used separate stores.</p>
+      <p>The spreadsheet contains the stock observations from the test store. It omits device identifiers and individual operation IDs. The cart check and the Android test used separate stores.</p>
       <a href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
     </div>
   </article>

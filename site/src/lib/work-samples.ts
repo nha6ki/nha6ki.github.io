@@ -175,8 +175,8 @@ export const workSamples: readonly WorkSample[] = [
     artifactLabel: 'View inventory QA report',
     artifactUrl: '/projects/pouch-and-shelf/inventory-qa/',
     source: {
-      label: 'Download stock events (CSV)',
-      url: '/projects/pouch-and-shelf/inventory-qa/stock-events.csv',
+      label: 'View stock events in Google Sheets',
+      url: 'https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing',
     },
     projectUrl: '/projects/pouch-and-shelf/',
   },
