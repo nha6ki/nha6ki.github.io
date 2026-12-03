@@ -161,4 +161,23 @@ export const workSamples: readonly WorkSample[] = [
     artifactUrl: 'https://nha6ki.github.io/projects/invoiceflow/sheets-recovery/',
     projectUrl: '/projects/invoiceflow/',
   },
+  {
+    group: 'E-commerce & localization QA',
+    id: 'pouch-and-shelf-inventory-qa',
+    title: 'Shared inventory and offline stocktake QA',
+    preview: {
+      url: '/images/projects/pouch-and-shelf/cart-en.jpg',
+      alt: 'Two tasting trios and one salmon pouch in the cart, totalling ¥1,238 with shipping.',
+      width: 1280,
+      height: 720,
+    },
+    description: 'I tested how a shop handles the last three salmon pouches across singles and sets. When an offline count arrived after a shipment, I verified that the store kept the newer quantity until a recount.',
+    artifactLabel: 'View inventory QA report',
+    artifactUrl: '/projects/pouch-and-shelf/inventory-qa/',
+    source: {
+      label: 'Download stock events (CSV)',
+      url: '/projects/pouch-and-shelf/inventory-qa/stock-events.csv',
+    },
+    projectUrl: '/projects/pouch-and-shelf/',
+  },
 ];

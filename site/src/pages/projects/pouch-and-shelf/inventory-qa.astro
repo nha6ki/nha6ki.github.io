@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import events from '../../../../public/projects/pouch-and-shelf/inventory-qa/stock-events.csv?raw';
+
+const rows = events.trim().split('\n').slice(1).map(line => line.split(','));
+const description = 'I checked shared stock at checkout, repeated sync after an offline restart, and a count that arrived after shipment.';
+---
+<BaseLayout title="Shared inventory and offline stocktake QA | Haruki Niwa" description={description}>
+  <article class="content-page">
+    <a class="text-link" href="/work-samples/#pouch-and-shelf-inventory-qa">All work samples</a>
+    <h1>Shared inventory and offline stocktake QA</h1>
+    <p class="lead">{description}</p>
+    <p class="muted">Pouch &amp; Shelf · Independent demo · 3 December 2026</p>
+    <div class="project-body">
+      <h2>Can a shopper add the last pouch twice?</h2>
+      <p>Each trio uses one chicken, one tuna and one salmon pouch. I added two trios and a single salmon to a fresh cart with three salmon pouches available. Both increase buttons became disabled. Removing the single let me add another trio. <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">Try it in the store</a>.</p>
+      <figure>
+        <a href="/images/projects/pouch-and-shelf/cart-en.jpg"><img src="/images/projects/pouch-and-shelf/cart-en.jpg" width="1280" height="720" alt="English cart with two trios and one salmon. Shipping is ¥180 and the total is ¥1,238." /></a>
+        <figcaption>English cart · 2 × ¥450 + ¥158 + ¥180 shipping = ¥1,238.</figcaption>
+      </figure>
+      <details>
+        <summary>Compare the same cart in Japanese</summary>
+        <a href="/images/projects/pouch-and-shelf/cart-ja.jpg"><img src="/images/projects/pouch-and-shelf/cart-ja.jpg" width="1280" height="720" loading="lazy" alt="Japanese cart retaining two sets and one single with the same 1,238 yen total." /></a>
+        <p>The Japanese view shows the same quantities and a single shipping charge. Both images come from the local v0.12.0 store.</p>
+      </details>
+      <h2 id="android">Can an old count undo a shipment?</h2>
+      <p><strong>The store kept the updated count of three pouches.</strong> I used a Pixel 7 emulator running Android 15 and the v0.6.0 stocktake app. The table follows salmon lot C-02. The trio column includes all eligible salmon lots.</p>
+      <p><strong>QA-07 · Offline restart and retry.</strong> I counted four pouches offline and restarted the app. The count remained pending. After the first sync, C-02 rose from two to four. A second sync left both the quantity and revision unchanged.</p>
+      <p><strong>QA-08 · Conflicting count.</strong> I saved another count of four offline. The store then shipped one pouch from C-01 and one from C-02. The late count triggered a hold on C-02. C-01 was empty, so no trios could be sold until I recounted three. <a href="https://nha6ki.github.io/pouch-and-shelf/project.html#inventory">Replay the shipment and recount</a>.</p>
+      <table>
+        <caption>Recorded store states, in test order</caption>
+        <thead><tr><th scope="col">Event</th><th scope="col">C-02 on hand</th><th scope="col">Trios available</th><th scope="col">Lot revision</th></tr></thead>
+        <tbody>{rows.map(([event, onHand, , trios, revision, review]) => (
+          <tr class:list={[{ held: review === 'True' }]}><th scope="row">{event}</th><td>{onHand}</td><td>{trios}</td><td>{revision}</td></tr>
+        ))}</tbody>
+      </table>
+      <p><a download href="/projects/pouch-and-shelf/inventory-qa/stock-events.csv">Download the eight recorded states (CSV)</a></p>
+      <h2>What the results cover</h2>
+      <p>The emulator run recorded nine passes and three untested checks. Both stock scenarios passed. Manual entry after camera denial, scanning a printed QR code and large text on a device remain unverified. The log does not distinguish automatic sync from a manual retry.</p>
+      <p>The CSV contains the stock observations from the test store. It omits device identifiers and individual operation IDs. The cart check and the Android test used separate stores.</p>
+      <a href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .content-page { min-width: 0; }
+  h1 { margin: 20px 0 12px; }
+  #android { scroll-margin-top: 20px; }
+  figure { margin: 22px 0; }
+  img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #dce3e7; }
+  figcaption, .muted { color: #526276; font-size: .94rem; margin-top: 8px; }
+  summary { color: #1d4ed8; cursor: pointer; font-weight: 600; padding: 12px 0; }
+  details img { margin-block: 8px 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 24px 0 16px; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 10px; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid #dce3e7; }
+  th:first-child { text-align: left; }
+  thead { background: #eff4fa; }
+  tbody th { font-weight: 500; }
+  .held { background: #fff2cc; }
+  @media (max-width: 580px) {
+    th, td { font-size: .84rem; padding: 9px 3px; line-height: 1.4; }
+    th:first-child { width: 35%; }
+    table { table-layout: fixed; overflow-wrap: anywhere; }
+  }
+</style>
