@@ -13,7 +13,7 @@ const groups = [
   { title: 'Music', ids: ['lyrimelotrace', 'notable-musical-patterns'] },
   { title: 'Color', ids: ['storychroma', 'musicchroma'] },
   { title: 'Economy & Finance', ids: ['company-disclosure-monitor', 'economy-watchers-evidence-explorer', 'japan-fiscal-atlas'] },
-  { title: 'Business Applications', ids: ['invoiceflow', 'web-regression'] },
+  { title: 'Business Applications', ids: ['pouch-and-shelf', 'invoiceflow', 'web-regression'] },
   { title: 'Research Computing', ids: ['lab-document-rag', 'htcondor-gpu-pool', 'distributed-llm-inference-nvidia-dgx-spark', 'local-llm-inference-amd-ryzen-ai-max'] },
 ].map(({ title, ids }) => ({
   title,
@@ -68,7 +68,7 @@ const groups = [
         <ul class="project-row">
           {cards.map(({ id, data }) => (
             <li>
-              <a class="project-preview" href={`/projects/${id}/`}>
+              <a class="project-preview" href={id === 'pouch-and-shelf' ? '/pouch-and-shelf/project.html' : `/projects/${id}/`}>
                 {data.image && <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />}
                 <span class="preview-copy">
                   <strong>{data.title}</strong>

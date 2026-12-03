@@ -19,7 +19,7 @@ links:
   - label: "Browse the demo source"
     url: "https://github.com/nha6ki/pouch-and-shelf"
 order: 14
-featured: false
+featured: true
 image: "/images/projects/pouch-and-shelf/shop-en.jpg"
 imageAlt: "Pouch & Shelf’s English storefront showing a ¥450 tasting trio of chicken, tuna and salmon."
 ---
