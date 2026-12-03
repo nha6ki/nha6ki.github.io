@@ -30,6 +30,8 @@ The browser demo stores test activity in the current tab. It simulates offline c
 
 [Read the inventory QA report](/projects/pouch-and-shelf/inventory-qa/)
 
+[Read the development log](https://nha6ki.github.io/pouch-and-shelf/development.html) · [開発工程を日本語で読む](https://nha6ki.github.io/pouch-and-shelf/development-ja.html)
+
 ## Choosing a size and a price
 
 I compared [47 retail listings for 36 wet cat food products](https://nha6ki.github.io/pouch-and-shelf/market-research.html#panel) in Japan on 2–3 December 2026. I calculated prices per pouch and per 100 g so I could compare different pack sizes. Three stores listed the same 55 g tuna pouch at [¥128](https://sundrug-online.com/products/4520699686683), [¥129](https://www.vivahome.com/pet-supplies/pet-supplies-2/pet-supplies-2-7/4520699686683.html) and [¥180](https://www.petexjapan.com/shop/g/g4520699686683/).
