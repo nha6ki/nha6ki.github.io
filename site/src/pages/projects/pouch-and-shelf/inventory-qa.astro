@@ -12,62 +12,95 @@ const cases = [
     steps: 'Add two tasting trios, then one salmon pouch. Open the cart and switch from English to Japanese.',
     expected: 'Each trio uses one salmon pouch. With three in stock, the extra single should use the last one. Switching languages should preserve the order.',
     actual: 'The number of additional trios allowed fell from 1 to 0. Both carts showed two trios, one single and a total of ¥1,238.',
-    evidence: ['English cart', 'Japanese cart']
+    evidence: [
+      { name: 'capacity-before', caption: 'Before the single · 1 more trio' },
+      { name: 'capacity-after', caption: 'After the single · 0 more trios' },
+      { name: 'cart-en', caption: 'English cart · ¥1,238' },
+      { name: 'cart-ja', caption: 'Japanese cart · 1,238円' }
+    ]
   },
   {
     id: 'INV-02', title: 'Cart quantity limits',
     steps: 'Check both increase buttons in the full cart. Remove the single, then add one more trio.',
     expected: 'Neither button should allow a fourth salmon pouch. Removing one pouch should free space for exactly one trio.',
     actual: 'Both buttons were disabled. After removal, the cart accepted a third trio and disabled the increase button again.',
-    evidence: ['Two trios and one single', 'Three trios at the limit']
+    evidence: [
+      { name: 'cart-en', caption: '2 trios and 1 single' },
+      { name: 'cart-limit', caption: '3 trios and no singles' }
+    ]
   },
   {
     id: 'INV-03', title: 'Reservation at checkout',
     steps: 'Return to two trios and one salmon pouch. Place the test order and open Store desk.',
     expected: 'Reserve all three salmon pouches and keep them on the shelf until shipment.',
     actual: 'Store desk showed 3 on hand, 3 reserved and 0 available. No more trios could be ordered.',
-    evidence: ['Reserved stock']
+    evidence: [
+      { name: 'reserved', caption: 'Salmon · 3 reserved, 0 available' }
+    ]
   },
   {
     id: 'INV-04', title: 'Cancellation before shipment',
     steps: 'Cancel the unshipped order from INV-03.',
     expected: 'Release all three reservations without changing the physical count.',
-    actual: 'All 3 salmon pouches were still on hand and available again. The store could sell 3 trios.',
-    evidence: ['Stock after cancellation']
+    actual: 'The same order changed from “Awaiting shipment” to “Cancelled”. All 3 salmon pouches were available again, enough for 3 trios.',
+    evidence: [
+      { name: 'order-open', caption: 'Before cancellation · awaiting shipment' },
+      { name: 'order-cancelled', caption: 'After cancellation · cancelled' },
+      { name: 'reserved', caption: 'Before · 3 reserved, 0 available' },
+      { name: 'cancelled', caption: 'After · 0 reserved, 3 available' }
+    ]
   },
   {
     id: 'INV-05', title: 'Shipment without a second deduction',
     steps: 'Start with a fresh store. Order one salmon pouch, check stock, then ship the order.',
     expected: 'Shipping should remove one pouch from the shelf and clear its reservation. Availability should stay at two.',
     actual: 'On hand fell from 3 to 2 and reserved fell from 1 to 0. Available stock stayed at 2.',
-    evidence: ['Before shipment', 'After shipment']
+    evidence: [
+      { name: 'before-shipping', caption: 'Before shipment · 3 on hand, 2 available' },
+      { name: 'shipped', caption: 'After shipment · 2 on hand, 2 available' }
+    ]
   },
   {
     id: 'INV-06', title: 'Delivery during a stock count',
     steps: 'In a fresh store, save a draft count of 2 for salmon lot C-02. Receive 2 more into C-02, then apply the saved count.',
-    expected: 'Keep the four pouches on record and pause new reservations for C-02 until a recount.',
+    expected: 'Keep the 4 pouches in C-02 on record and pause new reservations for that lot until a recount.',
     actual: 'The store kept 5 salmon pouches on hand. It flagged the 4 in C-02 for a recount, leaving only the 1 in C-01 available.',
-    evidence: ['Stock awaiting a recount']
+    evidence: [
+      { name: 'received', caption: 'After delivery · 5 available' },
+      { name: 'recount', caption: 'After applying the draft · 1 available' },
+      { name: 'count-stale', caption: 'C-02 · count of 2 flagged for review' },
+      { name: 'lot-held', caption: 'C-02 · 4 on hand, 0 available' }
+    ]
   },
   {
     id: 'INV-07', title: 'Availability after a recount',
     steps: 'Save a fresh count of 4 for C-02 and apply it.',
     expected: 'Release the four pouches for sale without adding them to physical stock a second time.',
     actual: 'C-02 had 4 available again. Total salmon availability rose from 1 to 5, while the physical count stayed at 5.',
-    evidence: ['Stock after the recount']
+    evidence: [
+      { name: 'recount', caption: 'Before recount · 1 available' },
+      { name: 'restored', caption: 'After recount · 5 available' },
+      { name: 'count-applied', caption: 'C-02 · count of 4 applied' },
+      { name: 'lot-released', caption: 'C-02 · 4 on hand, 4 available' }
+    ]
   },
   {
     id: 'INV-08', title: 'Best-before date rollover',
     steps: 'Start fresh. Set the browser clock to 23:59:59 on 11 December 2026, the best-before date of lot C-01. Reload, advance to midnight in Japan and reload again.',
     expected: 'Keep the pouch available through its best-before date. Exclude it the next day while retaining it in the physical count.',
-    actual: 'C-01 changed from in date to expired. Available salmon fell from 3 to 2. All 3 pouches remained on hand.',
-    evidence: ['On the best-before date', 'At midnight the next day']
+    actual: 'At midnight, C-01 changed from “In date” to “Expired”. Available salmon fell from 3 to 2, with all 3 still on hand.',
+    evidence: [
+      { name: 'lot-in-date', caption: '11 Dec · C-01 in date' },
+      { name: 'lot-expired', caption: '12 Dec · C-01 expired' },
+      { name: 'in-date', caption: '11 Dec · 3 salmon pouches available' },
+      { name: 'expired', caption: '12 Dec · 2 salmon pouches available' }
+    ]
   }
 ];
 const results = cases.map(item => {
   const check = run.checks.find(row => row.id === item.id);
-  if (!check || check.images.length !== item.evidence.length) throw new Error('Missing evidence for ' + item.id);
-  return {...item, ...check};
+  if (!check || check.images.length !== item.evidence.length || check.images.some((name, i) => name !== item.evidence[i].name)) throw new Error('Missing evidence for ' + item.id);
+  return { ...item, result: check.result };
 });
 const passed = results.filter(row => row.result === 'PASS').length;
 ---
@@ -83,7 +116,7 @@ const passed = results.filter(row => row.result === 'PASS').length;
     </div>
     <nav class="links" aria-label="Test evidence">
       <a href={base + 'results.json'}>View expected and actual values (JSON)</a>
-      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/d1b02ed8297968846d87bcb6b9427719e3d76273/qa/inventory.cjs">Test script on GitHub</a>
+      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/690f42de78d55453633bf9a862cd03a4026a8a6d/qa/inventory.cjs">Test script on GitHub</a>
     </nav>
     <div class="project-body">
       <h2>Test setup</h2>
@@ -94,6 +127,7 @@ const passed = results.filter(row => row.result === 'PASS').length;
         <figcaption><a href="#INV-06">INV-06</a> · After a delivery, the store kept all five salmon pouches on record. Only one could be ordered until the recount.</figcaption>
       </figure>
       <h2>Test cases</h2>
+      <p>Expand Evidence to compare the screenshots. Select an image to see it at full size.</p>
       {results.map(item => (
         <section id={item.id}>
           <h3><a href={'#'+item.id}>{item.id}</a> <span class="case-name">{item.title}</span><span class:list={['status',{pass:item.result==='PASS'}]}>{item.result}</span></h3>
@@ -101,13 +135,26 @@ const passed = results.filter(row => row.result === 'PASS').length;
             <dt>Steps</dt><dd>{item.steps}</dd>
             <dt>Expected</dt><dd>{item.expected}</dd>
             <dt>Actual</dt><dd>{item.actual}</dd>
-            <dt>Evidence</dt><dd class="links">{item.images.map((name,i) => <a href={base+name+'.jpg'}>{item.evidence[i]}</a>)}</dd>
+            <dt>Evidence</dt>
+            <dd>
+              <details>
+                <summary>View {item.evidence.length === 1 ? 'screenshot' : item.evidence.length + ' screenshots'}</summary>
+                <div class="evidence">
+                  {item.evidence.map(({name, caption}) => (
+                    <a href={base + name + '.jpg'}>
+                      <span>{caption}</span>
+                      <img src={base + name + '.jpg'} alt="" loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              </details>
+            </dd>
           </dl>
         </section>
       ))}
       <h2>Repeat the checks</h2>
       <p>Open the <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">demo store</a> and use the same tab for each sequence. Start fresh for INV-01, INV-05, INV-06 and INV-08. For the count and delivery, open <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en#store">Store desk</a> and select C-02 in both forms.</p>
-      <p>The <a href="https://github.com/nha6ki/pouch-and-shelf/blob/d1b02ed8297968846d87bcb6b9427719e3d76273/qa/inventory.cjs">Playwright script</a> includes setup commands and simulates the date change. These results cover the browser demo with test orders. No payment or physical shipment took place.</p>
+      <p>The <a href="https://github.com/nha6ki/pouch-and-shelf/blob/690f42de78d55453633bf9a862cd03a4026a8a6d/qa/inventory.cjs">Playwright script</a> includes setup commands and simulates the date change. These results cover the browser demo with test orders. No payment or physical shipment took place.</p>
       <a href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
     </div>
   </article>
@@ -131,6 +178,16 @@ const passed = results.filter(row => row.result === 'PASS').length;
   dl { display:grid; grid-template-columns:6.2rem 1fr; gap:9px 12px; margin:0; }
   dt { color:#45576b; font-weight:600; }
   dd { margin:0; min-width:0; }
+  summary { cursor:pointer; color:#1d4ed8; width:fit-content; }
+  summary:hover { text-decoration:underline; }
+  .evidence { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 14px; margin:12px 0 4px; }
+  .project-body .evidence a { display:grid; grid-template-rows:auto 1fr; gap:6px; font-size:.9rem; line-height:1.45; text-underline-offset:3px; }
+  .evidence a:only-child { grid-column:1/-1; max-width:460px; }
+  .evidence img { box-sizing:border-box; border-radius:6px; align-self:start; }
+  .evidence a:hover img { border-color:#1d4ed8; }
+  @media(max-width:720px){
+    .evidence { grid-template-columns:minmax(0,1fr); }
+  }
   @media(max-width:580px){
     h3 { grid-template-columns:1fr auto; gap:7px 10px; }
     .case-name { grid-area:2 / 1 / 3 / -1; }
@@ -139,3 +196,4 @@ const passed = results.filter(row => row.result === 'PASS').length;
     .links { gap:5px 14px; }
   }
 </style>
+

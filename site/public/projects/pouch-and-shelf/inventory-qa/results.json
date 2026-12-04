@@ -38,6 +38,8 @@
         "jaTotal": "注文合計 1,238円"
       },
       "images": [
+        "capacity-before",
+        "capacity-after",
         "cart-en",
         "cart-ja"
       ]
@@ -103,6 +105,9 @@
         "trios": 3
       },
       "images": [
+        "order-open",
+        "order-cancelled",
+        "reserved",
         "cancelled"
       ]
     },
@@ -176,7 +181,10 @@
         "On hand 4 ／ Held 0 ／ Available 0"
       ],
       "images": [
-        "recount"
+        "received",
+        "recount",
+        "count-stale",
+        "lot-held"
       ]
     },
     {
@@ -201,7 +209,10 @@
         "On hand 4 ／ Held 0 ／ Available 4"
       ],
       "images": [
-        "restored"
+        "recount",
+        "restored",
+        "count-applied",
+        "lot-released"
       ]
     },
     {
@@ -244,6 +255,8 @@
         }
       ],
       "images": [
+        "lot-in-date",
+        "lot-expired",
         "in-date",
         "expired"
       ]
