@@ -164,19 +164,19 @@ export const workSamples: readonly WorkSample[] = [
   {
     group: 'E-commerce & localization QA',
     id: 'pouch-and-shelf-inventory-qa',
-    title: 'Shared inventory and offline stocktake QA',
+    title: 'Pouch & Shelf — Cart and inventory QA',
     preview: {
       url: '/images/projects/pouch-and-shelf/cart-en.jpg',
       alt: 'Two tasting trios and one salmon pouch in the cart, totalling ¥1,238 with shipping.',
       width: 1280,
       height: 720,
     },
-    description: 'I tested how a shop handles the last three salmon pouches across singles and sets. When an offline count arrived after a shipment, I verified that the store kept the newer quantity until a recount.',
+    description: 'I tested whether a shopper could order the last pouch twice and whether an outdated stock count could erase a delivery. The report includes cart screenshots and stock levels after each step.',
     artifactLabel: 'View inventory QA report',
     artifactUrl: '/projects/pouch-and-shelf/inventory-qa/',
     source: {
-      label: 'View stock events in Google Sheets',
-      url: 'https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing',
+      label: 'View web tests on GitHub',
+      url: 'https://github.com/nha6ki/pouch-and-shelf/blob/c2ce82ad2e32b1aa9b907c1d26d86ce62e2e8768/stock.cjs#L16-L56',
     },
     projectUrl: '/projects/pouch-and-shelf/',
   },

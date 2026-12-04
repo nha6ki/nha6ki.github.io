@@ -3,41 +3,64 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import events from '../../../../public/projects/pouch-and-shelf/inventory-qa/stock-events.csv?raw';
 
 const rows = events.trim().split('\n').slice(1).map(line => line.split(','));
-const description = 'I checked shared stock at checkout, repeated sync after an offline restart, and a count that arrived after shipment.';
+const title = 'Pouch & Shelf — Cart and inventory QA';
+const description = 'I checked that individual pouches and sets share the same stock and that a saved count cannot erase a later delivery.';
 ---
-<BaseLayout title="Shared inventory and offline stocktake QA | Haruki Niwa" description={description}>
+<BaseLayout title={title + ' | Haruki Niwa'} description={description}>
   <article class="content-page">
     <a class="text-link" href="/work-samples/#pouch-and-shelf-inventory-qa">All work samples</a>
-    <h1>Shared inventory and offline stocktake QA</h1>
+    <h1>{title}</h1>
     <p class="lead">{description}</p>
-    <p class="muted">Pouch &amp; Shelf · Independent demo · 3 December 2026</p>
+    <p class="muted">Web demo · Both checks passed · 4 December 2026</p>
     <div class="project-body">
-      <h2>Can a shopper add the last pouch twice?</h2>
-      <p>Each trio uses one chicken, one tuna and one salmon pouch. I added two trios and a single salmon to a fresh cart with three salmon pouches available. Both increase buttons became disabled. Removing the single let me add another trio. <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">Try it in the store</a>.</p>
+      <h2>1. Can the cart sell the last pouch twice?</h2>
+      <p>The store starts with three salmon pouches. Each tasting trio contains one chicken, one tuna and one salmon pouch. I added two trios and one extra salmon pouch to the cart, using all three available salmon pouches.</p>
+      <p><strong class="result">Passed.</strong> The cart disabled both increase buttons. Removing the single pouch let me add either one more trio or one salmon pouch.</p>
       <figure>
         <a href="/images/projects/pouch-and-shelf/cart-en.jpg"><img src="/images/projects/pouch-and-shelf/cart-en.jpg" width="1280" height="720" alt="English cart with two trios and one salmon. Shipping is ¥180 and the total is ¥1,238." /></a>
-        <figcaption>English cart · 2 × ¥450 + ¥158 + ¥180 shipping = ¥1,238.</figcaption>
+        <figcaption>Two trios (¥900) and one salmon pouch (¥158) cost ¥1,058. Shipping adds ¥180, bringing the total to ¥1,238.</figcaption>
       </figure>
       <details>
         <summary>Compare the same cart in Japanese</summary>
         <a href="/images/projects/pouch-and-shelf/cart-ja.jpg"><img src="/images/projects/pouch-and-shelf/cart-ja.jpg" width="1280" height="720" loading="lazy" alt="Japanese cart retaining two sets and one single with the same 1,238 yen total." /></a>
-        <p>The Japanese view shows the same quantities and a single shipping charge. Both images come from the local v0.12.0 store.</p>
+        <p>Switching to Japanese preserved the quantities, shipping charge and total. Both screenshots show the local v0.12.0 web app.</p>
       </details>
-      <h2 id="android">Can an old count undo a shipment?</h2>
-      <p><strong>The store kept the updated count of three pouches.</strong> I used a Pixel 7 emulator running Android 15 and the v0.6.0 stocktake app. The table follows salmon lot C-02. The trio column includes all eligible salmon lots.</p>
-      <p><strong>QA-07 · Offline restart and retry.</strong> I counted four pouches offline and restarted the app. The count remained pending. After the first sync, C-02 rose from two to four. A second sync left both the quantity and revision unchanged.</p>
-      <p><strong>QA-08 · Conflicting count.</strong> I saved another count of four offline. The store then shipped one pouch from C-01 and one from C-02. The late count triggered a hold on C-02. C-01 was empty, so no trios could be sold until I recounted three. <a href="https://nha6ki.github.io/pouch-and-shelf/project.html#inventory">Replay the shipment and recount</a>.</p>
-      <table>
-        <caption>Recorded store states, in test order</caption>
-        <thead><tr><th scope="col">Event</th><th scope="col">C-02 on hand</th><th scope="col">Trios available</th><th scope="col">Lot revision</th></tr></thead>
-        <tbody>{rows.map(([event, onHand, , trios, revision, review]) => (
-          <tr class:list={[{ held: review === 'True' }]}><th scope="row">{event}</th><td>{onHand}</td><td>{trios}</td><td>{revision}</td></tr>
-        ))}</tbody>
+      <p>When I placed the test order with all three salmon pouches, the store showed <strong>3 on hand, 3 reserved and 0 available</strong>. Cancelling before shipment made all three available again.</p>
+      <p><a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">Try the cart</a></p>
+
+      <h2 id="stock-count">2. Can a saved count erase a delivery?</h2>
+      <p>I started with a fresh store. The three salmon pouches came from two batches, with two in C-02 and one in C-01. I saved a count of two for C-02. Before I applied it, two more pouches arrived for that batch.</p>
+      <p><strong class="result">Passed.</strong> The store kept all four pouches in C-02 and requested a recount. Only the pouch in C-01 was available for new orders until I confirmed the count of four.</p>
+      <table class="steps">
+        <caption>Salmon pouches · Total available includes C-01 and C-02</caption>
+        <thead><tr><th scope="col">Action</th><th scope="col">C-02 on hand</th><th scope="col">C-02 available</th><th scope="col">Total available</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Save a count of 2</th><td>2</td><td>2</td><td>3</td></tr>
+          <tr><th scope="row">Receive 2 more</th><td>4</td><td>4</td><td>5</td></tr>
+          <tr class="held"><th scope="row">Apply the old count of 2 · Recount required</th><td>4</td><td>0</td><td>1</td></tr>
+          <tr><th scope="row">Confirm a fresh count of 4</th><td>4</td><td>4</td><td>5</td></tr>
+        </tbody>
       </table>
-      <p><a href="https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing">View all eight stock observations in Google Sheets</a></p>
-      <h2>What the results cover</h2>
-      <p>The emulator run recorded nine passes and three untested checks. Both stock scenarios passed. Manual entry after camera denial, scanning a printed QR code and large text on a device remain unverified. The log does not distinguish automatic sync from a manual retry.</p>
-      <p>The spreadsheet contains the stock observations from the test store. It omits device identifiers and individual operation IDs. The cart check and the Android test used separate stores.</p>
+      <p>To repeat the check, open <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en#store">Store desk</a> in a new tab. Use <strong>Try a stock count</strong> and <strong>Receive stock</strong> for the same lot, C-02. Follow the four steps above in that tab.</p>
+      <p><a href="https://nha6ki.github.io/pouch-and-shelf/project.html#inventory">Walk through the delivery and recount</a> · <a href="https://github.com/nha6ki/pouch-and-shelf/blob/c2ce82ad2e32b1aa9b907c1d26d86ce62e2e8768/stock.cjs#L16-L56">Review the web inventory tests on GitHub</a></p>
+
+      <details class="archive">
+        <summary>Earlier Android prototype · Offline test results</summary>
+        <h3 id="android">Offline counts and shipments</h3>
+        <p>On 3 December 2026, I tested the v0.6.0 stocktaking app on a Pixel 7 emulator running Android 15. This separate test store recorded a shipment during a count. The web demo above uses a delivery.</p>
+        <p><strong>QA-07 · Restart and retry.</strong> A count of four survived an offline restart. The first sync changed C-02 from two to four. A second sync left both the quantity and the record version unchanged.</p>
+        <p><strong>QA-08 · Shipment during a count.</strong> I saved another count of four offline. The store shipped one pouch from each salmon batch, leaving C-01 empty and C-02 with three. When the old count arrived, the store kept three on record and paused sales from C-02 until I confirmed three in a recount.</p>
+        <p>The trio total includes both salmon batches. The lot revision tracks changes to the C-02 record.</p>
+        <table>
+          <caption>Android prototype · Eight recorded stock checks</caption>
+          <thead><tr><th scope="col">Event</th><th scope="col">C-02 on hand</th><th scope="col">Trios available</th><th scope="col">Lot revision</th></tr></thead>
+          <tbody>{rows.map(([event, onHand, , trios, revision, review]) => (
+            <tr class:list={[{ held: review === 'True' }]}><th scope="row">{event}</th><td>{onHand}</td><td>{trios}</td><td>{revision}</td></tr>
+          ))}</tbody>
+        </table>
+        <p><a href="https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing">Open the prototype records in Google Sheets</a></p>
+        <p>Nine checks passed. I did not verify manual entry after camera access was denied, scanning a printed QR code or large text on a physical device. The log does not identify whether sync started automatically or manually.</p>
+      </details>
       <a href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
     </div>
   </article>
@@ -46,6 +69,11 @@ const description = 'I checked shared stock at checkout, repeated sync after an 
   .content-page { min-width: 0; }
   h1 { margin: 20px 0 12px; }
   #android { scroll-margin-top: 20px; }
+  .archive { margin: 28px 0 20px; border-block: 1px solid #dce3e7; }
+  .archive h3 { margin: 12px 0; }
+  .result { color: #205a43; }
+  .steps th:first-child { width: 40%; }
+  .steps td, .steps th { vertical-align: top; }
   figure { margin: 22px 0; }
   img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #dce3e7; }
   figcaption, .muted { color: #526276; font-size: .94rem; margin-top: 8px; }
@@ -61,6 +89,7 @@ const description = 'I checked shared stock at checkout, repeated sync after an 
   @media (max-width: 580px) {
     th, td { font-size: .84rem; padding: 9px 3px; line-height: 1.4; }
     th:first-child { width: 35%; }
+    .steps th:first-child { width: 33%; }
     table { table-layout: fixed; overflow-wrap: anywhere; }
   }
 </style>
