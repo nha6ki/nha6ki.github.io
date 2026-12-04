@@ -64,7 +64,7 @@ export const workSamples: readonly WorkSample[] = [
     },
     artifactLabel: 'Read the research summary',
     artifactUrl: '/projects/pouch-and-shelf/market-research/',
-    source: { label: 'Download Excel workbook', url: '/projects/pouch-and-shelf/japan-pouch-prices.xlsx' },
+    source: { label: 'Open in Google Sheets', url: 'https://docs.google.com/spreadsheets/d/1Du6LEw1-FhowDmYUJ8AKy0KqWma3Hjcs/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true' },
     projectUrl: '/projects/pouch-and-shelf/',
   },
   {
