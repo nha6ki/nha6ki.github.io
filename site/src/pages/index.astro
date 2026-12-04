@@ -68,7 +68,7 @@ const groups = [
         <ul class="project-row">
           {cards.map(({ id, data }) => (
             <li>
-              <a class="project-preview" href={id === 'pouch-and-shelf' ? '/pouch-and-shelf/project.html' : `/projects/${id}/`}>
+              <a class="project-preview" href={`/projects/${id}/`}>
                 {data.image && <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />}
                 <span class="preview-copy">
                   <strong>{data.title}</strong>
