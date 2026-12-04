@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="E-commerce analytics dashboard | Haruki Niwa" description="A walkthrough of 1,200 simulated visits, the purchase funnel and merchandise value by source.">
+  <article class="content-page">
+    <a class="text-link" href="/work-samples/#ecommerce-analytics-dashboard">← All work samples</a>
+    <h1>E-commerce analytics dashboard</h1>
+    <p class="lead">Of 1,200 simulated visits in November 2026, 468 reached the cart and 119 led to a purchase. The largest drop came before shoppers added their first item.</p>
+    <nav aria-label="Dashboard and data">
+      <a href="https://nha6ki.github.io/pouch-and-shelf/insights.html?lang=en&amp;mode=sample">Open the interactive dashboard</a>
+      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/bb589ef42a21a3dd3c8e71c91ed5780263d1401e/docs/insights.html">View the simulation code</a>
+    </nav>
+    <div class="project-body">
+      <h2>Where visits ended</h2>
+      <a href="/projects/pouch-and-shelf/dashboard.jpg"><img src="/projects/pouch-and-shelf/dashboard.jpg" width="1104" height="340" alt="Enlarge the simulated purchase funnel and traffic source comparison." /></a>
+      <p>Of the 1,200 visits, 732 ended without a cart addition. Another 201 reached the cart but stopped before order review. Of the 267 visits that reached review, 119 produced a valid order. The remaining 148 include 13 cancellations.</p>
+      <p>The purchase rate was 9.9%. Merchandise totalled ¥35,332 including tax and excluding shipping and cancelled orders. The tasting trio accounted for ¥16,650, or 47.1% of merchandise value. Each trio counts as one unit, separate from its three component pouches.</p>
+      <h2>How to interpret the channel comparison</h2>
+      <p>Email had a higher purchase rate than social traffic (14.4% versus 7.9%), yet both generated about ¥12,800 in merchandise. Social brought in 429 visits compared with 312 for email.</p>
+      <p>The simulation gives email visits a higher probability of ordering after review. The difference is built into the example. A real marketing decision would require observed orders, acquisition costs and a consistent way to attribute purchases.</p>
+      <h2>What I would test next</h2>
+      <p>On a live store, I would test whether showing the ¥450 price on the trio button helps shoppers decide. I would compare the share of eligible visits that add the trio and check whether completed purchases decline. This experiment has not been run.</p>
+      <p>To reproduce the email result, choose <strong>Email</strong> under <strong>Source</strong> and leave the other filters at <strong>All</strong>. The dashboard shows 45 purchasing visits out of 312. Select <strong>CSV</strong> to download those visits, or clear the filters to export all 1,200.</p>
+    </div>
+    <a class="text-link" href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
+  </article>
+</BaseLayout>
+<style>
+  h1 { margin:20px 0 12px; text-wrap:balance; }
+  nav { display:flex; flex-wrap:wrap; gap:8px 22px; margin:20px 0 28px; }
+  nav a { color:#1d4ed8; text-decoration:underline; text-underline-offset:3px; }
+  nav a:first-child { font-weight:650; }
+  img { display:block; box-sizing:border-box; width:100%; height:auto; margin:18px 0; border:1px solid #dce3e7; border-radius:8px; }
+</style>

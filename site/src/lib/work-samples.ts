@@ -53,6 +53,36 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/economy-watchers-evidence-explorer/',
   },
   {
+    group: 'Data analysis & reporting',
+    id: 'japanese-market-research',
+    title: 'Japanese market research and competitor pricing',
+    description: 'Compare 47 retail listings for 36 wet cat food products in Japan. Three retailers priced the same 55 g tuna pouch at ¥128, ¥129 and ¥180. The workbook links each price to its source.',
+    preview: {
+      url: '/projects/pouch-and-shelf/market.jpg',
+      alt: 'Four matched packs with retailer prices and gaps of ¥12, ¥52, ¥17 and ¥32.',
+      width: 1006, height: 478,
+    },
+    artifactLabel: 'Read the research summary',
+    artifactUrl: '/projects/pouch-and-shelf/market-research/',
+    source: { label: 'Download Excel workbook', url: '/projects/pouch-and-shelf/japan-pouch-prices.xlsx' },
+    projectUrl: '/projects/pouch-and-shelf/',
+  },
+  {
+    group: 'Data analysis & reporting',
+    id: 'ecommerce-analytics-dashboard',
+    title: 'E-commerce analytics dashboard',
+    description: 'Follow 1,200 simulated visits from the storefront to 119 purchases. Filter by traffic source, campaign, language or date, then export the matching visits as a CSV.',
+    preview: {
+      url: '/projects/pouch-and-shelf/dashboard.jpg',
+      alt: 'Simulated purchase funnel with 468 cart additions, 267 reviews and 119 purchases, alongside traffic sources.',
+      width: 1104, height: 340,
+    },
+    artifactLabel: 'Open interactive dashboard',
+    artifactUrl: 'https://nha6ki.github.io/pouch-and-shelf/insights.html?lang=en&mode=sample',
+    source: { label: 'Read the analysis', url: '/projects/pouch-and-shelf/store-analytics/' },
+    projectUrl: '/projects/pouch-and-shelf/',
+  },
+  {
     group: 'E-commerce & localization QA',
     id: 'regression-test-case-matrix',
     preview: {
@@ -181,3 +211,4 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/pouch-and-shelf/',
   },
 ];
+
