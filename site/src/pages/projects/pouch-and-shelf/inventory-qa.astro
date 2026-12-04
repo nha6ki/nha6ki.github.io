@@ -126,6 +126,7 @@ const passed = results.filter(row => row.result === 'PASS').length;
         <a href={base + 'recount.jpg'}><img width="614" height="343" src={base + 'recount.jpg'} alt="Salmon row showing 5 on hand, 4 awaiting a recount and 1 available." /></a>
         <figcaption><a href="#INV-06">INV-06</a> · After a delivery, the store kept all five salmon pouches on record. Only one could be ordered until the recount.</figcaption>
       </figure>
+      <p>The screenshots below show the original Chromium run at 1280 × 900. I repeated all eight cases in Chromium and Firefox at 390 × 844 and 1280 × 900. The stock levels matched in all four runs. These tests used desktop browsers with two viewport sizes. <a href="https://github.com/nha6ki/pouch-and-shelf/blob/f27532df194ec18eb88bc2925f2a64c5d2057bc5/qa/results.json">Compare the recorded results</a>.</p>
       <h2>Test cases</h2>
       <p>Expand Evidence to compare the screenshots. Select an image to see it at full size.</p>
       {results.map(item => (

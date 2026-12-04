@@ -23,6 +23,12 @@ image: "/images/projects/pouch-and-shelf/shop-en.jpg"
 imageAlt: "Pouch & Shelf’s English storefront showing a ¥450 tasting trio of chicken, tuna and salmon."
 ---
 
+## Work samples
+
+- [Japanese market research and competitor pricing](/projects/pouch-and-shelf/market-research/) compares 47 listings for 36 products and links to the price workbook.
+- [E-commerce analytics dashboard](/projects/pouch-and-shelf/store-analytics/) follows 1,200 simulated visits through checkout and explains how to reproduce the results.
+- [Inventory management QA report](/projects/pouch-and-shelf/inventory-qa/) documents eight tests with screenshots, expected results and observed stock levels.
+
 ## How the cart prevents overselling
 
 The store sells six varieties of wet cat food. Shoppers can buy pouches individually or choose a tasting trio with one chicken, one tuna and one salmon pouch. Both options draw from the same stock.
@@ -42,15 +48,15 @@ Cancel the order before shipment and the three salmon pouches become available a
 
 ## When new stock arrives during a count
 
-In a separate test, I saved a count of two salmon pouches for one batch, lot C-02. Before applying the count, I recorded a delivery of two more pouches for that lot. Applying the old count would have reduced the total from four to two.
+I counted two salmon pouches in lot C-02 and saved the count. Two more arrived before I applied it. Using the saved count would have erased the delivery.
 
-I built the app to flag any stock changes between saving and applying a count. It kept the total at four and paused new reservations for that batch until I confirmed all four in a recount.
+The app kept all four pouches in C-02 on record and paused new reservations for that lot. The fifth salmon pouch, in C-01, was still available. After I counted C-02 again and confirmed four, all five were available.
 
 [See the four steps](https://nha6ki.github.io/pouch-and-shelf/project.html#inventory) · [Try a stock count](https://nha6ki.github.io/pouch-and-shelf/?lang=en#store)
 
 ## How I priced the tasting trio
 
-I compared [47 retail listings for 36 wet cat food products in Japan](https://nha6ki.github.io/pouch-and-shelf/market-research-en.html#panel) by calculating the price per pouch and per 100 g. One retailer sold three recipes in different textures at the same weight and price.
+I compared [47 retail listings for 36 wet cat food products in Japan](https://nha6ki.github.io/pouch-and-shelf/market-research-en.html#catalog) by calculating the price per pouch and per 100 g. One retailer sold three recipes in different textures at the same weight and price.
 
 I used that idea for the [tasting trio](https://nha6ki.github.io/pouch-and-shelf/launch-brief.html#en). Each 55 g pouch costs ¥158 on its own, so the ¥450 trio saves ¥24.
 

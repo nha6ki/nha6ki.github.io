@@ -8,19 +8,22 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     <p class="lead">Of 1,200 simulated visits in November 2026, 468 reached the cart and 119 led to a purchase. The largest drop came before shoppers added their first item.</p>
     <nav aria-label="Dashboard and data">
       <a href="https://nha6ki.github.io/pouch-and-shelf/insights.html?lang=en&amp;mode=sample">Open the interactive dashboard</a>
-      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/bb589ef42a21a3dd3c8e71c91ed5780263d1401e/docs/insights.html">View the simulation code</a>
+      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/f27532df194ec18eb88bc2925f2a64c5d2057bc5/docs/insights.html">View the simulation code</a>
     </nav>
     <div class="project-body">
       <h2>Where visits ended</h2>
       <a href="/projects/pouch-and-shelf/dashboard.jpg"><img src="/projects/pouch-and-shelf/dashboard.jpg" width="1104" height="340" alt="Enlarge the simulated purchase funnel and traffic source comparison." /></a>
       <p>Of the 1,200 visits, 732 ended without a cart addition. Another 201 reached the cart but stopped before order review. Of the 267 visits that reached review, 119 produced a valid order. The remaining 148 include 13 cancellations.</p>
       <p>The purchase rate was 9.9%. Merchandise totalled ¥35,332 including tax and excluding shipping and cancelled orders. The tasting trio accounted for ¥16,650, or 47.1% of merchandise value. Each trio counts as one unit, separate from its three component pouches.</p>
+      <h2>How the simulation works</h2>
+      <p>The browser generates the same 1,200 visits on every reload using a fixed random seed of 891. I chose the probabilities to demonstrate the dashboard. No customer records or industry benchmarks were used.</p>
+      <p>Each visit has a 40% chance of adding an item. Of those visits, 61% are expected to reach order review. At review, the order probability is 62% for email traffic and 44% for other traffic. Each order has an 8% chance of cancellation.</p>
+      <p>The trio campaign also influences product selection. The simulation chooses the trio 55% of the time for that campaign and 19% otherwise. These assumptions affect both conversion and merchandise totals.</p>
       <h2>How to interpret the channel comparison</h2>
       <p>Email had a higher purchase rate than social traffic (14.4% versus 7.9%), yet both generated about ¥12,800 in merchandise. Social brought in 429 visits compared with 312 for email.</p>
-      <p>The simulation gives email visits a higher probability of ordering after review. The difference is built into the example. A real marketing decision would require observed orders, acquisition costs and a consistent way to attribute purchases.</p>
-      <h2>What I would test next</h2>
-      <p>On a live store, I would test whether showing the ¥450 price on the trio button helps shoppers decide. I would compare the share of eligible visits that add the trio and check whether completed purchases decline. This experiment has not been run.</p>
-      <p>To reproduce the email result, choose <strong>Email</strong> under <strong>Source</strong> and leave the other filters at <strong>All</strong>. The dashboard shows 45 purchasing visits out of 312. Select <strong>CSV</strong> to download those visits, or clear the filters to export all 1,200.</p>
+      <p>The higher email purchase rate reflects the simulation settings. It cannot establish which channel performs better in a real store. A real marketing decision would require observed orders, acquisition costs and a consistent way to attribute purchases.</p>
+      <h2>Reproduce the comparison</h2>
+      <p>To reproduce the email result, choose <strong>Email</strong> under <strong>Source</strong> and leave the other filters at <strong>All</strong>. The dashboard shows 45 purchasing visits out of 312. Select <strong>CSV</strong> to download the 312 email visits, or clear the filters to export all 1,200.</p>
     </div>
     <a class="text-link" href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
   </article>
