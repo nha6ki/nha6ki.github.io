@@ -1,95 +1,141 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import events from '../../../../public/projects/pouch-and-shelf/inventory-qa/stock-events.csv?raw';
+import raw from '../../../../public/projects/pouch-and-shelf/inventory-qa/results.json?raw';
 
-const rows = events.trim().split('\n').slice(1).map(line => line.split(','));
-const title = 'Pouch & Shelf — Cart and inventory QA';
-const description = 'I checked that individual pouches and sets share the same stock and that a saved count cannot erase a later delivery.';
+const title = 'E-commerce Inventory Management QA Report';
+const description = 'Eight browser tests for Pouch & Shelf, covering shared stock, order fulfillment, stock counts and best-before dates.';
+const base = '/projects/pouch-and-shelf/inventory-qa/';
+const run: {browser:string; playwright:string; checks:{id:string; result:string; images:string[]}[]} = JSON.parse(raw);
+const cases = [
+  {
+    id: 'INV-01', title: 'Shared stock for singles and sets',
+    steps: 'Add two tasting trios, then one salmon pouch. Open the cart and switch from English to Japanese.',
+    expected: 'Each trio uses one salmon pouch. With three in stock, the extra single should use the last one. Switching languages should preserve the order.',
+    actual: 'The number of additional trios allowed fell from 1 to 0. Both carts showed two trios, one single and a total of ¥1,238.',
+    evidence: ['English cart', 'Japanese cart']
+  },
+  {
+    id: 'INV-02', title: 'Cart quantity limits',
+    steps: 'Check both increase buttons in the full cart. Remove the single, then add one more trio.',
+    expected: 'Neither button should allow a fourth salmon pouch. Removing one pouch should free space for exactly one trio.',
+    actual: 'Both buttons were disabled. After removal, the cart accepted a third trio and disabled the increase button again.',
+    evidence: ['Two trios and one single', 'Three trios at the limit']
+  },
+  {
+    id: 'INV-03', title: 'Reservation at checkout',
+    steps: 'Return to two trios and one salmon pouch. Place the test order and open Store desk.',
+    expected: 'Reserve all three salmon pouches and keep them on the shelf until shipment.',
+    actual: 'Store desk showed 3 on hand, 3 reserved and 0 available. No more trios could be ordered.',
+    evidence: ['Reserved stock']
+  },
+  {
+    id: 'INV-04', title: 'Cancellation before shipment',
+    steps: 'Cancel the unshipped order from INV-03.',
+    expected: 'Release all three reservations without changing the physical count.',
+    actual: 'All 3 salmon pouches were still on hand and available again. The store could sell 3 trios.',
+    evidence: ['Stock after cancellation']
+  },
+  {
+    id: 'INV-05', title: 'Shipment without a second deduction',
+    steps: 'Start with a fresh store. Order one salmon pouch, check stock, then ship the order.',
+    expected: 'Shipping should remove one pouch from the shelf and clear its reservation. Availability should stay at two.',
+    actual: 'On hand fell from 3 to 2 and reserved fell from 1 to 0. Available stock stayed at 2.',
+    evidence: ['Before shipment', 'After shipment']
+  },
+  {
+    id: 'INV-06', title: 'Delivery during a stock count',
+    steps: 'In a fresh store, save a draft count of 2 for salmon lot C-02. Receive 2 more into C-02, then apply the saved count.',
+    expected: 'Keep the four pouches on record and pause new reservations for C-02 until a recount.',
+    actual: 'The store kept 5 salmon pouches on hand. It flagged the 4 in C-02 for a recount, leaving only the 1 in C-01 available.',
+    evidence: ['Stock awaiting a recount']
+  },
+  {
+    id: 'INV-07', title: 'Availability after a recount',
+    steps: 'Save a fresh count of 4 for C-02 and apply it.',
+    expected: 'Release the four pouches for sale without adding them to physical stock a second time.',
+    actual: 'C-02 had 4 available again. Total salmon availability rose from 1 to 5, while the physical count stayed at 5.',
+    evidence: ['Stock after the recount']
+  },
+  {
+    id: 'INV-08', title: 'Best-before date rollover',
+    steps: 'Start fresh. Set the browser clock to 23:59:59 on 11 December 2026, the best-before date of lot C-01. Reload, advance to midnight in Japan and reload again.',
+    expected: 'Keep the pouch available through its best-before date. Exclude it the next day while retaining it in the physical count.',
+    actual: 'C-01 changed from in date to expired. Available salmon fell from 3 to 2. All 3 pouches remained on hand.',
+    evidence: ['On the best-before date', 'At midnight the next day']
+  }
+];
+const results = cases.map(item => {
+  const check = run.checks.find(row => row.id === item.id);
+  if (!check || check.images.length !== item.evidence.length) throw new Error('Missing evidence for ' + item.id);
+  return {...item, ...check};
+});
+const passed = results.filter(row => row.result === 'PASS').length;
 ---
 <BaseLayout title={title + ' | Haruki Niwa'} description={description}>
   <article class="content-page">
-    <a class="text-link" href="/work-samples/#pouch-and-shelf-inventory-qa">All work samples</a>
+    <a class="text-link" href="/work-samples/#pouch-and-shelf-inventory-qa">← All work samples</a>
     <h1>{title}</h1>
-    <p class="lead">{description}</p>
-    <p class="muted">Web demo · Both checks passed · 4 December 2026</p>
+    <p class="lead">Can a store sell the same pouch twice? I tested how Pouch &amp; Shelf tracks salmon pouches sold individually and in sets, from the cart through shipment, stock counts and expiry.</p>
+    <div class="run">
+      <strong>{passed} of {results.length} passed</strong>
+      <span>4 December 2026</span>
+      <span>Chromium {run.browser} · Playwright {run.playwright}</span>
+    </div>
+    <nav class="links" aria-label="Test evidence">
+      <a href={base + 'results.json'}>View expected and actual values (JSON)</a>
+      <a href="https://github.com/nha6ki/pouch-and-shelf/blob/d1b02ed8297968846d87bcb6b9427719e3d76273/qa/inventory.cjs">Test script on GitHub</a>
+    </nav>
     <div class="project-body">
-      <h2>1. Can the cart sell the last pouch twice?</h2>
-      <p>The store starts with three salmon pouches. Each tasting trio contains one chicken, one tuna and one salmon pouch. I added two trios and one extra salmon pouch to the cart, using all three available salmon pouches.</p>
-      <p><strong class="result">Passed.</strong> The cart disabled both increase buttons. Removing the single pouch let me add either one more trio or one salmon pouch.</p>
+      <h2>Test setup</h2>
+      <p>I ran the published web app locally in Chromium. Each fresh store started with three salmon pouches, one in lot C-01 and two in C-02. Each trio contains one chicken, one tuna and one salmon pouch.</p>
+      <p><strong>On hand</strong> counts every pouch on the shelf. <strong>Available</strong> counts only those that can go into a new order. The browser clock was fixed for testing, then advanced for the expiry check.</p>
       <figure>
-        <a href="/images/projects/pouch-and-shelf/cart-en.jpg"><img src="/images/projects/pouch-and-shelf/cart-en.jpg" width="1280" height="720" alt="English cart with two trios and one salmon. Shipping is ¥180 and the total is ¥1,238." /></a>
-        <figcaption>Two trios (¥900) and one salmon pouch (¥158) cost ¥1,058. Shipping adds ¥180, bringing the total to ¥1,238.</figcaption>
+        <a href={base + 'recount.jpg'}><img width="614" height="343" src={base + 'recount.jpg'} alt="Salmon row showing 5 on hand, 4 awaiting a recount and 1 available." /></a>
+        <figcaption><a href="#INV-06">INV-06</a> · After a delivery, the store kept all five salmon pouches on record. Only one could be ordered until the recount.</figcaption>
       </figure>
-      <details>
-        <summary>Compare the same cart in Japanese</summary>
-        <a href="/images/projects/pouch-and-shelf/cart-ja.jpg"><img src="/images/projects/pouch-and-shelf/cart-ja.jpg" width="1280" height="720" loading="lazy" alt="Japanese cart retaining two sets and one single with the same 1,238 yen total." /></a>
-        <p>Switching to Japanese preserved the quantities, shipping charge and total. Both screenshots show the local v0.12.0 web app.</p>
-      </details>
-      <p>When I placed the test order with all three salmon pouches, the store showed <strong>3 on hand, 3 reserved and 0 available</strong>. Cancelling before shipment made all three available again.</p>
-      <p><a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">Try the cart</a></p>
-
-      <h2 id="stock-count">2. Can a saved count erase a delivery?</h2>
-      <p>I started with a fresh store. The three salmon pouches came from two batches, with two in C-02 and one in C-01. I saved a count of two for C-02. Before I applied it, two more pouches arrived for that batch.</p>
-      <p><strong class="result">Passed.</strong> The store kept all four pouches in C-02 and requested a recount. Only the pouch in C-01 was available for new orders until I confirmed the count of four.</p>
-      <table class="steps">
-        <caption>Salmon pouches · Total available includes C-01 and C-02</caption>
-        <thead><tr><th scope="col">Action</th><th scope="col">C-02 on hand</th><th scope="col">C-02 available</th><th scope="col">Total available</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Save a count of 2</th><td>2</td><td>2</td><td>3</td></tr>
-          <tr><th scope="row">Receive 2 more</th><td>4</td><td>4</td><td>5</td></tr>
-          <tr class="held"><th scope="row">Apply the old count of 2 · Recount required</th><td>4</td><td>0</td><td>1</td></tr>
-          <tr><th scope="row">Confirm a fresh count of 4</th><td>4</td><td>4</td><td>5</td></tr>
-        </tbody>
-      </table>
-      <p>To repeat the check, open <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en#store">Store desk</a> in a new tab. Use <strong>Try a stock count</strong> and <strong>Receive stock</strong> for the same lot, C-02. Follow the four steps above in that tab.</p>
-      <p><a href="https://nha6ki.github.io/pouch-and-shelf/project.html#inventory">Walk through the delivery and recount</a> · <a href="https://github.com/nha6ki/pouch-and-shelf/blob/c2ce82ad2e32b1aa9b907c1d26d86ce62e2e8768/stock.cjs#L16-L56">Review the web inventory tests on GitHub</a></p>
-
-      <details class="archive">
-        <summary>Earlier Android prototype · Offline test results</summary>
-        <h3 id="android">Offline counts and shipments</h3>
-        <p>On 3 December 2026, I tested the v0.6.0 stocktaking app on a Pixel 7 emulator running Android 15. This separate test store recorded a shipment during a count. The web demo above uses a delivery.</p>
-        <p><strong>QA-07 · Restart and retry.</strong> A count of four survived an offline restart. The first sync changed C-02 from two to four. A second sync left both the quantity and the record version unchanged.</p>
-        <p><strong>QA-08 · Shipment during a count.</strong> I saved another count of four offline. The store shipped one pouch from each salmon batch, leaving C-01 empty and C-02 with three. When the old count arrived, the store kept three on record and paused sales from C-02 until I confirmed three in a recount.</p>
-        <p>The trio total includes both salmon batches. The lot revision tracks changes to the C-02 record.</p>
-        <table>
-          <caption>Android prototype · Eight recorded stock checks</caption>
-          <thead><tr><th scope="col">Event</th><th scope="col">C-02 on hand</th><th scope="col">Trios available</th><th scope="col">Lot revision</th></tr></thead>
-          <tbody>{rows.map(([event, onHand, , trios, revision, review]) => (
-            <tr class:list={[{ held: review === 'True' }]}><th scope="row">{event}</th><td>{onHand}</td><td>{trios}</td><td>{revision}</td></tr>
-          ))}</tbody>
-        </table>
-        <p><a href="https://docs.google.com/spreadsheets/d/1cHE8VE5aPhHtS6vRaxZ80y8CNq5o5ObW2O-l3tKa_28/edit?usp=sharing">Open the prototype records in Google Sheets</a></p>
-        <p>Nine checks passed. I did not verify manual entry after camera access was denied, scanning a printed QR code or large text on a physical device. The log does not identify whether sync started automatically or manually.</p>
-      </details>
+      <h2>Test cases</h2>
+      {results.map(item => (
+        <section id={item.id}>
+          <h3><a href={'#'+item.id}>{item.id}</a> <span class="case-name">{item.title}</span><span class:list={['status',{pass:item.result==='PASS'}]}>{item.result}</span></h3>
+          <dl>
+            <dt>Steps</dt><dd>{item.steps}</dd>
+            <dt>Expected</dt><dd>{item.expected}</dd>
+            <dt>Actual</dt><dd>{item.actual}</dd>
+            <dt>Evidence</dt><dd class="links">{item.images.map((name,i) => <a href={base+name+'.jpg'}>{item.evidence[i]}</a>)}</dd>
+          </dl>
+        </section>
+      ))}
+      <h2>Repeat the checks</h2>
+      <p>Open the <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en">demo store</a> and use the same tab for each sequence. Start fresh for INV-01, INV-05, INV-06 and INV-08. For the count and delivery, open <a href="https://nha6ki.github.io/pouch-and-shelf/?lang=en#store">Store desk</a> and select C-02 in both forms.</p>
+      <p>The <a href="https://github.com/nha6ki/pouch-and-shelf/blob/d1b02ed8297968846d87bcb6b9427719e3d76273/qa/inventory.cjs">Playwright script</a> includes setup commands and simulates the date change. These results cover the browser demo with test orders. No payment or physical shipment took place.</p>
       <a href="/projects/pouch-and-shelf/">About Pouch &amp; Shelf</a>
     </div>
   </article>
 </BaseLayout>
 <style>
-  .content-page { min-width: 0; }
-  h1 { margin: 20px 0 12px; }
-  #android { scroll-margin-top: 20px; }
-  .archive { margin: 28px 0 20px; border-block: 1px solid #dce3e7; }
-  .archive h3 { margin: 12px 0; }
-  .result { color: #205a43; }
-  .steps th:first-child { width: 40%; }
-  .steps td, .steps th { vertical-align: top; }
-  figure { margin: 22px 0; }
-  img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid #dce3e7; }
-  figcaption, .muted { color: #526276; font-size: .94rem; margin-top: 8px; }
-  summary { color: #1d4ed8; cursor: pointer; font-weight: 600; padding: 12px 0; }
-  details img { margin-block: 8px 12px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 24px 0 16px; }
-  caption { text-align: left; font-weight: 600; padding-bottom: 10px; }
-  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid #dce3e7; }
-  th:first-child { text-align: left; }
-  thead { background: #eff4fa; }
-  tbody th { font-weight: 500; }
-  .held { background: #fff2cc; }
-  @media (max-width: 580px) {
-    th, td { font-size: .84rem; padding: 9px 3px; line-height: 1.4; }
-    th:first-child { width: 35%; }
-    .steps th:first-child { width: 33%; }
-    table { table-layout: fixed; overflow-wrap: anywhere; }
+  .content-page { min-width:0; }
+  h1 { margin:20px 0 12px; text-wrap:balance; }
+  .run,.links { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
+  .run { color:#526276; margin:20px 0 10px; font-size:.94rem; }
+  .run strong { color:#15583c; }
+  .links a { color:#1d4ed8; text-underline-offset:3px; }
+  figure { margin:24px 0; max-width:630px; }
+  img { display:block; width:100%; height:auto; border:1px solid #dce3e7; border-radius:10px; }
+  figcaption { color:#526276; font-size:.94rem; margin-top:10px; }
+  section { border-top:1px solid #dce3e7; padding:22px 0; scroll-margin-top:20px; }
+  h3 { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:12px; margin:0 0 14px; font-size:1.13rem; line-height:1.4; }
+  .project-body h3 a { font-size:.86rem; font-variant-numeric:tabular-nums; text-decoration:none; }
+  .project-body h3 a:hover { text-decoration:underline; }
+  .status { font-size:.76rem; letter-spacing:.045em; padding:3px 9px; border-radius:5px; background:#ffe9e5; color:#83261b; }
+  .pass { background:#e3f4ea; color:#15583c; }
+  dl { display:grid; grid-template-columns:6.2rem 1fr; gap:9px 12px; margin:0; }
+  dt { color:#45576b; font-weight:600; }
+  dd { margin:0; min-width:0; }
+  @media(max-width:580px){
+    h3 { grid-template-columns:1fr auto; gap:7px 10px; }
+    .case-name { grid-area:2 / 1 / 3 / -1; }
+    dl { grid-template-columns:1fr; gap:3px; }
+    dt:not(:first-child) { margin-top:7px; }
+    .links { gap:5px 14px; }
   }
 </style>
