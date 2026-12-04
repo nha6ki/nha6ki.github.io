@@ -1,14 +1,13 @@
 ---
 title: "Pouch & Shelf — A Bilingual Cat Food Store for Japan"
 categories: ["web", "analysis"]
-summary: "I built a Japanese and English storefront and an Android app to track the same stock across single pouches, tasting sets and offline counts."
+summary: "I built a bilingual web app for a Japanese cat food store. It tracks shared stock across single pouches and tasting sets, handles deliveries during stock counts and reports order value."
 date: "2026-12"
 technologies:
   - TypeScript
-  - Next.js
-  - PostgreSQL
-  - Kotlin
-  - Jetpack Compose
+  - React
+  - JavaScript
+  - CSS
 links:
   - label: "Try the store in English"
     url: "https://nha6ki.github.io/pouch-and-shelf/?lang=en"
@@ -26,9 +25,7 @@ imageAlt: "Pouch & Shelf’s English storefront showing a ¥450 tasting trio of 
 
 A shopper can buy salmon on its own or in a tasting trio. If the shop has three salmon pouches left, adding two trios and a single should use all three. I built this independent demo to follow those pouches from the cart to the stockroom.
 
-The browser demo stores test activity in the current tab. It simulates offline counts and takes no payments. The Android app connects to the local build.
-
-[Read the inventory QA report](/projects/pouch-and-shelf/inventory-qa/)
+The web app keeps the cart, test orders and stock changes in the current tab. Shoppers can switch between Japanese and English without losing their cart. No payment or delivery takes place.
 
 [Read the development log](https://nha6ki.github.io/pouch-and-shelf/development.html) · [開発工程を日本語で読む](https://nha6ki.github.io/pouch-and-shelf/development-ja.html)
 
@@ -40,12 +37,14 @@ For the fictional store I [priced the three 55 g recipes at ¥158 each](https://
 
 ## Keeping the cart and shelf in sync
 
-The cart counts the pouches inside every set. Once all three salmon pouches are in the cart, shoppers can’t add another trio or another single salmon. At checkout, the local PostgreSQL application checks availability again and reserves the earliest eligible lots first. Cancelling an unshipped order releases those reservations.
+The cart counts the pouches inside every set. Once all three salmon pouches are in the cart, shoppers can’t add another trio or another single salmon. At checkout, the store checks stock again and reserves pouches from the eligible lots closest to their best-before dates. Cancelling an unshipped order releases those reservations.
 
 The checkout shows ¥1,238 for two trios and a single salmon. The dashboard counts ¥1,058 in merchandise and excludes the ¥180 shipping charge. I tested that cancelling the order takes the merchandise amount back to zero.
 
-## When the phone reconnects
+## A delivery during a stock count
 
-The Android app saves a count and the lot’s revision on the device. In an emulator test, the phone recorded four pouches before a shipment reduced the lot to three. The store held the older count for review and resumed sales after a recount confirmed three.
+A staff member counts two salmon pouches in lot C-02 and saves a draft. Two more arrive before the count is applied. If the old count replaced the new total, the delivery would disappear from the records.
 
-[Inspect the recorded stock changes](/projects/pouch-and-shelf/inventory-qa/#android).
+The web app keeps four pouches on record and pauses reservations for that lot. A fresh count of four clears the hold.
+
+[Follow the four steps in the case study](https://nha6ki.github.io/pouch-and-shelf/project.html#inventory) · [Try a stock count](https://nha6ki.github.io/pouch-and-shelf/?lang=en#store)
