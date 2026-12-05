@@ -20,6 +20,16 @@ interface WorkSample {
 export const workSamples: readonly WorkSample[] = [
   {
     group: 'Data analysis & reporting',
+    id: 'japan-general-account',
+    title: 'Japanese tax receipts and government bond proceeds',
+    description: 'Japan collected about ¥8.99 trillion more tax in FY2025, while General Account bond proceeds also rose. Trace the changes in spending, other receipts and the closing balance to Ministry of Finance final accounts.',
+    artifactLabel: 'Explore the year-by-year comparison',
+    artifactUrl: 'https://nha6ki.github.io/japan-fiscal-atlas/en/#explore',
+    source: { label: 'Open FY2025 final accounts (PDF, Japanese)', url: 'https://www.mof.go.jp/policy/budget/budger_workflow/account/fy2025/07kessangaiyou.pdf#page=2' },
+    projectUrl: '/projects/japan-fiscal-atlas/',
+  },
+  {
+    group: 'Data analysis & reporting',
     id: 'financial-reconciliation',
     title: 'Quarterly earnings comparison and reconciliation',
     preview: {
