@@ -13,7 +13,6 @@ interface WorkSample {
   artifactUrl: string;
   preview?: { url: string; alt: string; width: number; height: number };
   downloadFilename?: string;
-  alternateDownload?: { label: string; url: string };
   source?: { label: string; url: string };
   projectUrl: string;
 }
@@ -91,7 +90,6 @@ export const workSamples: readonly WorkSample[] = [
     },
     artifactLabel: 'Open in Google Sheets',
     artifactUrl: 'https://docs.google.com/spreadsheets/d/1tEFjk87eXxJuMpeiivcbcMM_KGdUnx2t/edit?usp=sharing&ouid=109893418891677550922&rtpof=true&sd=true',
-    alternateDownload: { label: 'Download Excel (.xlsx)', url: '/work-samples/files/Budget-vs-Actual-Variance.xlsx' },
     source: { label: 'View the FY2025 example in Japan Fiscal Atlas', url: 'https://nha6ki.github.io/japan-fiscal-atlas/en/?basis=budget&to=2025&units=hm#compare' },
     projectUrl: '/projects/japan-fiscal-atlas/',
   },

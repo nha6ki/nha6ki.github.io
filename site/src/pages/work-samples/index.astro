@@ -25,7 +25,6 @@ const description = 'Explore Japanese market research, financial analysis, an e-
               )}
               <div class="sample-links">
                 <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
-                {sample.alternateDownload && <a class="text-link" href={sample.alternateDownload.url} download>{sample.alternateDownload.label}</a>}
                 {sample.source && <a class="text-link" href={sample.source.url}>{sample.source.label}</a>}
                 <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
               </div>
