@@ -29,5 +29,3 @@ The overview breaks down the latest final accounts by amount and share. Choose t
 ## What happened to bond proceeds when taxes rose?
 
 From FY2024 to FY2025, general-account tax and stamp receipts rose by about ¥8.99 trillion. Bond proceeds also rose, by about ¥0.20 trillion. The case study traces changes in spending, the closing balance and other receipts to explain how those two increases fit together. It links each year to the underlying accounts. [Explore taxes and bond proceeds](https://nha6ki.github.io/japan-fiscal-atlas/en/#explore)
-
-Earlier work on tax nowcasts, annual budget forecasts and medium-term projections is available in the [research archive](https://nha6ki.github.io/japan-fiscal-atlas/en/#archive), including the [debt interest worksheet (Japanese)](https://docs.google.com/spreadsheets/d/1T536jbRFkhixmgLPa3CZwkiFDKL5906rugs-TsssWUU/edit?usp=sharing).
