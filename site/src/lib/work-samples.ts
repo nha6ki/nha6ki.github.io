@@ -70,6 +70,12 @@ export const workSamples: readonly WorkSample[] = [
   {
     group: 'Data analysis & reporting',
     id: 'japan-general-account',
+    preview: {
+      url: '/images/work-samples/japan-general-account.webp',
+      alt: 'FY2025 tax receipts rose by ¥8.99 trillion. The chart shows how spending, the closing balance and other revenue reconcile with a ¥0.20 trillion rise in bond proceeds.',
+      width: 1062,
+      height: 746,
+    },
     title: 'Japanese tax receipts and government bond proceeds',
     description: 'Japan collected about ¥8.99 trillion more tax in FY2025, while General Account bond proceeds also rose. Trace the changes in spending, other receipts and the closing balance to Ministry of Finance final accounts.',
     artifactLabel: 'Explore the year-by-year comparison',
