@@ -30,6 +30,23 @@ export const workSamples: readonly WorkSample[] = [
   },
   {
     group: 'Data analysis & reporting',
+    id: 'budget-actual-variance',
+    title: 'Budget vs. Actual Variance Template',
+    description: 'Compare the initial budget with the final accounts for any fiscal year from 2016 to 2025 in Japan’s General Account. Replace the example amounts and categories to calculate variances for your own budget.',
+    preview: {
+      url: '/images/work-samples/budget-actual-variance.webp',
+      alt: 'FY2025 variance report showing budget, actual, difference and percentage change for revenue and expenditure.',
+      width: 1134,
+      height: 581,
+    },
+    artifactLabel: 'Download the spreadsheet template (.xlsx)',
+    artifactUrl: '/work-samples/files/Budget-vs-Actual-Variance.xlsx',
+    downloadFilename: 'Budget-vs-Actual-Variance.xlsx',
+    source: { label: 'View the FY2025 example in Japan Fiscal Atlas', url: 'https://nha6ki.github.io/japan-fiscal-atlas/en/?basis=budget&to=2025&units=hm#compare' },
+    projectUrl: '/projects/japan-fiscal-atlas/',
+  },
+  {
+    group: 'Data analysis & reporting',
     id: 'financial-reconciliation',
     title: 'Quarterly earnings comparison and reconciliation',
     preview: {
