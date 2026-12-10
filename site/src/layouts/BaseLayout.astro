@@ -19,7 +19,7 @@ const {
 
 const currentPath = Astro.url.pathname;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const socialImageURL = new URL('/og-default.png', Astro.site);
+const socialImageURL = new URL('/og-default.png?v=lavender', Astro.site);
 
 const navigation = [
   { label: 'Home', href: '/' },

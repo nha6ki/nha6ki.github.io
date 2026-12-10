@@ -1,26 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#f8fafc"/>
-  <rect x="90" y="130" width="9" height="370"
-        rx="4.5" fill="#2563eb"/>
-  <text x="145" y="273"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="80" font-weight="700" fill="#0f172a">
-    Haruki Niwa
-  </text>
-  <text x="150" y="355"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="34" fill="#475569">
-    Research &amp; Engineering
-  </text>
-  <text x="150" y="417"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="24" fill="#64748b">
-    Machine Learning · Neuroscience · Scientific Computing
-  </text>
-  <text x="150" y="550"
-        font-family="Arial, Helvetica, sans-serif"
-        font-size="23" fill="#64748b">
-    nha6ki.github.io
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Haruki Niwa — Research &amp; Engineering</title>
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="142.5" y1="-142.5" x2="1057.5" y2="772.5">
+      <stop stop-color="#e1d1f3"/>
+      <stop offset=".52" stop-color="#ffe3d7"/>
+      <stop offset="1" stop-color="#d2bced"/>
+    </linearGradient>
+    <radialGradient id="apricot" cx="0" cy="1" r="1" gradientTransform="translate(0 1) scale(.72 .94) translate(0 -1)">
+      <stop stop-color="#ffd79b"/>
+      <stop offset=".84" stop-color="#ffd79b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rose" cx="0" cy="0" r="1" gradientTransform="translate(.67 .92) scale(.62 .9)">
+      <stop stop-color="#f8adbd"/>
+      <stop offset=".85" stop-color="#f8adbd" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lavender" cx="0" cy="0" r="1" gradientTransform="translate(.92 .06) scale(.69 1.04)">
+      <stop stop-color="#97a5e4"/>
+      <stop offset=".82" stop-color="#97a5e4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#base)"/>
+  <rect width="1200" height="630" fill="url(#apricot)"/>
+  <rect width="1200" height="630" fill="url(#rose)"/>
+  <rect width="1200" height="630" fill="url(#lavender)"/>
+  <g fill="#262322" font-family="Menlo, monospace" font-size="26">
+    <text x="68" y="88" letter-spacing="-.8">nha6ki.github.io</text>
+    <text x="68" y="307" font-family="Georgia, serif" font-size="112" letter-spacing="-6">Haruki Niwa</text>
+    <text x="68" y="374" font-family="Arial, sans-serif" font-size="38" letter-spacing="-.8">Research &amp; Engineering</text>
+    <text x="68" y="562">Machine Learning · Neuroscience · Research Computing</text>
+  </g>
 </svg>
