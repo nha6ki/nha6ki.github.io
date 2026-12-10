@@ -30,6 +30,10 @@ I built a Python exporter for HTCondor and a Grafana dashboard that brings job q
 
 The lab’s Slack monitor reports when an expected worker disappears from the pool or a GPU collector stops updating. Each alert names the machine and the failed check so the operator knows where to start.
 
+## Documentation
+
+I wrote the [HTCondor Setup and User Guide](/projects/htcondor-lab-guide/) for people who set up a pool, connect a workstation, or submit analysis jobs. Read it in [English](https://nha6ki.github.io/htcondor-lab-guide/en/) or [Japanese](https://nha6ki.github.io/htcondor-lab-guide/).
+
 ## Technical publications
 
 I published six guides covering the pool’s setup, research workflows, and day-to-day operation.
