@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import raw from '../../../../public/projects/deepseek-evo-x5-pro/inference.csv?raw';
+
+const groups: Record<string, string> = {
+  current: 'Final configuration', journal: 'Vision enabled · trial',
+  '4_short': 'Four slots · short answers', '2_short': 'Two slots · short answers',
+  '4_other': 'Four slots · other tests', long_input: 'Long prompt', probe: 'Initial check'
+};
+// The bundled CSV has a fixed schema, group IDs and decimal numbers only.
+const [header, ...lines] = raw.trim().split(/\r?\n/);
+if (header !== 'group,slot,task,n_slots,ctx_per_slot,prompt_tokens,prompt_ms,prompt_tok_s,eval_tokens,eval_ms,eval_tok_s,phase_sum_s') throw new Error('Unexpected timing schema');
+const rows = lines.map(line => {
+  const [group, ...values] = line.split(',');
+  const numbers = values.map(Number);
+  const [slot, task, slots, ctx, input, promptMs, , output, genMs, speed, total] = numbers;
+  if (!groups[group] || numbers.length !== 11 || !numbers.every(Number.isFinite) || total <= 0 || Math.abs(promptMs + genMs - 1000 * total) > 0.01) throw new Error('Invalid timing record');
+  return {group, slot, task, slots, ctx, input, prompt: promptMs / 1000, output, generation: genMs / 1000, speed, total};
+});
+const fmt = (x: number) => x.toLocaleString('en-US');
+const samples = [17036,21360,21125,21124];
+const biggest = Math.max(...rows.map(r => r.total));
+const title = 'DeepSeek server timings';
+const description = 'Compare prompt processing and generation across 36 recorded llama.cpp tasks on one GMKtec EVO-X5 Pro.';
+---
+<BaseLayout title={title + ' | Haruki Niwa'} description={description}>
+  <article id="timings">
+    <a class="text-link" href="/projects/deepseek-evo-x5-pro/">← DeepSeek on the EVO-X5 Pro</a>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <div class="tools">
+      <label>Show records
+        <select id="filter">
+          <option value="examples">Four examples from the trial</option>
+          <option value="all">All records</option>
+          {Object.entries(groups).map(([id,label]) => <option value={id}>{label}</option>)}
+        </select>
+      </label>
+      <label>Order by
+        <select id="order">
+          <option value="base">Group or example</option>
+          <option value="total">Longest time</option>
+          <option value="input">Most input tokens</option>
+          <option value="output">Most output tokens</option>
+          <option value="speed">Fastest generation</option>
+        </select>
+      </label>
+      <a href="/projects/deepseek-evo-x5-pro/inference.csv" download="inference.csv">Download all 36 (CSV) ↓</a>
+    </div>
+    <div class="key">
+      <span><i class="prompt"></i>Input processing</span><span><i class="gen"></i>Generation</span>
+      <output aria-live="polite" id="count">{rows.length} tasks</output>
+    </div>
+    <p id="note">The longest visible task sets the bar scale. Open a row for exact timings and the server configuration.</p>
+    <div id="runs">
+    {rows.map((r, index) => (
+      <details data-index={index} data-task={r.task} data-group={r.group} data-total={r.total} data-speed={r.speed} data-input={r.input} data-output={r.output}
+        data-example={r.group === 'journal' ? samples.indexOf(r.task) : -1}>
+        <summary>
+          <span class="rowname"><b>{groups[r.group]}</b><small>Task {r.task} · Slot {r.slot}</small></span>
+          <span class="graph">
+            <span class="numbers">{fmt(r.input)} in · {fmt(r.output)} out <span>{r.speed.toFixed(2)} tok/s</span></span>
+            <span class="track" aria-hidden="true"><span class="bar" style={'width:' + 100*r.total/biggest + '%'}><i class="prompt" style={'width:' + 100*r.prompt/r.total + '%'}></i><i class="gen"></i></span></span>
+          </span>
+          <span class="elapsed">{r.total.toFixed(2)} s</span>
+        </summary>
+        <dl>
+          <div><dt>Input processing</dt><dd>{r.prompt.toFixed(5)} s</dd></div>
+          <div><dt>Generation</dt><dd>{r.generation.toFixed(5)} s</dd></div>
+          <div><dt>Generation share</dt><dd>{(r.generation / r.total * 100).toFixed(1)}%</dd></div>
+          <div><dt>Slots × context each</dt><dd>{r.slots} × {fmt(r.ctx)}</dd></div>
+        </dl>
+      </details>
+    ))}
+    </div>
+    <div class="methods">
+      <h2>How to read the numbers</h2>
+      <p>Each row pairs two log entries from one task. The total adds input processing and generation before rounding. The rate measures generated tokens per second. Times exclude document extraction, network transfer and any wait in the queue.</p>
+      <p>The four examples include two long prompts and two with 974 input tokens. Equal token counts tell us little about the content or the load on the machine. The trial had image support enabled, but the logs do not identify individual image requests.</p>
+      <p>These records span December 10–15, 2026. Each group represents a different test or configuration. For the five tasks in the final configuration, the median generation rate was <b>15.98 tokens/s</b>. The short-answer tests used two or four concurrent requests. Four simultaneous long-document reviews remain untested.</p>
+    </div>
+  </article>
+</BaseLayout>
+<script is:inline>
+(() => {
+  const root = document.getElementById('timings');
+  const list = root.querySelector('#runs');
+  const rows = [...list.querySelectorAll('details')];
+  const filter = root.querySelector('#filter');
+  const order = root.querySelector('#order');
+  function update() {
+    const group = filter.value, sort = order.value;
+    const visible = rows.filter(row => {
+      const d = row.dataset;
+      row.hidden = !(group === 'all' || group === d.group || (group === 'examples' && +d.example >= 0));
+      return !row.hidden;
+    });
+    visible.sort((a,b) => {
+      const x = a.dataset, y = b.dataset;
+      if (sort !== 'base') return +y[sort] - +x[sort] || x.index - y.index;
+      if (group === 'examples') return x.example - y.example;
+      return x.group.localeCompare(y.group) || x.task - y.task;
+    });
+    const max = Math.max(...visible.map(row => +row.dataset.total));
+    for (const row of visible) {
+      row.querySelector('.bar').style.width = (100 * row.dataset.total / max) + '%';
+      list.appendChild(row);
+    }
+    root.querySelector('#count').textContent = visible.length + (visible.length === 1 ? ' task' : ' tasks') + ' · max ' + max.toFixed(2) + ' s';
+  }
+  filter.addEventListener('change', update);
+  order.addEventListener('change', update);
+  update();
+  root.querySelector('.tools').classList.add('active');
+})();
+</script>
+<style>
+#timings{padding-bottom:74px;font-variant-numeric:tabular-nums}
+h1{margin-bottom:12px}
+.lead,.methods{max-width:760px}
+.tools,.key{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.tools{margin:26px 0;align-items:end}
+label{display:none;font-size:.84rem;font-weight:650;max-width:100%}
+.active label{display:grid;gap:4px}
+select{max-width:100%;min-width:0;padding:9px 11px;border-radius:6px;color:inherit;border:1px solid #a9b7c6;background:white;line-height:1.4;font-family:inherit;font-weight:400;font-size:.95rem;min-height:44px}
+.tools a{color:#1d4ed8;font-weight:550;text-decoration:underline;text-underline-offset:3px;margin:0 0 8px auto}
+.key{font-size:.93rem;font-weight:600}
+.key span{display:flex;gap:8px;align-items:center}
+.key i{width:15px;height:12px;border-radius:2px}
+.prompt{background:#007669}
+.gen{background:repeating-linear-gradient(120deg,#b9491d,#b9491d 5px,#973b15 5px,#973b15 7px);flex:1}
+output{margin-left:auto;color:#42566d}
+#note{margin:8px 0 18px;color:#526070;font-size:.9rem}
+#runs{border-top:1px solid #c9d4df}
+details{border-bottom:1px solid #dce3ea}
+summary{display:grid;grid-template-columns:16px minmax(195px,1fr) minmax(230px,1.9fr) 100px;align-items:center;gap:16px;list-style:none;cursor:pointer;padding:16px 12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'+';color:#265f9c;font-size:1.25rem;line-height:1}
+details[open] summary::before{content:'−'}
+summary:hover,details[open]{background:#f5f8fb}
+summary:focus-visible,select:focus-visible{outline:2px solid #1d4ed8;outline-offset:1px}
+.rowname{display:grid;line-height:1.4;gap:4px}
+.rowname b{font-size:.94rem}
+small,.numbers,dt{color:#465873;font-size:.86rem}
+.numbers{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px}
+.track,.bar{display:flex;height:13px}
+.track{border-radius:3px;overflow:hidden;margin-top:6px;background:#e2e9ee}
+.elapsed{text-align:right;font-weight:650}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0;padding:4px 12px 20px 44px}
+dd{margin:0;font-weight:600}
+.methods{margin-top:34px}
+@media(max-width:760px){
+  summary{grid-template-columns:14px 1fr auto;gap:8px;padding:14px 3px}
+  .graph{grid-column:2/-1;grid-row:2}
+  .elapsed{grid-column:3;grid-row:1}
+  dl{grid-template-columns:repeat(2,1fr);padding-left:25px}
+  .tools a,output{margin:0}
+  .tools label{width:100%}
+}
+@media(max-width:420px){
+  .key{gap:6px 14px}
+  .key,dt,dd,.numbers{font-size:.82rem}
+  output{width:100%}
+  .rowname b,.elapsed{font-size:.88rem}
+  dl{gap:10px}
+}
+</style>

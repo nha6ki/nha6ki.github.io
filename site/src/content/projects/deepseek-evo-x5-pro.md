@@ -1,0 +1,51 @@
+---
+title: "DeepSeek V4.1 Flash on a Single EVO-X5 Pro"
+categories: ["ai", "infra"]
+summary: "I ran a 233 GiB model on a mini PC with 192 GB of shared memory and tested how well it could read research papers, tables and figures."
+date: "2026-12"
+technologies:
+  - DeepSeek-V4.1-Flash-1017
+  - llama.cpp
+  - ROCm
+  - Ubuntu
+  - Docker Compose
+  - Open WebUI
+  - RapidOCR
+order: 16
+featured: true
+image: "/images/projects/deepseek-evo-x5-pro.svg"
+imageAlt: "An upright GMKtec EVO-X5 Pro with a green power button next to the storage breakdown for DeepSeek V4.1 Flash. The 103 GiB Engram table accounts for 44% of the five model files."
+links:
+  - label: "Part 1 · Building the system"
+    url: "https://dev.to/nha6ki/how-i-ran-a-233-gib-deepseek-v41-flash-model-on-a-mini-pc-with-192-gb-of-ram-3gaf"
+  - label: "Part 2 · Performance and paper analysis"
+    url: "https://dev.to/nha6ki/how-well-does-deepseek-v41-flash-run-on-a-mini-pc-testing-speed-long-context-and-research-paper-28l0"
+---
+
+## How the model fits
+
+I built a browser-based service for researchers who wanted to ask questions in Japanese about papers written in Japanese or English. My [earlier DeepSeek deployment](/projects/distributed-llm-inference-nvidia-dgx-spark/) used two NVIDIA DGX Spark systems. For this build, I ran the model and the web interface on one **GMKtec EVO-X5 Pro**.
+
+The fifth file in the UD-IQ1_M release holds a **103 GiB lookup table** called Engram. I enabled memory mapping and lazy loading in llama.cpp so it could read the rows it needed from the file on the NVMe drive. The file sizes above describe storage. I did not measure how many rows stayed in RAM.
+
+Open WebUI runs in Docker and calls llama.cpp over loopback. The integrated Radeon GPU handles inference through ROCm. I enabled direct image input by adding the matching vision projector on the CPU, keeping the same quantized language model.
+
+## Where the time went
+
+Two requests with similar input lengths took **7 minutes 5 seconds** and **16 minutes 16 seconds** on the server. The second generated 8,811 additional tokens. Generation accounted for about 537 seconds of the 551-second difference.
+
+[Compare all 36 server timings →](/projects/deepseek-evo-x5-pro/timings/)
+
+I configured four slots with 131,072 tokens each and verified that all four could handle short requests concurrently. I haven't measured how long four simultaneous literature reviews would take.
+
+## Can it read a figure inside a paper?
+
+I asked about [Figure 2 in Chang et al. (2015)](https://doi.org/10.1371/journal.pbio.1002180.g002). From the PDF alone, the model reported both sample sizes from the caption. OCR recovered labels and percentages, but it was hard to tell which labels belonged together. When I attached the figure as an image, the model could describe the colors and identify five curves in panel C.
+
+A second check showed why I still read the footnotes. The model copied eight requested values from [Table 2](https://doi.org/10.1371/journal.pbio.1002180.t002) correctly, then interpreted a plus sign as performance above chance. One marked result was **28.6%**, well below 50%. The footnote defined a two-sided test, so the sign could indicate a difference in either direction.
+
+## Setup and measurements
+
+On the first reboot, the service tried to use the GPU about a quarter of a second before the kernel registered it. I added a systemd check that waits until llama.cpp can see the GPU. On the next boot, the GPU was ready after 6.4 seconds and the model finished loading after 102.4 seconds, with no service restarts.
+
+[Download all 36 server timings (CSV)](/projects/deepseek-evo-x5-pro/inference.csv). Each row pairs input processing and generation for one server task. The file includes token counts and timings. It omits prompts, responses and uploaded documents.
