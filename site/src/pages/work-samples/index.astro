@@ -1,10 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SampleCategoryIcon from '../../components/SampleCategoryIcon.astro';
 import { sampleGroups, workSamples } from '../../lib/work-samples';
 
 const description = 'Explore Japanese market research, financial analysis, an e-commerce dashboard, local LLM performance, software QA reports and invoice workflows.';
+const appearance = {
+  'Data analysis & reporting': { color: '#215c9d', path: 'M3 3v18h18 M8 16v-5 M13 16V6 M18 16V9' },
+  'AI evaluation & performance testing': { color: '#754397', path: 'M3.5 18a9 9 0 1 1 17 0 M12 14l5-6 M5 14h2 M8 7l1 2 M12 5v2 M17 14h2' },
+  'E-commerce & localization QA': { color: '#08675d', path: 'M4 7h16l1 14H3L4 7Z M8 7V6a4 4 0 0 1 8 0v1 M8.5 14l2.5 2.5 5-5' },
+  'Invoice processing & automation': { color: '#994813', path: 'M5 3h14v18l-3-2-4 2-4-2-3 2V3Z M8 7h8 M8 11h8 M12 15h4' },
+};
 const sections = sampleGroups.map(title => ({
   title,
+  ...appearance[title],
   id: title.toLowerCase().replaceAll(' & ', ' ').replaceAll(' ', '-'),
   samples: workSamples.filter(sample => sample.group === title),
 })).filter(section => section.samples.length > 0);
@@ -17,8 +25,9 @@ const sections = sampleGroups.map(title => ({
 
     <nav class="sample-contents" aria-label="Work sample categories">
       <ul>
-        {sections.map(({ title, id, samples }) => (
-          <li><a href={`#${id}`}>
+        {sections.map(({ title, id, samples, color, path }) => (
+          <li><a href={`#${id}`} style={{ '--accent': color }}>
+            <SampleCategoryIcon path={path} />
             <span>{title}</span>
             <span class="sample-count">{samples.length} {samples.length === 1 ? 'sample' : 'samples'}</span>
           </a></li>
@@ -26,9 +35,11 @@ const sections = sampleGroups.map(title => ({
       </ul>
     </nav>
 
-    {sections.map(({ title, id, samples }) => (
+    {sections.map(({ title, id, samples, color, path }) => (
       <section class="sample-group">
-        <h2 id={id} tabindex="-1">{title}</h2>
+        <h2 id={id} tabindex="-1" style={{ '--accent': color }}>
+          <SampleCategoryIcon path={path} />{title}
+        </h2>
         <div class="sample-list">
           {samples.map((sample) => (
             <article class:list={['sample', { 'with-preview': sample.preview }]} id={sample.id} aria-labelledby={`${sample.id}-title`}>
@@ -65,23 +76,24 @@ const sections = sampleGroups.map(title => ({
   .sample-contents a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: .75rem;
     min-height: 44px;
     padding: .5rem .85rem;
-    border: 1px solid #dbe2ec;
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, white);
     border-radius: 8px;
-    color: #1d4ed8;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, white);
     font-weight: 600;
     text-decoration: none;
   }
 
   .sample-contents a:hover, .sample-contents a:focus-visible {
-    background: #eff6ff;
-    border-color: #7090ba;
+    background: color-mix(in srgb, var(--accent) 12%, white);
+    border-color: var(--accent);
   }
 
   .sample-count {
+    margin-inline-start: auto;
     color: #526070;
     font-size: .85rem;
     font-weight: 400;
@@ -90,6 +102,12 @@ const sections = sampleGroups.map(title => ({
 
   .sample-group {
     margin-top: 2rem;
+  }
+
+  .sample-group h2 {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
   }
 
   .sample-list {
