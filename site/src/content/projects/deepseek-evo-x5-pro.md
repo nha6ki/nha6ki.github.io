@@ -20,6 +20,8 @@ links:
     url: "https://dev.to/nha6ki/how-i-ran-a-233-gib-deepseek-v41-flash-model-on-a-mini-pc-with-192-gb-of-ram-3gaf"
   - label: "Part 2 · Performance and paper analysis"
     url: "https://dev.to/nha6ki/how-well-does-deepseek-v41-flash-run-on-a-mini-pc-testing-speed-long-context-and-research-paper-28l0"
+  - label: "Configuration, data and figures on GitHub"
+    url: "https://github.com/nha6ki/evo-x5-local-llm"
 ---
 
 ## How the model fits
