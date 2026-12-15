@@ -3,6 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sampleGroups, workSamples } from '../../lib/work-samples';
 
 const description = 'Explore Japanese market research, financial analysis, an e-commerce dashboard, local LLM performance, software QA reports and invoice workflows.';
+const sections = sampleGroups.map(title => ({
+  title,
+  id: title.toLowerCase().replaceAll(' & ', ' ').replaceAll(' ', '-'),
+  samples: workSamples.filter(sample => sample.group === title),
+})).filter(section => section.samples.length > 0);
 ---
 
 <BaseLayout title="Work Samples | Haruki Niwa" description={description}>
@@ -10,11 +15,22 @@ const description = 'Explore Japanese market research, financial analysis, an e-
     <h1>Work Samples</h1>
     <p class="lead">{description}</p>
 
-    {sampleGroups.map((group) => (
+    <nav class="sample-contents" aria-label="Work sample categories">
+      <ul>
+        {sections.map(({ title, id, samples }) => (
+          <li><a href={`#${id}`}>
+            <span>{title}</span>
+            <span class="sample-count">{samples.length} {samples.length === 1 ? 'sample' : 'samples'}</span>
+          </a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {sections.map(({ title, id, samples }) => (
       <section class="sample-group">
-        <h2>{group}</h2>
+        <h2 id={id} tabindex="-1">{title}</h2>
         <div class="sample-list">
-          {workSamples.filter((sample) => sample.group === group).map((sample) => (
+          {samples.map((sample) => (
             <article class:list={['sample', { 'with-preview': sample.preview }]} id={sample.id} aria-labelledby={`${sample.id}-title`}>
               <h3 id={`${sample.id}-title`}>{sample.title}</h3>
               <p>{sample.description}</p>
@@ -37,6 +53,41 @@ const description = 'Explore Japanese market research, financial analysis, an e-
 </BaseLayout>
 
 <style>
+  .sample-contents ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: .5rem;
+    padding: 0;
+    margin: 1.5rem 0;
+    list-style: none;
+  }
+
+  .sample-contents a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 44px;
+    padding: .5rem .85rem;
+    border: 1px solid #dbe2ec;
+    border-radius: 8px;
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .sample-contents a:hover, .sample-contents a:focus-visible {
+    background: #eff6ff;
+    border-color: #7090ba;
+  }
+
+  .sample-count {
+    color: #526070;
+    font-size: .85rem;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
   .sample-group {
     margin-top: 2rem;
   }
