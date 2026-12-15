@@ -67,10 +67,15 @@ const sections = sampleGroups.map(title => ({
   .sample-contents ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    grid-auto-rows: 1fr;
     gap: .5rem;
     padding: 0;
     margin: 1.5rem 0;
     list-style: none;
+  }
+
+  .sample-contents li {
+    display: grid;
   }
 
   .sample-contents a {
