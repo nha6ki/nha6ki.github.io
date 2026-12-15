@@ -1,5 +1,6 @@
 export const sampleGroups = [
   'Data analysis & reporting',
+  'AI evaluation & performance testing',
   'E-commerce & localization QA',
   'Invoice processing & automation',
 ] as const;
@@ -13,7 +14,7 @@ interface WorkSample {
   artifactUrl: string;
   preview?: { url: string; alt: string; width: number; height: number };
   downloadFilename?: string;
-  source?: { label: string; url: string };
+  source?: { label: string; url: string; downloadFilename?: string };
   projectUrl: string;
 }
 
@@ -143,6 +144,22 @@ export const workSamples: readonly WorkSample[] = [
     artifactUrl: 'https://nha6ki.github.io/pouch-and-shelf/insights.html?lang=en&mode=sample',
     source: { label: 'Read the analysis', url: '/projects/pouch-and-shelf/store-analytics/' },
     projectUrl: '/projects/pouch-and-shelf/',
+  },
+  {
+    group: 'AI evaluation & performance testing',
+    id: 'local-llm-inference',
+    title: 'Local LLM Inference Performance Analysis',
+    description: 'Explore 36 DeepSeek requests on a GMKtec EVO-X5 Pro. Two requests with similar input lengths took 425 and 976 seconds. Generating the longer answer accounted for 537 seconds of the difference.',
+    preview: {
+      url: '/images/work-samples/local-llm-inference.svg',
+      alt: 'Two requests took 425 and 976 seconds on the server. Input processing took 260 and 274 seconds, while generation took 165 and 702 seconds.',
+      width: 720,
+      height: 452,
+    },
+    artifactLabel: 'Explore timings',
+    artifactUrl: '/projects/deepseek-evo-x5-pro/timings/',
+    source: { label: 'Download CSV', url: '/projects/deepseek-evo-x5-pro/inference.csv', downloadFilename: 'inference.csv' },
+    projectUrl: '/projects/deepseek-evo-x5-pro/',
   },
   {
     group: 'E-commerce & localization QA',

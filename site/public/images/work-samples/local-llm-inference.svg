@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="452" viewBox="0 0 720 452" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#152f44">
+  <title id="title">Server time for two DeepSeek requests on the EVO-X5 Pro</title>
+  <desc id="desc">Tasks 17036 and 21360 took 425 and 976 seconds. Input processing took 260 and 274 seconds. Generation took 165 and 702 seconds. Both bars use the same scale.</desc>
+  <defs>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="14" height="14" fill="#b9491d"/>
+      <path d="M0 0V14" stroke="#923911" stroke-width="5"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="452" fill="#fff"/>
+  <text x="36" y="57" font-size="40" font-weight="700">Server time per request</text>
+  <g font-size="30">
+    <rect x="36" y="89" width="26" height="23" rx="3" fill="#007669"/>
+    <text x="76" y="111">Input processing</text>
+    <rect x="401" y="89" width="26" height="23" rx="3" fill="url(#hatch)"/>
+    <text x="441" y="111">Generation</text>
+  </g>
+  <g font-size="31">
+    <text x="36" y="181" fill="#40556a">35,868 tokens in · 2,501 out</text>
+    <text x="684" y="181" text-anchor="end" font-weight="700">425 s</text>
+    <rect x="36" y="200" width="648" height="63" fill="#eaf0f4"/>
+    <rect x="36" y="200" width="172.753" height="63" fill="#007669"/>
+    <rect x="208.753" y="200" width="109.493" height="63" fill="url(#hatch)"/>
+    <g fill="#fff" font-weight="700" text-anchor="middle">
+      <text x="122.38" y="242">260 s</text>
+      <text x="263.50" y="242">165 s</text>
+    </g>
+  </g>
+  <g font-size="31">
+    <text x="36" y="323" fill="#40556a">37,203 tokens in · 11,312 out</text>
+    <text x="684" y="323" text-anchor="end" font-weight="700">976 s</text>
+    <rect x="36" y="342" width="648" height="63" fill="#eaf0f4"/>
+    <rect x="36" y="342" width="182.014" height="63" fill="#007669"/>
+    <rect x="218.014" y="342" width="465.986" height="63" fill="url(#hatch)"/>
+    <g fill="#fff" font-weight="700" text-anchor="middle">
+      <text x="127.01" y="384">274 s</text>
+      <text x="451.01" y="384">702 s</text>
+    </g>
+  </g>
+</svg>
