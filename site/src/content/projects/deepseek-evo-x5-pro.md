@@ -30,15 +30,33 @@ I built a browser-based service for researchers who wanted to ask questions in J
 
 The fifth file in the UD-IQ1_M release holds a **103 GiB lookup table** called Engram. I enabled memory mapping and lazy loading in llama.cpp so it could read the rows it needed from the file on the NVMe drive. The file sizes above describe storage. I did not measure how many rows stayed in RAM.
 
-Open WebUI runs in Docker and calls llama.cpp over loopback. The integrated Radeon GPU handles inference through ROCm. I enabled direct image input by adding the matching vision projector on the CPU, keeping the same quantized language model.
+## System architecture
+
+Researchers connect to **Open WebUI** on port 3000 over the lab network. On the EVO-X5 Pro, Open WebUI runs in Docker and forwards each request to the llama.cpp server at `127.0.0.1:8081/v1`. This keeps the inference API accessible only from the mini PC.
+
+<figure class="project-result-figure" style="width:100%;margin:24px auto" id="system-diagram">
+  <a href="/projects/deepseek-evo-x5-pro/architecture.svg" aria-label="Open the full-size EVO-X5 Pro system diagram">
+    <picture>
+      <source media="(max-width: 640px)" srcset="/projects/deepseek-evo-x5-pro/architecture-mobile.svg">
+      <img src="/projects/deepseek-evo-x5-pro/architecture.svg" alt="A lab browser reaches Open WebUI on port 3000. On the EVO-X5 Pro, llama.cpp reads five GGUF files from NVMe, runs inference on the Radeon GPU and processes attached images on the CPU. Four slots each have 131,072 tokens." loading="lazy" decoding="async">
+    </picture>
+  </a>
+  <figcaption>The lab setup accepts browser connections over the LAN. The <a style="display:inline" href="https://github.com/nha6ki/evo-x5-local-llm/blob/main/runtime/compose.yaml">example Compose file</a> limits browser access to the host by default.</figcaption>
+</figure>
+
+The integrated **Radeon GPU** runs the language model through ROCm. I ran the F16 vision projector on the **CPU** to leave GPU memory available for inference. The projector converts attached images into embeddings for DeepSeek. Open WebUI handles PDFs separately by extracting text.
+
+### How much fits in one request?
+
+I split a total context of **524,288 tokens** across four slots on one server (`-c 524288 -np 4`). Each slot reported a limit of **131,072 tokens**. That budget covers the prompt, chat history, document excerpts, images and the answer. A single request cannot borrow capacity from idle slots.
+
+The server rejected one request with 144,008 tokens, which exceeded the per-slot limit by 12,936. Starting a fresh chat or selecting fewer pages leaves more room for the answer. All four slots handled short requests concurrently. I haven't tested four simultaneous long reviews.
 
 ## Where the time went
 
 Two requests with similar input lengths took **7 minutes 5 seconds** and **16 minutes 16 seconds** on the server. The second generated 8,811 additional tokens. Generation accounted for about 537 seconds of the 551-second difference.
 
 [Compare all 36 server timings →](/projects/deepseek-evo-x5-pro/timings/)
-
-I configured four slots with 131,072 tokens each and verified that all four could handle short requests concurrently. I haven't measured how long four simultaneous literature reviews would take.
 
 ## Can it read a figure inside a paper?
 

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="702" viewBox="0 0 360 702" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">DeepSeek V4.1 Flash on a GMKtec EVO-X5 Pro</title>
+<desc id="desc">A browser connects to Open WebUI over the LAN. The interface calls llama-server on loopback. Five local GGUF files supply model weights. ROCm runs inference on the GPU and the F16 projector runs on the CPU. Four slots share one server.</desc>
+<rect x="0" y="0" width="360" height="702" rx="10" fill="#fff" stroke="none"/>
+<rect x="0" y="70" width="360" height="632" rx="0" fill="#eff5f7" stroke="none"/>
+<g transform="translate(20 21)">
+<rect x="0" y="0" width="32" height="23" rx="3" fill="none" stroke="#102c41"/>
+<path d="M0 6H32M5 3h1M10 3h1M13 11l-4 3 4 3m6 -6 4 3 -4 3" fill="none" stroke="#102c41" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="65" y="38" font-size="18" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Lab browser</text>
+<path d="M36 53L36 136" fill="none" stroke="#006b61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 136l-6 -10h12Z" fill="#006b61"/>
+<text x="58" y="65" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#006b61">LAN  ·  port 3000</text>
+<text x="58" y="96" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">GMKtec EVO-X5 Pro</text>
+<text x="58" y="119" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">Ubuntu 24.04.5 LTS  ·  192 GB RAM</text>
+<rect x="16" y="138" width="328" height="86" rx="10" fill="#fff" stroke="#a8cbc9"/>
+<g transform="translate(31 159)">
+<path d="M2 1H30V21H14L7 27V21H2Z M8 8H24M8 14H18" fill="none" stroke="#006b61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="76" y="171" font-size="19" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Open WebUI</text>
+<text x="32" y="202" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">Docker  ·  v0.14.0</text>
+<path d="M36 224L36 264" fill="none" stroke="#006b61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 264l-6 -10h12Z" fill="#006b61"/>
+<text x="55" y="249" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#006b61">Loopback  ·  127.0.0.1:8081/v1</text>
+<rect x="16" y="266" width="328" height="208" rx="10" fill="#102c41" stroke="none"/>
+<text x="34" y="294" font-size="20" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">llama.cpp</text>
+<text x="326" y="294" font-size="14" font-weight="400" text-anchor="end" letter-spacing="0" fill="#dfedf4">systemd</text>
+<text x="34" y="321" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">DeepSeek-V4.1-Flash-1017</text>
+<text x="34" y="344" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">UD-IQ1_M</text>
+<path d="M34 360h292" fill="none" stroke="#466377" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="386" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#80edd3">GPU</text>
+<text x="88" y="386" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Language inference</text>
+<text x="88" y="406" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">Radeon  ·  ROCm 10.2.0</text>
+<text x="34" y="436" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffd094">CPU</text>
+<text x="88" y="436" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Image encoding</text>
+<text x="88" y="456" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">F16 vision projector</text>
+<path d="M36 511L36 476" fill="none" stroke="#96510c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 476l-6 10h12Z" fill="#96510c"/>
+<text x="55" y="498" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#96510c">Memory mapping  ·  lazy loading</text>
+<rect x="16" y="512" width="328" height="52" rx="10" fill="#fff9f0" stroke="#e5c293"/>
+<g transform="translate(28 524)">
+<rect x="1" y="1" width="30" height="10" rx="2" fill="none" stroke="#96510c"/>
+<path d="M6 6h1m7 0h11" fill="none" stroke="#96510c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1" y="15" width="30" height="10" rx="2" fill="none" stroke="#96510c"/>
+<path d="M6 20h1m7 0h11" fill="none" stroke="#96510c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="72" y="533" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">NVMe SSD</text>
+<text x="72" y="553" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">5 GGUF files  ·  233.21 GiB</text>
+<path d="M16 574h328" fill="none" stroke="#c5d8df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="16" y="602" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Context allocation</text>
+<text x="344" y="602" font-size="15" font-weight="400" text-anchor="end" letter-spacing="0" fill="#405c70">524,288 tokens total</text>
+<rect x="16.0" y="616" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
+<text x="96.0" y="638" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 0  ·  131,072</text>
+<rect x="184.0" y="616" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
+<text x="264.0" y="638" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 1  ·  131,072</text>
+<rect x="16.0" y="657" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
+<text x="96.0" y="679" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 2  ·  131,072</text>
+<rect x="184.0" y="657" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
+<text x="264.0" y="679" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 3  ·  131,072</text>
+</svg>
