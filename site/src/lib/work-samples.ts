@@ -162,6 +162,21 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/deepseek-evo-x5-pro/',
   },
   {
+    group: 'AI evaluation & performance testing',
+    id: 'llm-document-understanding',
+    title: 'LLM Document Understanding Evaluation',
+    description: 'Compare three ways of giving DeepSeek the same paper. OCR recovered the percentages, but only the answer with a separate image identified all five curves. Check the evidence for each claim against the published figure.',
+    preview: {
+      url: '/images/work-samples/llm-document-understanding.svg',
+      alt: 'For panel C, the PDF and OCR responses could not verify the curve count. With the image, DeepSeek identified five curves.',
+      width: 760, height: 382,
+    },
+    artifactLabel: 'Compare the responses',
+    artifactUrl: '/projects/deepseek-evo-x5-pro/document-evaluation/',
+    source: { label: 'Review all 12 checks', url: '/projects/deepseek-evo-x5-pro/document-evaluation/#matrix' },
+    projectUrl: '/projects/deepseek-evo-x5-pro/',
+  },
+  {
     group: 'E-commerce & localization QA',
     id: 'pouch-and-shelf-inventory-qa',
     title: 'E-commerce Inventory Management QA Report',

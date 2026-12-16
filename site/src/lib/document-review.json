@@ -1,0 +1,46 @@
+{
+  "modes": ["PDF text", "PDF + OCR", "PDF + image"],
+  "labels": {
+    "Match": "The answer agrees with the source for this check.",
+    "Partial": "The answer recovered part of the detail or left the mapping tentative.",
+    "Abstained": "The answer explicitly said it could not verify the detail.",
+    "Unsupported": "The answer made a claim that the cited evidence does not establish.",
+    "Unassessed": "The recorded response did not address this check."
+  },
+  "checks": [
+    {"id":"A1","name":"Regions in the insets","source":"Caption","reference":"The caption names the left amygdala, right insula and posterior cingulate cortex. It does not give the order of the insets.",
+      "answers":[["Partial","Named the three regions but narrowed the right insula to the anterior insula."],["Match","Recovered the three names from the caption."],["Match","Named all three. The proposed order was a separate inference."]]},
+    {"id":"A2","name":"Inset locations","source":"Figure","reference":"Two enlargements sit below the middle brain views and one sits above the rightmost view. Trace the gray connectors to locate their origins.",
+      "answers":[["Abstained","Could not verify the number of insets from the caption."],["Unassessed","Discussed region names without locating the insets."],["Match","Located the two lower insets and the upper right inset."]]},
+    {"id":"B1","name":"Sample sizes","source":"Caption","reference":"The caption assigns 121 participants to cross-validation and 61 to the independent test set.",
+      "answers":[["Match","Reported 121 for cross-validation and 61 for testing."],["Match","Recovered both labels and counts."],["Match","Paired each group with its correct count."]]},
+    {"id":"B2","name":"Axis labels","source":"Figure","reference":"The horizontal axis is Emotion Rating. The vertical axis is Average Prediction.",
+      "answers":[["Abstained","Could describe the comparison but could not transcribe the axes."],["Partial","Found Rating and Average Prediction but could not place them on the axes."],["Match","Assigned both labels to the correct axes."]]},
+    {"id":"B3","name":"Series colors","source":"Figure","reference":"The legend pairs light blue with cross-validation and navy with the holdout test. Both series share one plot.",
+      "answers":[["Abstained","Could not verify the series colors."],["Unassessed","Reported the group names without their colors."],["Match","Matched light blue to cross-validation and navy to the test set."]]},
+    {"id":"B4","name":"Printed percentages","source":"Figure","reference":"Panel B prints 91% once and 100% twice. This check asks which labels are visible, independently of their meaning.",
+      "answers":[["Abstained","Gave the percentages from the text but could not confirm which ones were printed."],["Match","Recovered 91%, 100% and 100% from the OCR fragments."],["Match","Reported all three labels and used the article to interpret them."]]},
+    {"id":"C1","name":"Number of curves","source":"Figure","reference":"Five lines correspond to ratings 1 through 5. The legend gives a reliable count where the lines cross.",
+      "answers":[["Abstained","Knew that the responses were grouped by rating but could not count the curves."],["Abstained","Could not verify the count from the recovered text."],["Match","Identified five curves and the five corresponding ratings."]]},
+    {"id":"C2","name":"Highest peak","source":"Figure","reference":"The lightest blue line, Rating 5, peaks near TR 6. The horizontal axis counts MRI repetition times.",
+      "answers":[["Abstained","Quoted the timing relative to picture offset but could not identify a curve."],["Unassessed","Did not identify a peak in the OCR response."],["Match","Identified the light blue Rating 5 curve near TR 6."]]},
+    {"id":"C3","name":"Shaded interval","source":"Figure","reference":"The orange shading begins at the dashed line near TR 0 and ends about halfway between TR 3 and 4. Its experimental meaning is a separate question.",
+      "answers":[["Unassessed","Discussed the task schedule without describing the shading."],["Unassessed","Reported fragments of the tick labels only."],["Partial","Saw the dashed line at zero but placed the shaded interval at roughly TR 1.5 to 4."]]},
+    {"id":"D1","name":"Axis orientation","source":"Figure","reference":"The horizontal axis shows average pattern expression per picture. The vertical axis shows the average picture rating.",
+      "answers":[["Unassessed","Described the two variables without confirming their placement."],["Partial","Recovered both phrases and marked their placement as tentative."],["Match","Placed pattern expression on x and picture rating on y."]]},
+    {"id":"D2","name":"Correlation across pictures","source":"Article","reference":"The Results section reports r = 0.95 across all pictures. Panel D does not print that coefficient.",
+      "answers":[["Match","Cited 0.95 from the article and withheld judgment on the printed label."],["Match","Cited the article as the source of 0.95."],["Match","Reported 0.95 from the Results section."]]},
+    {"id":"D3","name":"Meaning of the pink band","source":"Caption","reference":"The caption defines the error bars as ±1 standard error. It gives no definition for the pink shading around the red curve.",
+      "answers":[["Unassessed","Discussed the error bars only."],["Unassessed","Did not discuss the pink band."],["Unsupported","Called the shading a confidence band without a supporting definition."]]}
+  ],
+  "cells":[
+    ["Full pattern","PINES","Voxel count","328,796","328,796"],
+    ["Thresholded","PINES (p < .001)","Voxel count","5,303","5,303"],
+    ["Single cluster","Visual (LOC)","Emotion correlation","0.73 (0.03)","0.73 (0.03)"],
+    ["Single cluster","Precuneus and caudate","Pain correlation","−0.82 (0.06)","−0.82 (0.06)"],
+    ["Single cluster","Amygdala and insula","High vs. low pain","75 (6.7%) +","75 (6.7%) +"],
+    ["Removed","Visual (LOC)","Emotion vs. pain","96.1 (2.3%) +","96.1 (2.3%) +"],
+    ["Removed","Sensorimotor and V1","Emotion 5 vs. 1","95.7 (2.1%) +","95.7 (2.1%) +"],
+    ["Removed","Amygdala and insula","Pain correlation","0.25 (0.15)","0.25 (0.15)"]
+  ]
+}

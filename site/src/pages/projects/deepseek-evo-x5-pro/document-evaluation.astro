@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import review from '../../../lib/document-review.json';
+const { checks, modes, labels, cells } = review;
+const title = 'LLM Document Understanding Evaluation';
+const description = 'How DeepSeek read one neuroscience paper through PDF text, OCR and a separate figure image. Inspect the answers against the paper.';
+const fig = 'https://doi.org/10.1371/journal.pbio.1002180.g002';
+const original = '/images/work-samples/chang-2015-fig2.webp';
+const examples = [
+  {id:'C1', label:'Count the curves', heading:'How many curves are in panel C?', start:375, width:458, alt:'Five blue curves and a legend with five distinct ratings.', lesson:'The OCR output repeated the word “Rating” and lost several numbers. Counting the words would give an unreliable answer. The legend in the image pairs each rating with a line.'},
+  {id:'B2', label:'Place the labels', heading:'Which label goes on which axis?', start:0, width:375, alt:'Emotion Rating appears below the horizontal axis. Average Prediction runs up the left side.', lesson:'The OCR response contained fragments from neighboring panels. With the image, the model could place each label and distinguish two series on a single plot.'},
+  {id:'D3', label:'Check the claim', heading:'What does the pink band mean?', start:833, width:367, alt:'A pink band surrounds a red curve. Individual points have horizontal and vertical error bars.', lesson:'The combined answer correctly interpreted the error bars, then called the shading a confidence band. Those are separate features. The paper leaves the meaning of this band unspecified.'}
+].map(e=>({...e,check:checks.find(c=>c.id===e.id)!}));
+const matchCount=cells.filter(c=>c[3]===c[4]).length;
+---
+<BaseLayout title={title+' | Haruki Niwa'} description={description}>
+<article class="review">
+  <a class="back" href="/work-samples/#llm-document-understanding">← Work samples</a>
+  <h1>{title}</h1>
+  <p class="intro">DeepSeek recovered both sample sizes from a PDF. OCR picked up three percentages. Only the response with the figure attached identified all five curves in the time series.</p>
+  <p class="meta">DeepSeek-V4.1-Flash-1017 · UD-IQ1_M · Open WebUI · EVO-X5 Pro</p>
+  <nav class="local" aria-label="Evaluation sections"><a href="#examples">Figure examples</a><a href="#matrix">12 checks</a><a href="#table">Table extraction</a><a href="#method">Method</a></nav>
+  <section id="examples">
+    <h2>Read the figure alongside the answers</h2>
+    <p>In Figure 2, Chang and colleagues compare a brain activity pattern with participants’ ratings of negative emotion. Select a question to see what each input revealed.</p>
+    <div class="choices" role="group" aria-label="Choose a question" hidden>
+      {examples.map((e,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'case-'+e.id}>{e.label}</button>)}
+    </div>
+    {examples.map(e=><section class="example" id={'case-'+e.id}>
+      <h3>{e.heading}</h3>
+      <div class="side">
+        <div class="crop" style={'aspect-ratio:'+e.width+'/399;--scale:'+120000/e.width+'%;--offset:'+(-100*e.start/e.width)+'%'}><img src={original} width="2150" height="1253" alt={e.alt}/></div>
+        <div class="replies">
+          {e.check.answers.map(([status,answer],i)=><div>
+            <div class="row"><strong>{modes[i]}</strong><span class="mark" data-state={status}>{status}</span></div>
+            <p>{answer}</p>
+          </div>)}
+        </div>
+      </div>
+      <p class="take"><b>Reading the source. </b>{e.lesson}</p>
+    </section>)}
+    <div class="credit">Detail from <a href={fig}>Figure 2</a>, © 2015 Chang et al., <i>PLOS Biology</i>. Resized and cropped for display under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href={original}>Open the full figure</a>.</div>
+    <details class="quotes">
+      <summary>See the original Japanese answers about the curves</summary>
+      <p>Short excerpts from the three responses. The English summaries elsewhere on this page paraphrase the answers.</p>
+      <dl>
+        <dt>PDF text · listed as unverifiable</dt><dd lang="ja">描かれている曲線の本数。</dd>
+        <dt>PDF + OCR</dt><dd lang="ja">本数・色は特定できません。</dd>
+        <dt>PDF + image</dt><dd lang="ja">5本、Rating 1〜5に対応。</dd>
+      </dl>
+    </details>
+  </section>
+  <section id="matrix">
+    <h2>What each answer established</h2>
+    <p>Open a row to compare the answers with the source. The questions varied across runs, so each label describes a particular claim. An abstention can be appropriate when the evidence is missing.</p>
+    <div class="legend">{Object.entries(labels).map(([label,meaning])=><div><span class="mark" data-state={label}>{label}</span><span>{meaning}</span></div>)}</div>
+    <div class="score">
+      <div class="head line"><strong>Figure 2</strong>{modes.map(m=><strong>{m}</strong>)}</div>
+      {checks.map(c=><details id={'check-'+c.id}>
+        <summary class="line"><span class="item"><b>{c.id}</b>{c.name}</span>
+          {c.answers.map(([status],i)=><span class="result"><span class="mode">{modes[i]}</span><span class="mark" data-state={status}>{status}</span></span>)}
+        </summary>
+        <div class="proof">
+          <p><b>{c.source} evidence. </b>{c.reference}</p>
+          <dl>{c.answers.map(([,answer],i)=><div><dt>{modes[i]}</dt><dd>{answer}</dd></div>)}</dl>
+        </div>
+      </details>)}
+    </div>
+    <p class="small">A–D identify panels. The number after each letter identifies a review item. The labels apply to the named detail only.</p>
+  </section>
+  <section id="table">
+    <h2>Could the model copy a table accurately?</h2>
+    <p>In a separate PDF text task, <b>{matchCount} of {cells.length} requested entries</b> matched <a href="https://doi.org/10.1371/journal.pbio.1002180.t002">Table 2</a>. For example, the pain correlation was −0.82 for one cluster and 0.25 after a different cluster was removed. The row group matters.</p>
+    <details class="quotes">
+      <summary>Compare all eight entries with the original table</summary>
+      <table>
+        <caption>Table 2, page 14. “Removed” identifies the cluster omitted from the analysis.</caption>
+        <thead><tr><th>Group and row</th><th>Measure</th><th>Source</th><th>Response</th></tr></thead>
+        <tbody>{cells.map(([group,map,measure,source,output])=><tr>
+          <th scope="row"><small>{group}</small>{map}</th><td>{measure}</td><td data-label="Source">{source}</td><td data-label="Response">{output}</td>
+        </tr>)}</tbody>
+      </table>
+      <p class="small">Parentheses show standard errors. I normalized spacing, thousands separators and minus signs and kept the printed significance marks. Only the transcription was checked here.</p>
+    </details>
+    <p>The other two inputs were not tested on these eight cells. This result says nothing about the accuracy of the rest of the table or the interpretation of its footnotes.</p>
+  </section>
+  <section id="method">
+    <h2>How I reviewed the responses</h2>
+    <dl class="methods">
+      <div><dt>PDF text</dt><dd>Open WebUI extracted the article and captions. I used the figure questions and a follow-up about visual details. The model reported that it could not see the image.</dd></div>
+      <div><dt>PDF + OCR</dt><dd>RapidOCR recognized text in embedded images. The PDF loader joined the strings into lines and discarded their coordinates. That left little evidence for matching labels to axes.</dd></div>
+      <div><dt>PDF + image</dt><dd>I attached Figure 2 separately alongside the paper. The model could refer to the image, the caption and the article in one answer.</dd></div>
+    </dl>
+    <p>I selected these checks after reading the Japanese responses. I compared the claims with the published figure, caption and Results section. The image-only trial is excluded. The prompts differed, and I did not repeat each condition with a fixed protocol. A single paper cannot establish a general accuracy rate or isolate the effect of OCR.</p>
+    <p><b>For a paper review,</b> I use the PDF for the article and attach the figure when a question depends on position or color. I check the caption before assigning a statistical meaning to a visual feature.</p>
+    <p class="cite">Chang LJ, Gianaros PJ, Manuck SB, Krishnan A, Wager TD (2015). <a href="https://doi.org/10.1371/journal.pbio.1002180">A Sensitive and Specific Neural Signature for Picture-Induced Negative Affect</a>. <i>PLOS Biology</i> 13(6), e1002180.</p>
+    <a href="/projects/deepseek-evo-x5-pro/">See the local system and its configuration →</a>
+  </section>
+</article>
+</BaseLayout>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.review .choices button');
+  const cases = document.querySelectorAll<HTMLElement>('.review .example');
+  function select(index:number) {
+    cases.forEach((el,i)=>{ el.hidden=i!==index });
+    buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  }
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+  select(0);
+  document.querySelector<HTMLElement>('.review .choices')!.hidden=false;
+  function reveal(){
+    const el = document.getElementById(location.hash.slice(1));
+    if (el instanceof HTMLDetailsElement) el.open=true;
+    if(el?.classList.contains('example')){
+      select(Array.from(cases).indexOf(el));
+      el.scrollIntoView();
+    }
+  }
+  addEventListener('hashchange',reveal);
+  reveal();
+</script>
+<style>
+.review{max-width:880px;margin:auto;padding:0 0 3rem;color:#202c3b;line-height:1.58}
+.review [hidden]{display:none}
+.review a{color:#2052a4;text-decoration:underline;text-underline-offset:3px}
+.review .back{font-size:.9rem;color:#536479;text-decoration:none}
+h1{font-size:clamp(2rem,5vw,3.1rem);text-wrap:balance}
+.intro{font-size:1.18rem;color:#34485a;max-width:72ch}
+.meta,.credit,.small,.cite{font-size:.89rem;color:#515f72}
+.local{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;font-size:.94rem;padding:1rem 0;border-block:1px solid #dce3eb}
+.review>section{margin-top:2.4rem}
+h2{font-size:clamp(1.42rem,3.4vw,1.8rem);margin:0}
+h3{font-size:1.24rem;margin:1.1rem 0 .8rem}
+.choices{display:flex;gap:.45rem;flex-wrap:wrap}
+button{font:inherit;font-weight:600;font-size:.93rem;padding:.65rem 1rem;border:1px solid #d2dce6;color:#25445b;background:#f6f8fb;border-radius:7px;cursor:pointer}
+button:hover{border-color:#525589}
+button[aria-pressed="true"]{color:white;background:#403773;border-color:#403773}
+button:focus-visible,summary:focus-visible{outline:3px solid #2761be;outline-offset:3px}
+.side{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:1.8rem}
+.crop{overflow:hidden;position:relative}
+.crop img{width:var(--scale);height:auto;position:absolute;bottom:0;left:var(--offset);max-width:none}
+.replies>div{padding:.85rem 0;border-top:1px solid #e1e7ee}
+.replies>div:last-child{border-bottom:1px solid #e1e7ee}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.replies p{margin:.28rem 0 0;color:#394c60;font-size:.95rem}
+.take{background:#f1f5fa;padding:.9rem 1rem;border-left:3px solid #575095}
+.credit{margin-bottom:1.2rem}
+.quotes{border-block:1px solid #d9e1e7}
+summary{cursor:pointer;font-weight:600;padding:.8rem 0}
+summary:hover{background:#f7f9fc}
+dt{font-weight:600}
+dd{margin:0}
+.quotes dd{margin:.15rem 0 .7rem}
+.legend{font-size:.9rem;color:#455569;margin:1.15rem 0}
+.legend div{display:grid;grid-template-columns:7.6rem auto;align-items:baseline;gap:.4rem;margin:.4rem 0}
+.mark{font-size:.8rem;font-weight:650;padding:.25rem .45rem;border-radius:5px;display:inline-block;line-height:1.25;justify-self:start;color:#535f70;background:#f0f2f5}
+.mark[data-state="Match"]{color:#075f50;background:#dff4ee}
+.mark[data-state="Partial"]{color:#854909;background:#fdf0d7}
+.mark[data-state="Abstained"]{color:#345378;background:#e6eef9}
+.mark[data-state="Unsupported"]{color:#95353c;background:#fce7e8}
+.line{display:grid;grid-template-columns:2.25fr repeat(3,1fr);align-items:center;text-align:center;padding:.8rem .55rem;gap:.3rem;font-size:.95rem}
+.head{background:#eff3f8;color:#30435d;font-size:.9rem}
+.line>:first-child{text-align:left}
+.item{display:flex;align-items:baseline;gap:.65rem}
+.item b{color:#605788;font-size:.85rem}
+.item:before{content:'+';color:#455577}
+details[open] .item:before{content:'−'}
+.score details{border-bottom:1px solid #d7e0e9}
+.score summary::-webkit-details-marker{display:none}
+.mode{display:none}
+.proof{padding:.4rem 1rem .9rem;background:#f7f9fc;font-size:.95rem}
+.proof p{margin:.35rem 0 .85rem}
+dl{margin:.6rem 0}
+.proof dl div,.methods div{display:grid;grid-template-columns:8rem 1fr;margin:.6rem 0;gap:.5rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+caption{text-align:left;color:#526075;padding:.6rem 0}
+td,th{text-align:left;padding:.65rem .5rem;border-bottom:1px solid #dce3eb}
+td[data-label]{font-variant-numeric:tabular-nums;white-space:nowrap}
+thead{background:#eff3f8}
+th small{display:block;font-weight:400;color:#536479}
+.cite{border-top:1px solid #dce3eb;padding-top:1rem}
+@media(max-width:740px){
+.side{grid-template-columns:1fr;gap:.5rem}
+.crop{max-width:410px;width:100%;margin:auto}
+.head{display:none}
+.line{grid-template-columns:repeat(3,1fr);padding:.8rem 0}
+.item{grid-column:1/-1}
+.mode{display:block;font-size:.78rem;margin-bottom:.3rem;color:#485671}
+.mark{font-size:.74rem;padding:.25rem .3rem}
+.score{border-top:1px solid #d7e0e9}
+button{flex:1;padding:.5rem .35rem;font-size:.86rem}
+.legend div{grid-template-columns:6.2rem 1fr}
+.proof dl div,.methods div{grid-template-columns:1fr;gap:.08rem}
+thead{display:none}
+tr{display:grid;grid-template-columns:repeat(2,1fr);padding:.6rem 0;border-bottom:1px solid #dce3eb}
+td,th{border:none;padding:.15rem 0}
+td:first-of-type,th{grid-column:1/-1}
+td[data-label]:before{content:attr(data-label);display:block;color:#536479;font-size:.8rem}
+}
+@media(max-width:380px){.mark{font-size:.68rem}.mode{font-size:.70rem}.line{gap:.12rem}.intro{font-size:1.04rem}}
+</style>

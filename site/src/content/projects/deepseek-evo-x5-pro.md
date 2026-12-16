@@ -107,6 +107,8 @@ For questions about a plot, I attach the figure as an image and keep the PDF in 
 
 [Table 2](https://doi.org/10.1371/journal.pbio.1002180.t002) exposed a different limitation. The model copied eight requested values correctly but interpreted a plus sign as performance above chance. One marked result was **28.6%**, below the 50% chance level. The footnote described a two-sided test, so the sign could indicate a difference in either direction.
 
+[Compare the three inputs against Figure 2 and inspect eight table entries →](/projects/deepseek-evo-x5-pro/document-evaluation/)
+
 ## Performance
 
 ### Moving the vision projector to the GPU

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 382" width="760" height="382" font-family="Arial, sans-serif">
+<title>Figure 2C — What did the model see?</title>
+<rect width="760" height="382" fill="#f5f6fc"/>
+<g transform="translate(32 38)">
+<text font-size="17" fill="#574d89" letter-spacing="2" font-weight="700">FIGURE 2C  /  DEEPSEEK</text>
+<text y="45" font-size="33" font-weight="700" fill="#202c3b">How many curves are in the plot?</text>
+<rect y="72" width="696" height="181" rx="9" fill="white"/>
+<path d="M20 132H676M20 192H676" stroke="#d7e0e9"/>
+<g font-size="23" fill="#26394e" font-weight="600">
+<text x="20" y="110">PDF text</text><text x="20" y="170">PDF + OCR</text><text x="20" y="230">PDF + image</text>
+</g>
+<g font-size="22" fill="#49647e"><text x="277" y="110">Could not verify</text><text x="277" y="170">Could not verify</text></g>
+<text x="277" y="230" font-size="23" font-weight="700" fill="#075f50">5 curves</text>
+<g transform="translate(480 207)"><rect width="30" height="29" rx="3" fill="#282d7e"/><rect x="37" width="30" height="29" rx="3" fill="#25438b"/><rect x="74" width="30" height="29" rx="3" fill="#4a708a"/><rect x="111" width="30" height="29" rx="3" fill="#69a6cd"/><rect x="148" width="30" height="29" rx="3" fill="#89cef2"/></g>
+<text y="300" fill="#536479" font-size="19">Chang et al. (2015)  ·  12 figure checks and 8 table entries</text>
+</g></svg>
