@@ -1,0 +1,4 @@
+run,generated_tokens,cpu_projector_tok_s,gpu_projector_tok_s
+1,128,18.57,18.52
+2,128,18.46,18.55
+3,128,18.64,18.65

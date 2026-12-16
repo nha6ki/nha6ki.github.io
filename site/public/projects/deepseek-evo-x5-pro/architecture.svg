@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="481" viewBox="0 0 760 481" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="581" viewBox="0 0 760 581" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
 <title id="title">DeepSeek V4.1 Flash on a GMKtec EVO-X5 Pro</title>
-<desc id="desc">A browser connects to Open WebUI over the LAN. The interface calls llama-server on loopback. Five local GGUF files supply model weights. ROCm runs inference on the GPU and the F16 projector runs on the CPU. Four slots share one server.</desc>
-<rect x="0" y="0" width="760" height="481" rx="10" fill="#fff" stroke="none"/>
-<rect x="0" y="87" width="760" height="394" rx="0" fill="#eff5f7" stroke="none"/>
+<desc id="desc">A browser connects to Open WebUI over the LAN. The interface calls llama-server on loopback. Five local GGUF files supply model weights. ROCm runs inference on the GPU and the GPU also runs the F16 projector. The GPU reservation is 160 GiB and Ubuntu sees about 31 GiB. Engram rows load on demand from NVMe. Four slots share one server.</desc>
+<rect x="0" y="0" width="760" height="581" rx="10" fill="#fff" stroke="none"/>
+<rect x="0" y="87" width="760" height="494" rx="0" fill="#eff5f7" stroke="none"/>
 <g transform="translate(56 27)">
 <rect x="0" y="0" width="32" height="23" rx="3" fill="none" stroke="#102c41"/>
 <path d="M0 6H32M5 3h1M10 3h1M13 11l-4 3 4 3m6 -6 4 3 -4 3" fill="none" stroke="#102c41" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -33,7 +33,7 @@
 <text x="337" y="212" font-size="14" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#405c70">127.0.0.1:8081/v1</text>
 <path d="M260 311L414 311" fill="none" stroke="#96510c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M414 311l-10 -6v12Z" fill="#96510c"/>
-<text x="337" y="297" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#96510c">Memory map</text>
+<text x="337" y="297" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#96510c">Engram</text>
 <text x="337" y="334" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#405c70">Lazy loading</text>
 <rect x="416" y="146" width="320" height="208" rx="10" fill="#102c41" stroke="none"/>
 <text x="434" y="174" font-size="20" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">llama.cpp</text>
@@ -44,7 +44,7 @@
 <text x="434" y="266" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#80edd3">GPU</text>
 <text x="488" y="266" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Language inference</text>
 <text x="488" y="286" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">Radeon  ·  ROCm 10.2.0</text>
-<text x="434" y="316" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffd094">CPU</text>
+<text x="434" y="316" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#80edd3">GPU</text>
 <text x="488" y="316" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Image encoding</text>
 <text x="488" y="336" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">F16 vision projector</text>
 <path d="M24 376h712" fill="none" stroke="#c5d8df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -58,4 +58,9 @@
 <text x="470.0" y="440" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 2  ·  131,072</text>
 <rect x="564.0" y="418" width="172.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
 <text x="650.0" y="440" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 3  ·  131,072</text>
+<text x="24" y="502" font-size="16" fill="#102c41" font-weight="700">Shared memory</text>
+<rect x="24" y="514" width="712" height="12" rx="3" fill="#97bcd4"/>
+<rect x="24" y="514" width="593.3" height="12" rx="3" fill="#007669"/>
+<text x="24" y="551" font-size="15" font-weight="700" fill="#006456">GPU · 160 GiB reserved</text>
+<text x="736" y="551" font-size="15" text-anchor="end" fill="#24455f">OS · ~31 GiB</text>
 </svg>

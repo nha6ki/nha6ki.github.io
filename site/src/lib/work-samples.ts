@@ -149,16 +149,16 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'local-llm-inference',
     title: 'Local LLM Inference Performance Analysis',
-    description: 'Explore 36 DeepSeek requests on a GMKtec EVO-X5 Pro. Two requests with similar input lengths took 425 and 976 seconds. Generating the longer answer accounted for 537 seconds of the difference.',
+    description: 'Explore 36 DeepSeek requests and compare CPU and GPU image processing. Moving the vision projector to the GPU cut time to first token by 65.6% for a 2000 × 1166 image. Text generation stayed near 18.6 tokens/s.',
     preview: {
       url: '/images/work-samples/local-llm-inference.svg',
-      alt: 'Two requests took 425 and 976 seconds on the server. Input processing took 260 and 274 seconds, while generation took 165 and 702 seconds.',
+      alt: 'For a 2000 × 1166 image, time to first token fell from 12.645 to 4.346 seconds. Text generation averaged 18.57 tokens/s with the GPU projector.',
       width: 720,
       height: 452,
     },
     artifactLabel: 'Explore timings',
     artifactUrl: '/projects/deepseek-evo-x5-pro/timings/',
-    source: { label: 'Download CSV', url: '/projects/deepseek-evo-x5-pro/inference.csv', downloadFilename: 'inference.csv' },
+    source: { label: '36 server timings (CSV)', url: '/projects/deepseek-evo-x5-pro/inference.csv', downloadFilename: 'inference.csv' },
     projectUrl: '/projects/deepseek-evo-x5-pro/',
   },
   {
@@ -290,4 +290,3 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/invoiceflow/',
   },
 ];
-

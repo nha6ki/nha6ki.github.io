@@ -2,8 +2,18 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import raw from '../../../../public/projects/deepseek-evo-x5-pro/inference.csv?raw';
 
+import images from '../../../../public/projects/deepseek-evo-x5-pro/vision-benchmark.csv?raw';
+import textRuns from '../../../../public/projects/deepseek-evo-x5-pro/generation-benchmark.csv?raw';
+import memory from '../../../../public/projects/deepseek-evo-x5-pro/memory-allocation.csv?raw';
+
+const csvRows = (s:string) => s.trim().split(/\r?\n/).slice(1).map(row => row.split(','));
+const imageRows = csvRows(images);
+const textRows = csvRows(textRuns);
+const memRows = csvRows(memory);
+const mean = (col:number) => (textRows.reduce((sum,r)=>sum+Number(r[col]),0)/textRows.length).toFixed(2);
+const panels = [['server','Server timings'],['vision','Vision performance'],['generation','Text generation'],['memory','Memory allocation']];
 const groups: Record<string, string> = {
-  current: 'Final configuration', journal: 'Vision enabled · trial',
+  current: 'Dec 15 · CPU projector', journal: 'Vision enabled · trial',
   '4_short': 'Four slots · short answers', '2_short': 'Two slots · short answers',
   '4_other': 'Four slots · other tests', long_input: 'Long prompt', probe: 'Initial check'
 };
@@ -21,13 +31,24 @@ const fmt = (x: number) => x.toLocaleString('en-US');
 const samples = [17036,21360,21125,21124];
 const biggest = Math.max(...rows.map(r => r.total));
 const title = 'DeepSeek V4.1 Flash — Inference Performance on the EVO-X5 Pro';
-const description = 'Compare prompt processing and generation across 36 recorded llama.cpp tasks on one GMKtec EVO-X5 Pro.';
+const description = 'Explore 36 earlier server tasks and the December 16 tests of image latency, text generation and shared memory on one GMKtec EVO-X5 Pro.';
 ---
 <BaseLayout title={title + ' | Haruki Niwa'} description={description}>
   <article id="timings">
     <a class="text-link" href="/projects/deepseek-evo-x5-pro/">← DeepSeek on the EVO-X5 Pro</a>
     <h1>{title}</h1>
     <p class="lead">{description}</p>
+    <div class="metrics">
+      <div><strong>{mean(3)} tok/s</strong>Text generation<small>GPU projector · 3 runs</small></div>
+      <div><strong>65.6% less</strong>Time to first token<small>2000 × 1166 image</small></div>
+      <div><strong>+1.39 GiB</strong>GPU memory used<small>After the image tests</small></div>
+    </div>
+    <div class="views" role="navigation" aria-label="Measurement views">
+      {panels.map(([id,name]) => <a href={'#'+id}>{name}</a>)}
+    </div>
+    <section id="server" class="view">
+    <h2>Server timings</h2>
+    <p>December 10–15, 2026 · Before the 160 GiB reservation. In two requests with similar input lengths, generation accounted for 537 of the 551 extra seconds the longer answer took.</p>
     <div class="tools">
       <label>Show records
         <select id="filter">
@@ -77,13 +98,81 @@ const description = 'Compare prompt processing and generation across 36 recorded
       <h2>How to read the numbers</h2>
       <p>Each row pairs two log entries from one task. The total adds input processing and generation before rounding. The rate measures generated tokens per second. Times exclude document extraction, network transfer and any wait in the queue.</p>
       <p>The four examples include two long prompts and two with 974 input tokens. Equal token counts tell us little about the content or the load on the machine. The trial had image support enabled, but the logs do not identify individual image requests.</p>
-      <p>These records span December 10–15, 2026. Each group represents a different test or configuration. For the five tasks in the final configuration, the median generation rate was <b>15.98 tokens/s</b>. The short-answer tests used two or four concurrent requests. Four simultaneous long-document reviews remain untested.</p>
+      <p>These records span December 10–15, 2026. Each group represents a different test or configuration. For the five tasks in the December 15 CPU projector group, the median generation rate was <b>15.98 tokens/s</b>. The short-answer tests used two or four concurrent requests. Four simultaneous long-document reviews remain untested.</p>
     </div>
+    </section>
+    <section id="vision" class="view">
+      <h2>Vision performance</h2>
+      <p>December 16 · 160 GiB reserved for the GPU. The language model used ROCm in both tests. Only the F16 vision projector moved.</p>
+      <div class="switch" role="group" aria-label="Image latency metric">
+        <button type="button" aria-pressed="true">Time to first token</button>
+        <button type="button" aria-pressed="false">Total time</button>
+      </div>
+      {[3,5].map((col,i) => (
+        <div class="chart">
+          <h3>{i ? 'Total request time' : 'Time to first token'}</h3>
+          {imageRows.map(r => (
+            <div class="pair">
+              <div class="pairhead"><b>{r[0]} × {r[1]}</b><span>{(100*(1-Number(r[col+1])/Number(r[col]))).toFixed(1)}% less time · {(Number(r[col])/Number(r[col+1])).toFixed(2)}×</span></div>
+              {['CPU','GPU'].map((device,j)=>(
+                <div class="measurement"><span>{device}</span><div class="rail"><div class:list={['fill',{gpu:j===1}]} style={'width:'+100*Number(r[col+j])/13+'%'}></div></div><b>{r[col+j]} s</b></div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+      <p>Each bar starts at zero on a 13-second scale. The client timed the wait for the first token and the full response separately. Both include prompt processing.</p>
+      <p>After a 336 × 336 warm-up, I sent one synthetic image per size to each configuration and asked for three colors in order. All six answers were correct. These measurements do not establish accuracy on research figures or latency under concurrent load.</p>
+      <a class="text-link" href="/projects/deepseek-evo-x5-pro/vision-benchmark.csv" download>Download image timings (CSV) ↓</a>
+    </section>
+    <section id="generation" class="view">
+      <h2>Text generation</h2>
+      <p>December 16 · 160 GiB reserved for the GPU. Each text-only run generated 128 tokens after a separate 32-token warm-up. The column labels identify where the image projector was loaded.</p>
+      <table><thead><tr><th>Run</th><th>CPU projector</th><th>GPU projector</th></tr></thead>
+      <tbody>{textRows.map(r=><tr><td>{r[0]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>)}</tbody>
+      <tfoot><tr><th>Mean</th><td>{mean(2)}</td><td>{mean(3)}</td></tr></tfoot></table>
+      <p>Rates are in tokens per second. The 0.01 tok/s difference between rounded means was smaller than the spread within either set of runs. The earlier server tasks used different prompts and output lengths, so they cannot isolate the effect of changing the memory reservation.</p>
+      <a class="text-link" href="/projects/deepseek-evo-x5-pro/generation-benchmark.csv" download>Download generation rates (CSV) ↓</a>
+    </section>
+    <section id="memory" class="view">
+      <h2>Memory allocation</h2>
+      <p>After startup · The GPU and operating system share 192 GB of physical memory. Increasing the GPU reservation reduced the memory visible to Ubuntu from about 62 to 31 GiB.</p>
+      {memRows.filter(r=>r[0]==='startup').map(r=>(
+        <div class="pair">
+          <b>{r[2]} GiB reserved · {r[1]} projector</b>
+          <div class="stack" style={'width:'+100*Number(r[2])/160+'%'}><div class="fill gpu" style={'width:'+100*Number(r[3])/Number(r[2])+'%'}></div></div>
+          <div class="pairhead"><span>{r[3]} GiB used</span><span>{r[4]} GiB free</span></div>
+        </div>
+      ))}
+      <p>Dark green shows GPU memory in use. Light blue shows unused capacity within each reservation. The bars share a 160 GiB scale.</p>
+      <h3>After the image tests</h3>
+      <p>With 160 GiB reserved, GPU memory use rose from 133.932 GiB with the CPU projector to 135.322 GiB with the GPU projector. The difference was 1.390 GiB. These snapshots do not measure peak usage.</p>
+      <a class="text-link" href="/projects/deepseek-evo-x5-pro/memory-allocation.csv" download>Download memory snapshots (CSV) ↓</a>
+    </section>
   </article>
 </BaseLayout>
 <script is:inline>
 (() => {
   const root = document.getElementById('timings');
+  const links = [...root.querySelectorAll('.views a')];
+  function showView() {
+    const selected = links.find(a => a.hash === location.hash) || links[0];
+    links.forEach(a => {
+      document.getElementById(a.hash.slice(1)).hidden = a !== selected;
+      if (a === selected) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange', showView);
+  showView();
+  const buttons = [...root.querySelectorAll('.switch button')];
+  function showMetric(index) {
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(i===index)));
+    root.querySelectorAll('.chart').forEach((chart,i) => chart.hidden = i!==index);
+  }
+  buttons.forEach((b,i) => b.addEventListener('click',()=>showMetric(i)));
+  showMetric(0);
+  root.querySelector('.switch').classList.add('ready');
   const list = root.querySelector('#runs');
   const rows = [...list.querySelectorAll('details')];
   const filter = root.querySelector('#filter');
@@ -115,6 +204,44 @@ const description = 'Compare prompt processing and generation across 36 recorded
 })();
 </script>
 <style>
+#timings [hidden]{display:none}
+.metrics,.views{display:grid;gap:12px;margin:24px 0;grid-template-columns:repeat(3,1fr)}
+.metrics div{background:#eff6f6;padding:16px;border-radius:10px;font-weight:600}
+.metrics strong,.metrics small{display:block}
+.metrics strong{font-size:clamp(1.4rem,3vw,2rem);color:#006456}
+.metrics small{font-weight:400;color:#45596a}
+.views{grid-template-columns:repeat(4,1fr);gap:5px}
+.views a,.switch button{display:grid;place-items:center;background:#edf2f6;color:#21384e;text-decoration:none;font:inherit;font-size:.94rem;font-weight:600;border:0;border-radius:6px;text-align:center;padding:10px;cursor:pointer}
+.views a:hover,.switch button:hover{background:#d8e7ed}
+.views a[aria-current],.switch button[aria-pressed=true]{background:#12384b;color:white}
+.view{scroll-margin-top:160px}
+.view p{max-width:78ch;margin:14px 0;line-height:1.65}
+.view h2,.view h3{margin:20px 0 8px}
+.switch{display:none}
+.switch.ready{display:flex;gap:6px}
+.chart h3{font-size:1rem}
+.pair{padding:16px 0;border-bottom:1px solid #d6e1e7}
+.pairhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}
+.pairhead span{color:#006456;font-size:.92rem}
+.measurement{display:grid;grid-template-columns:42px 1fr 80px;gap:8px;align-items:center;margin-top:8px}
+.measurement b{text-align:right}
+.rail,.stack{background:#edf2f6;border-radius:4px;height:18px;overflow:hidden}
+.fill{background:#50678c;height:100%}
+.gpu{background:#007669}
+.stack{margin:10px 0;background:#bad4e4;height:24px}
+table{width:100%;max-width:700px;border-collapse:collapse}
+th,td{text-align:right;padding:11px 6px;border-bottom:1px solid #d6e1e7}
+th:first-child,td:first-child{text-align:left}
+tfoot{font-weight:700;background:#edf6f5}
+@media(max-width:700px){
+.metrics{grid-template-columns:1fr;gap:5px}
+.metrics div{display:grid;grid-template-columns:46% 1fr;align-items:center;font-size:.88rem;padding:10px}
+.metrics strong{grid-row:span 2;font-size:1.16rem}
+.views{grid-template-columns:repeat(2,1fr)}
+.views a,.switch button,table{font-size:.85rem}
+.view{scroll-margin-top:195px}
+}
+
 #timings{padding-bottom:74px;font-variant-numeric:tabular-nums}
 h1{margin-bottom:12px}
 .lead,.methods{max-width:760px}

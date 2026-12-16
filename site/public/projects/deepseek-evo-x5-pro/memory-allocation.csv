@@ -1,0 +1,6 @@
+stage,projector,reserved_gib,used_gib,free_gib,os_visible_gib_approx
+startup,CPU,128,123.769,4.231,62
+startup,CPU,160,133.597,26.403,31
+startup,GPU,160,134.669,25.331,31
+after_image_tests,CPU,160,133.932,26.068,31
+after_image_tests,GPU,160,135.322,24.678,31

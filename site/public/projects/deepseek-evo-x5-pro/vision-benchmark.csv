@@ -1,0 +1,4 @@
+width_px,height_px,prompt_tokens,cpu_ttft_s,gpu_ttft_s,cpu_total_s,gpu_total_s,cpu_correct,gpu_correct
+504,504,216,2.765,1.487,2.941,1.655,true,true
+1008,1008,634,9.358,3.144,9.533,3.318,true,true
+2000,1166,954,12.645,4.346,12.824,4.525,true,true
