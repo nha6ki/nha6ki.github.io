@@ -7,11 +7,57 @@ interface Props {
 const { chart } = Astro.props;
 const { alt, caption, heads, rows } = measurements[chart];
 const src = '/projects/deepseek-evo-x5-pro/measurements/' + chart + '.svg';
+const metrics = {
+  serving: [['Correct replies/min',6,''],['Median completion',4,' s'],['First answer text',3,' s']],
+  cache: [['First output',4,' s'], ['Answer text',5,' s'], ['New input tokens',3,'']],
+  retrieval: [['First output',3,' s'],['Completion',4,' s']],
+  itl: [['Median',3,' ms'],['95th percentile',4,' ms'],['Maximum',5,' ms']],
+  timing: [['Completion',3,' s'],['First output',1,' s']],
+} as const;
+const timeline = chart === 'mixed' || chart === 'queue';
+const choices = timeline ? [['Trial clock',0,' s'],['Per request',1,' s']] as const :
+  chart === 'sensors' ? [] : metrics[chart];
+const column = chart === 'queue' ? 2 : 1;
+const labelFor = (r:string[]) => {
+  if (chart === 'retrieval') return r[0]+' tokens · '+r[1];
+  if (chart === 'serving' || chart === 'itl') return r[0]==='1' ? 'One request' : 'Four at once';
+  return chart === 'queue' ? 'Request '+r[0] : r[0];
+};
 ---
 <figure class="evo-measure">
-  <a href={src} aria-label={'Open full chart. ' + alt}>
-    <img src={src} alt={alt} width="1000" height="620" loading="lazy" decoding="async" />
-  </a>
+  {chart === 'sensors' ? (
+    <a href={src} aria-label={'Open full chart. ' + alt}>
+      <img src={src} alt={alt} width="1000" height="620" loading="lazy" decoding="async" />
+    </a>
+  ) : (
+    <div class="plot">
+      <div class="chooser" role="group" aria-label="Select the time origin or measure" hidden>
+        {choices.map(([label],i)=><button type="button" aria-controls={chart+'-plot-'+i} aria-pressed={i===0?'true':'false'}>{label}</button>)}
+      </div>
+      {choices.map(([label,index,unit],i) => {
+        const limit = timeline ? (chart==='queue' ? 32 : 40) : Math.max(...rows.map(r=>Number(r[index])));
+        return <div class="series" id={chart+'-plot-'+i}>
+          <strong class="static-title">{label}</strong>
+          {timeline && <div class="legend"><span>Waiting for output</span><span>Streaming</span></div>}
+          {rows.map(r=>{
+            const sent=Number(r[column]), first=Number(r[column+1]), end=Number(r[column+2]);
+            const value=timeline ? (i===0 ? end : end-sent) : Number(r[index]);
+            const duration=timeline ? end-sent : value;
+            return <div class="entry">
+              <div class="tag">{labelFor(r)}{chart==='retrieval' && <small>{r[2]} found</small>}</div>
+              <div aria-hidden="true" class="rail">
+                <div class="fill" style={{marginLeft:((timeline && i===0 ? sent : 0)*100/limit)+'%',width:100*duration/limit+'%'}}>
+                  {timeline && <div class="wait" style={{width:100*(first-sent)/duration+'%'}}/>}
+                </div>
+              </div>
+              <b>{timeline ? value.toFixed(3) : r[index]}{unit}</b>
+            </div>
+          })}
+          {timeline && <p class="origin">{i===0?'Finish times from the start of the trial.':'Elapsed times from each request’s submission.'} Bars share a {limit}-second scale.</p>}
+        </div>;
+      })}
+    </div>
+  )}
   <figcaption>
     <details>
       <summary>View measurements</summary>
@@ -30,6 +76,33 @@ const src = '/projects/deepseek-evo-x5-pro/measurements/' + chart + '.svg';
 </figure>
 
 <style>
+  [hidden]{display:none!important}
+  .plot{padding:1.2rem;font-variant-numeric:tabular-nums}
+  .chooser,.legend{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.1rem}
+  button{border:1px solid #cbd9e5;border-radius:6px;background:#fff;padding:.55rem .9rem;font:inherit;font-weight:600;font-size:.9rem;color:#21405a;cursor:pointer}
+  button[aria-pressed=true]{background:#12384b;color:white;border-color:#12384b}
+  button:hover{box-shadow:0 0 0 1px #00776c}
+  .legend{gap:.45rem 1.2rem;font-size:.85rem;color:#4b5e73}
+  .legend span:before{content:'';display:inline-block;width:.8rem;height:.8rem;background:#00776c;margin-right:6px;border-radius:2px;vertical-align:-1px}
+  .legend span:first-child:before,.wait{background:repeating-linear-gradient(120deg,#2652a2,#2652a2 5px,#3665bb 5px,#3665bb 9px)}
+  .entry{display:grid;grid-template-columns:10.8rem 1fr 5.8rem;gap:1rem;align-items:center;font-size:.94rem;line-height:1.35}
+  .tag{font-weight:550}
+  .entry+.entry{margin-top:1.05rem}
+  .entry b{text-align:right;color:#12384b}
+  small{display:block;color:#506175;font-weight:400}
+  .rail,.fill,.wait{height:16px}
+  .rail{background:#edf2f6;border-radius:3px;overflow:hidden}
+  .fill{background:#00776c;min-width:1px}
+  .origin{font-size:.85rem;color:#496175;margin:1rem 0 0}
+  .static-title{display:block;margin:1rem 0}
+  .chooser:not([hidden]) ~ .series .static-title{display:none}
+  @media(max-width:640px){
+    .plot{padding:.9rem}
+    .entry{grid-template-columns:1fr auto;gap:.4rem;font-size:.89rem}
+    .rail{grid-column:1/-1;grid-row:2}
+    button{flex:1;font-size:.83rem;line-height:1.24;padding:.6rem .4rem}
+    .rail,.fill,.wait{height:13px}
+  }
   .evo-measure {margin:1.3rem 0; width:100%; max-width:840px; border:1px solid #d6e0ea; border-radius:10px; background:white; overflow:hidden}
   .evo-measure>a,img {display:block;width:100%;height:auto}
   figcaption{position:relative;background:#f6f9fc;border-top:1px solid #e0e6ed;font-size:.9rem}
@@ -58,3 +131,17 @@ const src = '/projects/deepseek-evo-x5-pro/measurements/' + chart + '.svg';
   }
   @media(max-width:375px){.expand{display:block;position:static;padding-top:0}}
 </style>
+
+<script>
+  for (const plot of document.querySelectorAll<HTMLElement>('.evo-measure .plot')) {
+    const buttons=plot.querySelectorAll('button');
+    const series=plot.querySelectorAll<HTMLElement>('.series');
+    const select=(index:number)=>{
+      series.forEach((el,i)=>el.hidden=index!==i);
+      buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(index===i)));
+    };
+    buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+    select(0);
+    plot.querySelector<HTMLElement>('.chooser')!.hidden=false;
+  }
+</script>

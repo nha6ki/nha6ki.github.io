@@ -149,7 +149,7 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'local-llm-inference',
     title: 'Local LLM Inference Performance Analysis',
-    description: 'See how prompt length and concurrent requests affect DeepSeek on a mini PC. Four simultaneous requests delivered 1.81× the combined output per second of one request, but the first token took 5.433 seconds instead of 1.561.',
+    description: 'Compare the time spent reading a prompt with the time spent writing a reply. Moving image processing to the GPU cut the first-token wait by 65.6% on the largest image, with little change in text generation speed.',
     preview: {
       url: '/images/work-samples/local-llm-inference.svg',
       alt: 'For a 2000 × 1166 image, time to first token fell from 12.645 to 4.346 seconds. Text generation averaged 18.57 tokens/s with the GPU projector.',
@@ -165,7 +165,7 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'llm-serving',
     title: 'Local LLM Queueing and Response Times',
-    description: 'Follow five requests through four slots on one mini PC. The fifth returned the correct answer before three earlier requests finished. See how long prompts and image inputs affected shorter questions.',
+    description: 'What happens when a fifth request reaches a four-slot server? Switch between the shared timeline and each request’s elapsed time to see which requests overlapped and which finished first.',
     preview: {
       url: '/projects/deepseek-evo-x5-pro/measurements/queue.svg',
       alt: 'The fifth request arrived with four slots busy and returned the correct code in 22.708 seconds.',
@@ -180,7 +180,7 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'llm-document-understanding',
     title: 'LLM Document Understanding Evaluation',
-    description: 'Compare three ways of giving DeepSeek the same paper. OCR recovered the percentages, but only the answer with a separate image identified all five curves. Explore separate tests of long-text retrieval and follow-up questions.',
+    description: 'Check the model’s answers against a published figure and table. See where OCR lost the layout, which details a separate image restored and why a correctly copied number still led to a wrong conclusion.',
     preview: {
       url: '/images/work-samples/llm-document-understanding.svg',
       alt: 'For panel C, the PDF and OCR responses could not verify the curve count. With the image, DeepSeek identified five curves.',

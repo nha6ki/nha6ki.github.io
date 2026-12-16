@@ -1,0 +1,64 @@
+---
+interface Props {
+  page: 'overview' | 'timings' | 'serving' | 'documents';
+  title: string;
+  lead: string;
+  cover?: string;
+  alt?: string;
+}
+const { page, title, lead, cover, alt } = Astro.props;
+const pages = [
+  ['overview', 'System design', '', ''],
+  ['timings', 'Inference speed', 'timings/', 'local-llm-inference'],
+  ['serving', 'Shared use', 'serving/', 'llm-serving'],
+  ['documents', 'Paper review', 'document-evaluation/', 'llm-document-understanding'],
+];
+const back = page === 'overview' ? '/projects/' : '/work-samples/#' + pages.find(p => p[0] === page)![3];
+---
+<header class="evo-header">
+  <div class="context">
+    <a href={back}>← {page === 'overview' ? 'All projects' : 'Work samples'}</a>
+    <span>EVO-X5 Pro <span aria-hidden="true"> / </span> December 2026</span>
+  </div>
+  <nav aria-label="DeepSeek on the EVO-X5 Pro">
+    {pages.map(([id,label,path])=>
+      <a href={'/projects/deepseek-evo-x5-pro/'+path} aria-current={id===page?'page':undefined}>{label}</a>
+    )}
+  </nav>
+  <div class:list={['headline',{illustrated:cover}]}>
+    <div>
+      <h1>{title}</h1>
+      <p>{lead}</p>
+    </div>
+    {cover && <a href={cover}><img src={cover} alt={alt} width="1280" height="720" decoding="async" /></a>}
+  </div>
+</header>
+<style>
+  .evo-header {margin:0 0 1.75rem;color:#142c42}
+  .context {display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:.86rem;color:#506376}
+  .context a:hover {text-decoration:underline}
+  .context span span {padding:0 .3rem;color:#8196a9}
+  nav {display:grid;grid-template-columns:repeat(4,1fr);margin-top:.88rem;border-block:1px solid #cddce3}
+  nav a {display:grid;text-align:center;align-items:center;min-height:46px;font-size:.94rem;line-height:1.25;font-weight:600;color:#425971}
+  nav a:hover {background:#f3f7fa}
+  nav a[aria-current] {color:#005e56;background:#edf8f6;box-shadow:inset 0 -3px #00776c}
+  .headline {margin-top:1.9rem}
+  h1 {font-size:clamp(1.95rem,4.5vw,2.68rem);letter-spacing:-.032em;line-height:1.13;text-wrap:balance;margin:0 0 .85rem}
+  p {font-size:clamp(1.02rem,2vw,1.14rem);color:#334d61;line-height:1.56;max-width:72ch;margin:0}
+  .illustrated {display:grid;gap:1.2rem;grid-template-columns:1.12fr 1fr;align-items:center}
+  .illustrated h1 {font-size:clamp(1.95rem,4.2vw,2.42rem)}
+  .illustrated p {font-size:1.04rem}
+  img {display:block;width:100%;height:auto}
+  @media(max-width:720px){
+    .illustrated {grid-template-columns:1fr;gap:1rem}
+    .illustrated a {max-width:420px;justify-self:center}
+    .headline {margin-top:1.35rem}
+    nav a {font-size:.86rem;padding:.32rem}
+  }
+  @media(max-width:540px){
+    .context {font-size:.76rem;column-gap:6px}
+    nav {grid-template-columns:1fr 1fr}
+    nav a {min-height:40px}
+    nav a:nth-child(n+3) {border-top:1px solid #dbe5ec}
+  }
+</style>

@@ -1,88 +1,69 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EvoHeader from '../../../components/EvoHeader.astro';
 import EvoMeasurement from '../../../components/EvoMeasurement.astro';
-const title = 'What happens to the fifth request?';
-const description = 'I measured how four occupied slots, a long prompt and an image affected the wait for a short DeepSeek answer on one EVO-X5 Pro.';
-const project = '/projects/deepseek-evo-x5-pro/';
+const title = 'Sharing a four-slot DeepSeek server';
+const description = 'Four concurrent requests more than doubled the rate of correct short replies on the EVO-X5 Pro. Median response time rose from 4.8 to 7.3 seconds. What happened when a fifth request arrived?';
 ---
 <BaseLayout title={title + ' | Haruki Niwa'} description={description}>
   <article class="serving">
-    <a href="/work-samples/#llm-serving" class="back">← Work samples</a>
-    <h1>{title}</h1>
-    <p class="lead">All four slots were busy when I sent a fifth request through Open WebUI. It returned the exact code in <strong>22.708 seconds</strong>, ahead of three requests that had started earlier.</p>
-    <p class="meta">DeepSeek-V4.1-Flash-1017 · UD-IQ1_M · EVO-X5 Pro · December 16, 2026</p>
-    <nav aria-label="Serving tests">
-      <a href="#queue">Fifth request</a><a href="#throughput">Short replies</a>
-      <a href="#timing">Long prompt</a><a href="#mixed">Mixed inputs</a><a href="#method">Method</a>
-    </nav>
-
+    <EvoHeader page="serving" title={title} lead={description} />
+    <nav aria-label="Sharing tests"><a href="#queue">Fifth request</a><a href="#throughput">Throughput</a><a href="#timing">Long prompts</a><a href="#mixed">Mixed inputs</a><a href="#method">Methods</a></nav>
     <section id="queue">
-      <h2>When did the fifth answer arrive?</h2>
-      <p>I asked A–D to repeat a code on 100 lines. Once all four slots were active, I sent E, which asked for a different code just once. The orange segment ends when A finished, the first sign that a slot had become available.</p>
+      <h2>The fifth request finished ahead of three others</h2>
+      <p>I sent requests A through D from one Open WebUI account. Each asked DeepSeek to repeat a different code on 100 lines. Once all four slots were busy, I sent E, which asked for a code just once.</p>
       <EvoMeasurement chart="queue" />
-      <h3>Elapsed time from sending E</h3>
-      <ol class="events">
-        <li><b>19.199 s</b> A finished</li>
-        <li><b>19.897 s</b> First output for E</li>
-        <li><b>22.161 s</b> Answer text began</li>
-        <li><b>22.708 s</b> E finished</li>
+      <p>E arrived 0.998 seconds into the trial. Switch to <b>Per request</b> to see its own elapsed time. The server returned HTTP 200 and the exact code, then stopped normally. The four longer requests all reached their output limits.</p>
+      <ol class="events" aria-label="Time since sending E">
+        <li><b>19.199 s</b>A finished</li>
+        <li><b>19.897 s</b>First output for E</li>
+        <li><b>22.161 s</b>Answer text began</li>
+        <li><b>22.708 s</b>E finished</li>
       </ol>
-      <p>E received HTTP 200 and stopped normally. A–D all hit their output limits. The chart uses a common clock, so E’s end time of 23.706 seconds includes the 0.998 seconds before I sent it. The server’s internal queue time was not logged.</p>
-      <p>In an earlier trial, E received HTTP 200 but reached its 32-token limit before I could verify an answer. I raised E’s limit to 384 for the trial above. Checking the text and the finish reason matters even when the HTTP request succeeds.</p>
-      <p>In a separate cancellation test, I disconnected an active stream. The first check 0.203 seconds later found all slots idle. The next four simultaneous requests each returned their own code and stopped normally.</p>
+      <p>A’s completion is the closest observation I have of when a slot became free. I did not trace the scheduler. An earlier trial returned HTTP 200 but exhausted E’s 32-token limit. For this trial, I raised that limit to 384 so I could verify the answer.</p>
     </section>
-
     <section id="throughput">
-      <h2>How did concurrency affect the rate of correct replies?</h2>
-      <p>I ran four batches with one request each and four with four requests each. All 20 answers matched their assigned codes and stopped normally. I divided the number of correct replies by the sum of the batch durations at each load.</p>
+      <h2>Four slots increased throughput at a cost to each reader</h2>
+      <p>In a separate test, I asked for one exact code per request. All 20 answers matched and stopped normally. Across four batches at each load, the rate rose from <b>12.58 to 27.87 correct replies per minute</b>. Median completion time rose from 4.804 to 7.291 seconds.</p>
       <EvoMeasurement chart="serving" />
-      <p>Four at a time delivered <strong>2.22× as many correct replies per minute</strong> during the measured batches. The median time to finish one reply rose from 4.804 to 7.291 seconds. All four single requests and 14 of the 16 concurrent requests finished within ten seconds.</p>
-      <p>At four requests, the first stream output arrived after a median of 0.826 seconds. The first character of the answer took 6.902 seconds. The stream can carry reasoning before the requested text appears.</p>
+      <p>All four single requests and 14 of the 16 concurrent requests finished within ten seconds. I calculated throughput by dividing correct replies by the sum of the batch durations. The rate describes these short batches. Output lengths varied.</p>
+      <p>At four concurrent requests, the first stream event arrived after a median of 0.826 seconds. The first character of the answer took 6.902 seconds. The model can stream reasoning before it returns the requested text.</p>
     </section>
-
     <section id="timing">
-      <h2>Can a short request finish first?</h2>
-      <p>Yes, in both two-request trials. The wait depended on what the server was doing when the second request arrived. I sent a short request directly to llama.cpp during two different phases of an 8,192-token request.</p>
+      <h2>A free slot can still mean a long wait</h2>
+      <p>I sent a short request directly to llama.cpp while another slot handled an 8,192-token input. The short request finished first in both trials. The difference was <em>when</em> I sent it.</p>
       <EvoMeasurement chart="timing" />
-      <p>The short request took <strong>25.915 seconds</strong> when sent two seconds into the long prompt. When I sent it half a second after the long request’s first token, it took <strong>3.011 seconds</strong>. A free slot let the requests overlap, but it did not guarantee a quick reply.</p>
-      <p>These fixed-length tests used 128 input tokens and 32 output tokens for the short request. I used the first streamed token to separate input processing from generation. Each condition ran once.</p>
+      <p>Two seconds into the long prompt, the short request took <b>25.915 seconds</b>. When I sent it half a second after the long request’s first token, it took <b>3.011 seconds</b>, close to the 2.443 seconds it took alone.</p>
+      <p>Each condition ran once with 128 input and 32 output tokens for the short request. I used the first streamed token as the boundary between processing the prompt and generating a reply.</p>
     </section>
-
     <section id="mixed">
-      <h2>Which request finished first with three inputs?</h2>
-      <p>In a separate Open WebUI run, I started a long lookup, sent a short question two seconds later and added an image one second after that. Three slots were active. All three replies matched their expected answers.</p>
+      <h2>The short question got the first token and finished last</h2>
+      <p>Back in Open WebUI, I started a long lookup, sent a short question two seconds later and added an image a second after that. Three slots were active. All three replies matched their expected answers.</p>
       <EvoMeasurement chart="mixed" />
-      <p>The short request produced the first output of the three but finished last. It took 35.195 seconds from submission, including a 6.377-second gap between stream events. The same image task took 4.831 seconds alone and 31.757 seconds in this run.</p>
-      <p>The endpoint and workloads differed from the two-request tests. These observations do not establish a scheduling policy or isolate the cost of adding an image.</p>
+      <p>The short request produced output first but took 35.195 seconds to finish, including a 6.377-second gap between events. The image task finished first, taking 31.757 seconds compared with 4.831 seconds alone. The inputs and API differed from the two-request trials, so this comparison cannot isolate the impact of the image.</p>
     </section>
-
     <section id="method">
-      <h2>What the client measured</h2>
-      <p>The client ran on the mini PC. I used one account for concurrent calls to Open WebUI’s <code>/api/chat/completions</code>. The two-request timing comparison used llama.cpp’s <code>/completion</code> endpoint directly. The tests exclude browser rendering, uploads and PDF extraction.</p>
-      <p><b>First</b> measures the first output event containing reasoning or answer text. <b>Text</b> marks the first nonblank answer character. <b>End</b> marks stream completion. The fifth-request and mixed-input charts share a time origin within each trial.</p>
-      <p>The server used llama.cpp b1-d317870, 160 GiB reserved for the GPU, a GPU vision projector and four slots of 131,072 tokens each. I did not test four simultaneous long paper reviews or sustained traffic from several accounts.</p>
-      <nav aria-label="Related work"><a href={project}>System design</a><a href={project+'timings/#concurrency'}>Token throughput</a><a href={project+'document-evaluation/#cache'}>Document follow-ups</a></nav>
+      <h2>What these tests cover</h2>
+      <p>On December 16, 2026, I ran the client on the EVO-X5 Pro with DeepSeek-V4.1-Flash-1017 UD-IQ1_M, llama.cpp b1-d317870 and four slots of 131,072 tokens each. I used Open WebUI’s <code>/api/chat/completions</code> for the account tests and <code>/completion</code> for the two-request timing test. The measurements exclude uploads, PDF extraction and browser rendering.</p>
+      <p><b>First</b> marks the first stream event containing reasoning or answer text. <b>Text</b> marks the first nonblank answer character. <b>End</b> marks stream completion. The two timelines use a common start time for each trial in their measurement tables.</p>
+      <p>In a separate cancellation check, I disconnected an active stream. The first check 0.203 seconds later found every slot idle. Four simultaneous requests then returned their own codes and stopped normally.</p>
+      <p>These trials used one account. They leave open how four long paper reviews or sustained traffic from multiple accounts would behave.</p>
     </section>
+    <a href="/projects/deepseek-evo-x5-pro/document-evaluation/#cache">Next question · Can a follow-up reuse a long document? →</a>
   </article>
 </BaseLayout>
 <style>
-  .serving{max-width:840px;margin:auto;padding-bottom:3rem;line-height:1.65;color:#202c3b;font-variant-numeric:tabular-nums}
-  .serving a{color:#174e8b;text-underline-offset:.18em}
-  .back,.meta{color:#495e70;font-size:.92rem}
-  h1{font-size:clamp(2rem,5vw,3rem);line-height:1.13;letter-spacing:-.025em;margin:1rem 0}
-  .lead{font-size:1.2rem;color:#304559}
-  nav{display:flex;flex-wrap:wrap;gap:.55rem 1.4rem;border-block:1px solid #d5e0ea;padding:1rem 0;font-size:.94rem}
-  section{margin:2.4rem 0 0;scroll-margin-top:1rem}
-  section+section{border-top:1px solid #d5e0ea;padding-top:2rem}
-  h2{font-size:clamp(1.45rem,3vw,1.85rem);line-height:1.25;margin:0 0 1rem;text-wrap:balance}
-  h3{font-size:1rem;margin:1.3rem 0 .6rem}
-  p{max-width:78ch;margin:.8rem 0}
+  .serving{max-width:860px;margin:auto;padding-bottom:4rem;color:#202c3b;font-variant-numeric:tabular-nums}
+  nav{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;font-size:.94rem;padding:1rem 0;border-top:1px solid #dce3eb}
+  nav a,.serving>a{color:#174e8b;text-decoration:underline;text-underline-offset:.18em}
+  section{padding:1.7rem 0 .7rem;border-top:1px solid #d5e0ea;scroll-margin-top:1rem}
+  h2{font-size:clamp(1.4rem,3vw,1.7rem);line-height:1.25;margin:0 0 1rem;text-wrap:balance}
+  p{max-width:79ch;margin:.9rem 0}
   code{overflow-wrap:anywhere}
-  .events{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;gap:1px;padding:0;margin:0 0 1rem;font-size:.88rem}
+  .events{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;gap:1px;padding:0;margin:1rem 0;font-size:.88rem}
   .events li{padding:.7rem;background:#eef4f8}
   .events b{display:block;font-size:1.25rem;color:#154a82}
   .events li:nth-child(n+3){background:#e3f4ef}
   .events li:nth-child(n+3) b{color:#006257}
-  #method nav{margin-top:1.7rem}
   @media(max-width:720px){.events{grid-template-columns:1fr 1fr}}
 </style>

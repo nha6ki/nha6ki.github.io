@@ -1,10 +1,11 @@
 ---
 import EvoMeasurement from '../../../components/EvoMeasurement.astro';
+import EvoHeader from '../../../components/EvoHeader.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import review from '../../../lib/document-review.json';
 const { checks, modes, labels, cells } = review;
-const title = 'LLM Document Understanding Evaluation';
-const description = 'How DeepSeek read one neuroscience paper through PDF text, OCR and a separate figure image. Compare the paper review with synthetic retrieval and prompt cache tests.';
+const title = 'Can DeepSeek read a research paper?';
+const description = 'DeepSeek copied eight table entries correctly and still misread a statistical symbol. I checked how the source reached the model, then compared individual claims against the paper.';
 const fig = 'https://doi.org/10.1371/journal.pbio.1002180.g002';
 const original = '/images/work-samples/chang-2015-fig2.webp';
 const examples = [
@@ -16,14 +17,12 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
 ---
 <BaseLayout title={title+' | Haruki Niwa'} description={description}>
 <article class="review">
-  <a class="back" href="/work-samples/#llm-document-understanding">← Work samples</a>
-  <h1>{title}</h1>
-  <p class="intro">DeepSeek recovered both sample sizes from a PDF. OCR picked up three percentages. Only the response with the figure attached identified all five curves in the time series.</p>
-  <p class="meta">DeepSeek-V4.1-Flash-1017 · UD-IQ1_M · Open WebUI · EVO-X5 Pro</p>
-  <nav class="local" aria-label="Evaluation sections"><a href="#examples">Figure examples</a><a href="#matrix">12 checks</a><a href="#table">Table extraction</a><a href="#method">Paper review method</a><a href="#retrieval">Long text</a><a href="#cache">Follow-ups</a></nav>
+  <EvoHeader page="documents" title={title} lead={description} />
+  <nav class="local" aria-label="Evaluation sections"><a href="#examples">Figure</a><a href="#matrix">12 checks</a><a href="#table">Table</a><a href="#retrieval">Long text</a><a href="#cache">Follow-ups</a></nav>
   <section id="examples">
-    <h2>Read the figure alongside the answers</h2>
-    <p>In Figure 2, Chang and colleagues compare a brain activity pattern with participants’ ratings of negative emotion. Select a question to see what each input revealed.</p>
+    <h2>What could the model see?</h2>
+    <p>I asked questions in Japanese about Figure 2 in <a href={fig}>Chang et al. (2015)</a>. The authors compared a pattern of brain activity with ratings of negative emotion. The same figure reached DeepSeek as PDF text, text with OCR, or a separate image alongside the PDF.</p>
+    <p>The caption gave both sample sizes. OCR recovered three percentages but lost the labels’ positions. Only the response with the attached image identified all five curves. Explore the evidence below.</p>
     <div class="choices" role="group" aria-label="Choose a question" hidden>
       {examples.map((e,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'case-'+e.id}>{e.label}</button>)}
     </div>
@@ -53,8 +52,8 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
   </section>
   <section id="matrix">
     <h2>What each answer established</h2>
-    <p>Open a row to compare the answers with the source. The questions varied across runs, so each label describes a particular claim. An abstention can be appropriate when the evidence is missing.</p>
-    <div class="legend">{Object.entries(labels).map(([label,meaning])=><div><span class="mark" data-state={label}>{label}</span><span>{meaning}</span></div>)}</div>
+    <p>I checked 12 claims against Figure 2, its caption and the paper. Open a row to see the evidence. The prompts varied, so a score across input formats would be misleading. Declining to answer can be appropriate when an input omits a detail.</p>
+    <details class="quotes"><summary>What the five labels mean</summary><div class="legend">{Object.entries(labels).map(([label,meaning])=><div><span class="mark" data-state={label}>{label}</span><span>{meaning}</span></div>)}</div></details>
     <div class="score">
       <div class="head line"><strong>Figure 2</strong>{modes.map(m=><strong>{m}</strong>)}</div>
       {checks.map(c=><details id={'check-'+c.id}>
@@ -70,8 +69,9 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
     <p class="small">A–D identify panels. The number after each letter identifies a review item. The labels apply to the named detail only.</p>
   </section>
   <section id="table">
-    <h2>Could the model copy a table accurately?</h2>
-    <p>In a separate PDF text task, <b>{matchCount} of {cells.length} requested entries</b> matched <a href="https://doi.org/10.1371/journal.pbio.1002180.t002">Table 2</a>. For example, the pain correlation was −0.82 for one cluster and 0.25 after a different cluster was removed. The row group matters.</p>
+    <h2 id="transcription">A correct number can support a wrong conclusion</h2>
+    <p>With PDF text alone, DeepSeek copied <b>{matchCount} of {cells.length} requested entries</b> from <a href="https://doi.org/10.1371/journal.pbio.1002180.t002">Table 2</a>. It interpreted a plus sign as evidence that performance exceeded chance.</p>
+    <p class="take"><b>Check the footnote.</b> The table also marks <b>28.6%</b> with a plus sign. That value falls below the 50% chance level. The authors used a two-sided test, so the sign indicates a difference in either direction.</p>
     <details class="quotes">
       <summary>Compare all eight entries with the original table</summary>
       <table>
@@ -83,10 +83,10 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
       </table>
       <p class="small">Parentheses show standard errors. I normalized spacing, thousands separators and minus signs and kept the printed significance marks. Only the transcription was checked here.</p>
     </details>
-    <p>The other two inputs were not tested on these eight cells. This result says nothing about the accuracy of the rest of the table or the interpretation of its footnotes.</p>
+
   </section>
   <section id="method">
-    <h2>How I reviewed the responses</h2>
+    <details class="quotes" id="paper-method"><summary>Paper, input methods and limits of this review</summary>
     <dl class="methods">
       <div><dt>PDF text</dt><dd>Open WebUI extracted the article and captions. I used the figure questions and a follow-up about visual details. The model reported that it could not see the image.</dd></div>
       <div><dt>PDF + OCR</dt><dd>RapidOCR recognized text in embedded images. The PDF loader joined the strings into lines and discarded their coordinates. That left little evidence for matching labels to axes.</dd></div>
@@ -95,18 +95,18 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
     <p>I selected these checks after reading the Japanese responses. I compared the claims with the published figure, caption and Results section. The image-only trial is excluded. The prompts differed, and I did not repeat each condition with a fixed protocol. A single paper cannot establish a general accuracy rate or isolate the effect of OCR.</p>
     <p><b>For a paper review,</b> I use the PDF for the article and attach the figure when a question depends on position or color. I check the caption before assigning a statistical meaning to a visual feature.</p>
     <p class="cite">Chang LJ, Gianaros PJ, Manuck SB, Krishnan A, Wager TD (2015). <a href="https://doi.org/10.1371/journal.pbio.1002180">A Sensitive and Specific Neural Signature for Picture-Induced Negative Affect</a>. <i>PLOS Biology</i> 13(6), e1002180.</p>
-    <a href="/projects/deepseek-evo-x5-pro/">See the local system and its configuration →</a>
+    </details>
   </section>
   <section id="retrieval">
     <h2>Can DeepSeek find five codes in a long document?</h2>
-    <p>I tested lookup separately from interpreting a paper. On December 16, 2026, I passed synthetic records as text through the Open WebUI API. This bypassed PDF extraction. I inserted target keys with known values at specific positions in the text.</p>
+    <p>To separate retrieval from reading a PDF, I placed known codes throughout synthetic records and sent the text directly through the Open WebUI API. This bypassed file extraction. I ran these tests on December 16 with the 160 GiB GPU reservation and four slots.</p>
     <EvoMeasurement chart="retrieval" />
-    <p>At 32K and 64K, I placed five target codes near 10%, 30%, 50%, 70% and 90% of the text. At each length, a single response returned all five values in the requested format. The 65,533-token text occupied 65,563 tokens with chat formatting. The first output arrived after <b>531.105 seconds</b> and the answer finished after <b>545.741 seconds</b>.</p>
+    <p>At both 32K and 64K, one response recovered all five codes near 10%, 30%, 50%, 70% and 90% of the text. The longest input used 65,563 tokens including chat formatting. The first output took 8 minutes 51 seconds. The complete answer took <b>9 minutes 6 seconds</b>.</p>
     <p>Each row represents one request. The shorter tests used one target each. I did not test retrieval at the full 131,072-token limit. Correct lookup alone cannot establish whether the model understands a statistical footnote.</p>
   </section>
   <section id="cache">
     <h2>How much faster was a follow-up?</h2>
-    <p>I sent the same synthetic document twice, then asked for another value with the previous question and correct answer in the chat history. The server reused <b>8,202 of 8,227 input tokens</b> on that follow-up. It processed only 25 new tokens.</p>
+    <p>In a separate test, I sent the same 8K document twice, then asked for a different value with the previous question and correct answer in the history. The server reused <b>8,202 of 8,227 input tokens</b> on that follow-up. It processed only 25 new tokens.</p>
     <EvoMeasurement chart="cache" />
     <p>The first stream output took 26.602 seconds on the initial read and 0.654 seconds on the follow-up. That event can contain reasoning. Answer text began after 39.488 and 2.810 seconds, respectively. Both answers matched their target codes.</p>
     <p>Changing the question at the end preserved 7,690 tokens. Editing a value near the first tenth left only 27 reusable tokens in this run. The server logs confirmed the new token counts. Output lengths varied, and I ran the sequence once. Other traffic can affect whether a prefix remains available.</p>
@@ -128,6 +128,7 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
   function reveal(){
     const el = document.getElementById(location.hash.slice(1));
     if (el instanceof HTMLDetailsElement) el.open=true;
+    if (location.hash==='#method') document.querySelector<HTMLDetailsElement>('#paper-method')!.open=true;
     if(el?.classList.contains('example')){
       select(Array.from(cases).indexOf(el));
       el.scrollIntoView();
@@ -137,21 +138,19 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
   reveal();
 </script>
 <style>
-.review{max-width:880px;margin:auto;padding:0 0 3rem;color:#202c3b;line-height:1.58}
-.review [hidden]{display:none}
-.review a{color:#2052a4;text-decoration:underline;text-underline-offset:3px}
-.review .back{font-size:.9rem;color:#536479;text-decoration:none}
-h1{font-size:clamp(2rem,5vw,3.1rem);text-wrap:balance}
-.intro{font-size:1.18rem;color:#34485a;max-width:72ch}
-.meta,.credit,.small,.cite{font-size:.89rem;color:#515f72}
+.review{max-width:860px;margin:auto;padding:0 0 4rem;color:#202c3b;line-height:1.65}
+.review>section a,.local a{color:#174e8b;text-decoration:underline;text-underline-offset:.18em}
+.credit,.small,.cite{font-size:.89rem;color:#515f72}
 .local{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;font-size:.94rem;padding:1rem 0;border-block:1px solid #dce3eb}
-.review>section{margin-top:2.4rem}
+.review>section{margin-top:1.75rem}
+.review>section>p{max-width:79ch}
+#retrieval,#cache{padding-top:1.8rem;border-top:1px solid #d5e0ea}
 h2{font-size:clamp(1.42rem,3.4vw,1.8rem);margin:0}
 h3{font-size:1.24rem;margin:1.1rem 0 .8rem}
 .choices{display:flex;gap:.45rem;flex-wrap:wrap}
 button{font:inherit;font-weight:600;font-size:.93rem;padding:.65rem 1rem;border:1px solid #d2dce6;color:#25445b;background:#f6f8fb;border-radius:7px;cursor:pointer}
-button:hover{border-color:#525589}
-button[aria-pressed="true"]{color:white;background:#403773;border-color:#403773}
+button:hover{border-color:#00776c}
+button[aria-pressed="true"]{color:white;background:#12384b;border-color:#12384b}
 button:focus-visible,summary:focus-visible{outline:3px solid #2761be;outline-offset:3px}
 .side{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:1.8rem}
 .crop{overflow:hidden;position:relative}
@@ -160,7 +159,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #2761be;outline-off
 .replies>div:last-child{border-bottom:1px solid #e1e7ee}
 .row{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
 .replies p{margin:.28rem 0 0;color:#394c60;font-size:.95rem}
-.take{background:#f1f5fa;padding:.9rem 1rem;border-left:3px solid #575095}
+.take{background:#f1f5fa;padding:.9rem 1rem;border-left:3px solid #00776c}
 .credit{margin-bottom:1.2rem}
 .quotes{border-block:1px solid #d9e1e7}
 summary{cursor:pointer;font-weight:600;padding:.8rem 0}
@@ -179,7 +178,7 @@ dd{margin:0}
 .head{background:#eff3f8;color:#30435d;font-size:.9rem}
 .line>:first-child{text-align:left}
 .item{display:flex;align-items:baseline;gap:.65rem}
-.item b{color:#605788;font-size:.85rem}
+.item b{color:#005e56;font-size:.85rem}
 .item:before{content:'+';color:#455577}
 details[open] .item:before{content:'−'}
 .score details{border-bottom:1px solid #d7e0e9}
@@ -214,5 +213,5 @@ td,th{border:none;padding:.15rem 0}
 td:first-of-type,th{grid-column:1/-1}
 td[data-label]:before{content:attr(data-label);display:block;color:#536479;font-size:.8rem}
 }
-@media(max-width:380px){.mark{font-size:.68rem}.mode{font-size:.70rem}.line{gap:.12rem}.intro{font-size:1.04rem}}
+@media(max-width:380px){.mark{font-size:.68rem}.mode{font-size:.70rem}.line{gap:.12rem}}
 </style>
