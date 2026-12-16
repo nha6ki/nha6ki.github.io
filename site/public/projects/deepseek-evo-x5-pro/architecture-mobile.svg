@@ -1,65 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="802" viewBox="0 0 360 802" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
-<title id="title">DeepSeek V4.1 Flash on a GMKtec EVO-X5 Pro</title>
-<desc id="desc">A browser connects to Open WebUI over the LAN. The interface calls llama-server on loopback. Five local GGUF files supply model weights. ROCm runs inference on the GPU and the GPU also runs the F16 projector. The GPU reservation is 160 GiB and Ubuntu sees about 31 GiB. Engram rows load on demand from NVMe. Four slots share one server.</desc>
-<rect x="0" y="0" width="360" height="802" rx="10" fill="#fff" stroke="none"/>
-<rect x="0" y="70" width="360" height="732" rx="0" fill="#eff5f7" stroke="none"/>
-<g transform="translate(20 21)">
-<rect x="0" y="0" width="32" height="23" rx="3" fill="none" stroke="#102c41"/>
-<path d="M0 6H32M5 3h1M10 3h1M13 11l-4 3 4 3m6 -6 4 3 -4 3" fill="none" stroke="#102c41" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="65" y="38" font-size="18" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Lab browser</text>
-<path d="M36 53L36 136" fill="none" stroke="#006b61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M36 136l-6 -10h12Z" fill="#006b61"/>
-<text x="58" y="65" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#006b61">LAN  ·  port 3000</text>
-<text x="58" y="96" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">GMKtec EVO-X5 Pro</text>
-<text x="58" y="119" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">Ubuntu 24.04.5 LTS  ·  192 GB shared RAM</text>
-<rect x="16" y="138" width="328" height="86" rx="10" fill="#fff" stroke="#a8cbc9"/>
-<g transform="translate(31 159)">
-<path d="M2 1H30V21H14L7 27V21H2Z M8 8H24M8 14H18" fill="none" stroke="#006b61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="76" y="171" font-size="19" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Open WebUI</text>
-<text x="32" y="202" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">Docker  ·  v0.14.0</text>
-<path d="M36 224L36 264" fill="none" stroke="#006b61" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M36 264l-6 -10h12Z" fill="#006b61"/>
-<text x="55" y="249" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#006b61">Loopback  ·  127.0.0.1:8081/v1</text>
-<rect x="16" y="266" width="328" height="208" rx="10" fill="#102c41" stroke="none"/>
-<text x="34" y="294" font-size="20" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">llama.cpp</text>
-<text x="326" y="294" font-size="14" font-weight="400" text-anchor="end" letter-spacing="0" fill="#dfedf4">systemd</text>
-<text x="34" y="321" font-size="17" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">DeepSeek-V4.1-Flash-1017</text>
-<text x="34" y="344" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">UD-IQ1_M</text>
-<path d="M34 360h292" fill="none" stroke="#466377" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="34" y="386" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#80edd3">GPU</text>
-<text x="88" y="386" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Language inference</text>
-<text x="88" y="406" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">Radeon  ·  ROCm 10.2.0</text>
-<text x="34" y="436" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#80edd3">GPU</text>
-<text x="88" y="436" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fff">Image encoding</text>
-<text x="88" y="456" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#dfedf4">F16 vision projector</text>
-<path d="M36 511L36 476" fill="none" stroke="#96510c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M36 476l-6 10h12Z" fill="#96510c"/>
-<text x="55" y="498" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#96510c">Engram  ·  lazy loading</text>
-<rect x="16" y="512" width="328" height="52" rx="10" fill="#fff9f0" stroke="#e5c293"/>
-<g transform="translate(28 524)">
-<rect x="1" y="1" width="30" height="10" rx="2" fill="none" stroke="#96510c"/>
-<path d="M6 6h1m7 0h11" fill="none" stroke="#96510c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="1" y="15" width="30" height="10" rx="2" fill="none" stroke="#96510c"/>
-<path d="M6 20h1m7 0h11" fill="none" stroke="#96510c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="72" y="533" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">NVMe SSD</text>
-<text x="72" y="553" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#405c70">5 GGUF files  ·  233.21 GiB</text>
-<path d="M16 574h328" fill="none" stroke="#c5d8df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="16" y="602" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#102c41">Context allocation</text>
-<text x="344" y="602" font-size="15" font-weight="400" text-anchor="end" letter-spacing="0" fill="#405c70">524,288 tokens total</text>
-<rect x="16.0" y="616" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
-<text x="96.0" y="638" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 0  ·  131,072</text>
-<rect x="184.0" y="616" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
-<text x="264.0" y="638" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 1  ·  131,072</text>
-<rect x="16.0" y="657" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
-<text x="96.0" y="679" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 2  ·  131,072</text>
-<rect x="184.0" y="657" width="160.0" height="34" rx="5" fill="#d4eee9" stroke="none"/>
-<text x="264.0" y="679" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#075b53">Slot 3  ·  131,072</text>
-<text x="16" y="723" font-size="16" fill="#102c41" font-weight="700">Shared memory</text>
-<rect x="16" y="735" width="328" height="12" rx="3" fill="#97bcd4"/>
-<rect x="16" y="735" width="273.3" height="12" rx="3" fill="#007669"/>
-<text x="16" y="772" font-size="15" font-weight="700" fill="#006456">GPU · 160 GiB reserved</text>
-<text x="344" y="772" font-size="15" text-anchor="end" fill="#24455f">OS · ~31 GiB</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="924" viewBox="0 0 360 924" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">From a lab browser to DeepSeek on the EVO-X5 Pro</title>
+<desc id="desc">Open WebUI receives questions over the LAN. It saves chats and uploads in a Docker volume and calls llama-server on loopback. ROCm runs language inference and the image projector on the integrated GPU. Replies return through Open WebUI.</desc>
+<defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0L9 5L0 10Z" fill="#006b60"/></marker></defs>
+<rect x="0" y="0" width="360" height="924" rx="0" fill="#fff" stroke="none"/>
+<rect x="16" y="14" width="328" height="62" rx="10" fill="#edf8f5" stroke="#92cabb"/>
+<path d="M1 2H27V22H1Z M1 8H27 M5 5H7M10 5H12 M11 12L8 15L11 18 M17 12L20 15L17 18" transform="translate(30 31)" stroke="#006b60" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="71" y="40" font-size="18" font-weight="700" fill="#102e44" text-anchor="start">Researcher’s browser</text>
+<text x="71" y="61" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Chat, PDF or image</text>
+<rect x="0" y="128" width="360" height="800" rx="0" fill="#eff5f7" stroke="none"/>
+<path d="M46 78L46 191" stroke="#006b60" stroke-width="2" marker-end="url(#tip)" marker-start="url(#tip)"/>
+<text x="66" y="107" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">Lab LAN  ·  port 3000</text>
+<text x="66" y="151" font-size="18" font-weight="700" fill="#102e44" text-anchor="start">GMKtec EVO-X5 Pro</text>
+<text x="66" y="174" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Ubuntu 24.04.5 LTS</text>
+<rect x="16" y="194" width="328" height="237" rx="10" fill="#fff" stroke="#bfd1da"/>
+<path d="M1 2H26V19H12L6 24V19H1Z M6 8H21M6 13H15" transform="translate(32 211)" stroke="#006b60" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70" y="230" font-size="19" font-weight="700" fill="#102e44" text-anchor="start">Open WebUI</text>
+<text x="32" y="258" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">Docker  ·  v0.14.0</text>
+<text x="32" y="286" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">Sign-in and chat history</text>
+<text x="32" y="309" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">PDF text extraction</text>
+<text x="32" y="332" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">Image attachments</text>
+<rect x="25" y="352" width="310" height="60" rx="6" fill="#eff5f7" stroke="none"/>
+<text x="34" y="375" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">Docker volume  ·  webui-data</text>
+<text x="34" y="397" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">SQLite database and uploaded files</text>
+<path d="M46 433L46 491" stroke="#006b60" stroke-width="2" marker-end="url(#tip)" marker-start="url(#tip)"/>
+<text x="65" y="448" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">OpenAI-compatible API</text>
+<text x="65" y="471" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Loopback  ·  127.0.0.1:8081/v1</text>
+<rect x="16" y="494" width="328" height="161" rx="10" fill="#102e44" stroke="none"/>
+<path d="M1 2H27V23H1Z M6 8L11 13L6 18 M15 17H22" transform="translate(32 511)" stroke="#80ead1" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70" y="530" font-size="19" font-weight="700" fill="#fff" text-anchor="start">llama-server</text>
+<text x="32" y="558" font-size="15" font-weight="700" fill="#80ead1" text-anchor="start">systemd  ·  llama.cpp</text>
+<text x="32" y="586" font-size="15.5" font-weight="400" fill="#fff" text-anchor="start">DeepSeek-V4.1-Flash-1017</text>
+<text x="32" y="609" font-size="15.5" font-weight="400" fill="#fff" text-anchor="start">UD-IQ1_M  ·  5 GGUF files</text>
+<text x="32" y="632" font-size="15.5" font-weight="400" fill="#fff" text-anchor="start">4 slots  ×  131,072 tokens</text>
+<path d="M46 657L46 744" stroke="#006b60" stroke-width="2" marker-end="url(#tip)" marker-start="url(#tip)"/>
+<text x="66" y="692" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">ROCm 10.2.0</text>
+<text x="66" y="714" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Compute on ROCm0</text>
+<rect x="16" y="746" width="328" height="161" rx="10" fill="#fff" stroke="#bfd1da"/>
+<path d="M4 3H24V23H4Z M10 9H18V17H10Z M10 0V3M18 0V3M10 23V26M18 23V26 M1 9H4 M1 17H4 M24 9H27M24 17H27" transform="translate(32 763)" stroke="#006b60" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="70" y="782" font-size="19" font-weight="700" fill="#102e44" text-anchor="start">Radeon GPU</text>
+<text x="32" y="810" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">160 GiB reserved</text>
+<text x="32" y="838" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">F16 vision projector</text>
+<text x="32" y="861" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">Language model inference</text>
+<text x="32" y="884" font-size="15.5" font-weight="400" fill="#3e596e" text-anchor="start">Token generation</text>
 </svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="668" viewBox="0 0 360 668" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Model files on NVMe and shared memory on the EVO-X5 Pro</title>
+<desc id="desc">The five GGUF files occupy 233.21 GiB on disk, including a 103 GiB Engram table. The server accesses the table through a file mapping. Of the shared physical memory, 160 GiB is reserved for the GPU and Ubuntu reports about 31 GiB.</desc>
+<defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0L9 5L0 10Z" fill="#006b60"/></marker></defs>
+<rect x="0" y="0" width="360" height="668" rx="0" fill="#fff" stroke="none"/>
+<path d="M2 2H26V11H2Z M2 15H26V24H2Z M6 6.5H9 M6 19.5H9 M15 6.5H22 M15 19.5H22" transform="translate(16 18)" stroke="#935016" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="56" y="39" font-size="19" font-weight="700" fill="#102e44" text-anchor="start">NVMe storage</text>
+<text x="344" y="39" font-size="17" font-weight="700" fill="#935016" text-anchor="end">233.21 GiB</text>
+<text x="16" y="68" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Five GGUF files for the language model</text>
+<rect x="16" y="84" width="181" height="66" rx="5" fill="#f2e3cc" stroke="none"/>
+<rect x="201" y="84" width="143" height="66" rx="5" fill="#814319" stroke="none"/>
+<text x="107.5" y="110" font-size="15" font-weight="400" fill="#102e44" text-anchor="middle">Files 1–4</text>
+<text x="107.5" y="135" font-size="18" font-weight="700" fill="#102e44" text-anchor="middle">130.21 GiB</text>
+<text x="271.5" y="110" font-size="15" font-weight="400" fill="#fff" text-anchor="middle">File 5 · Engram</text>
+<text x="271.5" y="135" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">103 GiB</text>
+<text x="16" y="176" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Separate F16 projector  ·  0.90 GiB</text>
+<rect x="16" y="202" width="328" height="192" rx="10" fill="#eff5f7" stroke="none"/>
+<text x="31" y="230" font-size="17" font-weight="700" fill="#102e44" text-anchor="start">How an Engram lookup works</text>
+<text x="34" y="263" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">01</text>
+<text x="70" y="263" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">Select rows</text>
+<text x="70" y="282" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">From input tokens</text>
+<text x="34" y="311" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">02</text>
+<text x="70" y="311" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">Read mapped data</text>
+<text x="70" y="330" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Via llama.cpp</text>
+<text x="34" y="359" font-size="15" font-weight="700" fill="#006b60" text-anchor="start">03</text>
+<text x="70" y="359" font-size="16" font-weight="700" fill="#006b60" text-anchor="start">Fetch pages</text>
+<text x="70" y="378" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Linux cache or NVMe</text>
+<path d="M4 3H24V23H4Z M10 9H18V17H10Z M10 0V3M18 0V3M10 23V26M18 23V26 M1 9H4 M1 17H4 M24 9H27M24 17H27" transform="translate(16 421)" stroke="#006b60" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="56" y="442" font-size="19" font-weight="700" fill="#102e44" text-anchor="start">Shared memory</text>
+<text x="344" y="442" font-size="17" font-weight="700" fill="#006b60" text-anchor="end">192 GB</text>
+<rect x="16" y="463" width="328" height="97" rx="10" fill="#102e44" stroke="none"/>
+<text x="30" y="490" font-size="17" font-weight="700" fill="#80ead1" text-anchor="start">GPU reservation  ·  160 GiB</text>
+<text x="30" y="516" font-size="15" font-weight="400" fill="#fff" text-anchor="start">Model weights, context and</text>
+<text x="30" y="537" font-size="15" font-weight="400" fill="#fff" text-anchor="start">compute buffers, vision projector</text>
+<rect x="16" y="569" width="328" height="86" rx="10" fill="#e1f4ef" stroke="none"/>
+<text x="30" y="598" font-size="17" font-weight="700" fill="#006b60" text-anchor="start">Ubuntu  ·  ~31 GiB visible</text>
+<text x="30" y="625" font-size="15" font-weight="400" fill="#3e596e" text-anchor="start">Services and Linux file cache</text>
+</svg>
