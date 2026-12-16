@@ -110,7 +110,7 @@ const description = 'How long does a reader wait for the first token? Compare th
       <h3>How I measured these five batches</h3>
       <p>QuickBench 1.0 ran locally against llama.cpp build b1-d317870 through <code>/completion</code>. The GPU projector was loaded. No images or WebUI processing were involved. I disabled prompt reuse, set temperature to zero and forced 64 output tokens per request.</p>
       <p>After a 64-in, 16-out warm-up, I ran the 512-token batches with 1, 2 and 4 requests, then the 2,048- and 8,192-token prompts. Both views share the 512-token single request. Each condition ran once. These synthetic tests cannot predict latency for four long reviews.</p>
-      <a class="text-link" href="/projects/deepseek-evo-x5-pro/quickbench.csv" download>Download 9 measured requests (CSV) ↓</a>
+      <a class="text-link" href="https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing">View all nine requests in Google Sheets</a>
       <small>Reported precision follows the console log. Each row is one request. Batch time, combined rate and memory snapshots repeat for requests in the same batch.</small>
     </aside>
     <section id="vision" class="view">

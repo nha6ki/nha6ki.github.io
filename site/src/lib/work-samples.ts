@@ -158,7 +158,7 @@ export const workSamples: readonly WorkSample[] = [
     },
     artifactLabel: 'Explore benchmarks',
     artifactUrl: '/projects/deepseek-evo-x5-pro/timings/',
-    source: { label: 'Benchmark data (CSV)', url: '/projects/deepseek-evo-x5-pro/quickbench.csv', downloadFilename: 'quickbench.csv' },
+    source: { label: 'Benchmark data (Google Sheets)', url: 'https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing' },
     projectUrl: '/projects/deepseek-evo-x5-pro/',
   },
   {
