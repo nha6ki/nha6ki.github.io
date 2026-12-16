@@ -128,6 +128,29 @@ After the image tests, GPU memory use was **1.39 GiB higher** with the GPU proje
 
 ### Where the time went
 
+I ran five short tests on December 16 with **160 GiB reserved for the GPU** and the **GPU vision projector** loaded. I sent synthetic token sequences directly to llama.cpp, disabled prompt reuse and fixed each response at 64 tokens. The client ran on the mini PC, so the timings exclude browser and PDF processing.
+
+With one active request, increasing the input from 512 to 8,192 tokens raised the wait for the first token from **1.561 to 25.076 seconds**. Once generation began, the server delivered between 17.66 and 17.89 tokens/s across the three input lengths.
+
+### What happens when four requests arrive together?
+
+<table class="evo-table">
+<caption>512 input tokens and 64 output tokens per request</caption>
+<thead><tr><th scope="col">Requests</th><th scope="col">First token</th><th scope="col">All finished</th><th scope="col">Combined output</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.561 s</td><td>5.083 s</td><td>12.59 tok/s</td></tr>
+<tr><td>2</td><td>2.797 s</td><td>7.076 s</td><td>18.09 tok/s</td></tr>
+<tr><td>4</td><td>5.433 s</td><td>11.248 s</td><td>22.76 tok/s</td></tr>
+</tbody>
+</table>
+
+Four requests produced **256 tokens in 11.248 seconds**. Combined output per second rose by **81%**, while each reader waited about **3.5 times as long** for the first token. Combined output includes the time spent processing prompts. Each condition ran once, so these figures describe one short test, with no estimate of run-to-run variation.
+
+[Explore prompt lengths](/projects/deepseek-evo-x5-pro/timings/#prompt) · [Compare concurrent requests](/projects/deepseek-evo-x5-pro/timings/#concurrency) · [Download the nine requests (CSV)](/projects/deepseek-evo-x5-pro/quickbench.csv)
+
+<details class="evo-runtime">
+<summary>Earlier server logs · December 10–15, 2026</summary>
+
 The earlier 36 server records cover December 10–15, 2026, before the memory and projector changes. Two requests took similar amounts of time to process their inputs, yet one took over twice as long to finish.
 
 <table class="evo-table">
@@ -141,7 +164,9 @@ The earlier 36 server records cover December 10–15, 2026, before the memory an
 
 The second answer included 8,811 more tokens. Generation accounted for about **537 of the 551 additional seconds**. These server totals add input processing and generation. They exclude document extraction, queueing and network transfer.
 
-[Compare all 36 server timings →](/projects/deepseek-evo-x5-pro/timings/)
+[Compare all 36 server timings →](/projects/deepseek-evo-x5-pro/timings/#server)
+
+</details>
 
 <div id="setup-and-measurements"></div>
 
@@ -172,4 +197,4 @@ Docker starts Open WebUI separately. Its health check calls the web interface on
 
 - [Part 1 · Building the system](https://dev.to/nha6ki/how-i-ran-a-233-gib-deepseek-v41-flash-model-on-a-mini-pc-with-192-gb-of-ram-3gaf) and [Part 2 · Performance and paper analysis](https://dev.to/nha6ki/how-well-does-deepseek-v41-flash-run-on-a-mini-pc-testing-speed-long-context-and-research-paper-28l0) document the original deployment.
 - [Configuration examples and figure sources](https://github.com/nha6ki/evo-x5-local-llm) cover the earlier CPU projector. The [example Compose file](https://github.com/nha6ki/evo-x5-local-llm/blob/main/runtime/compose.yaml) binds the web interface to localhost by default. The lab installation uses its LAN address.
-- Download the [36 original server timings](/projects/deepseek-evo-x5-pro/inference.csv) or the December 16 measurements for [image latency](/projects/deepseek-evo-x5-pro/vision-benchmark.csv), [generation speed](/projects/deepseek-evo-x5-pro/generation-benchmark.csv) and [memory use](/projects/deepseek-evo-x5-pro/memory-allocation.csv). These CSV files omit prompts, replies and uploaded documents.
+- Download the December 16 measurements for [prompt length and concurrency](/projects/deepseek-evo-x5-pro/quickbench.csv), [image latency](/projects/deepseek-evo-x5-pro/vision-benchmark.csv), [generation speed](/projects/deepseek-evo-x5-pro/generation-benchmark.csv) and [memory use](/projects/deepseek-evo-x5-pro/memory-allocation.csv). The [36 earlier server timings](/projects/deepseek-evo-x5-pro/inference.csv) are available separately. The CSV files omit prompts, replies and uploaded documents.
