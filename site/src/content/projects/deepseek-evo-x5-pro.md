@@ -51,7 +51,7 @@ A researcher can ask a question in Japanese about an English paper and attach th
 
 I started one server with `-c 524288 -np 4`. The four slots share the model weights. Each slot has a separate **131,072-token** budget for the prompt, conversation history, document excerpts, image tokens and the answer. Idle slots cannot lend their unused capacity to a longer request.
 
-One request contained 144,008 tokens and exceeded the limit by 12,936. Starting a fresh chat drops the previous conversation from the input. Selecting fewer pages also leaves more room for the answer. I verified four simultaneous short requests. Four concurrent long reviews remain untested.
+One request contained 144,008 tokens and exceeded the limit by 12,936. Starting a fresh chat drops the previous conversation from the input. Selecting fewer pages also leaves more room for the answer. I verified four simultaneous short requests. I also tested [a fifth request while all four slots were busy](/projects/deepseek-evo-x5-pro/serving/). Four concurrent long reviews remain untested.
 
 ## How the model fits
 
@@ -109,6 +109,14 @@ For questions about a plot, I attach the figure as an image and keep the PDF in 
 
 [Compare the three inputs against Figure 2 and inspect eight table entries →](/projects/deepseek-evo-x5-pro/document-evaluation/)
 
+### How long does a follow-up take?
+
+I used synthetic records to measure how long it took to find an exact value in a document. With 65,533 text tokens, DeepSeek returned all five codes I had placed at different positions. That one response took **9 minutes 6 seconds** to complete.
+
+In a separate 8K test, I kept the document unchanged and asked another question. The server reused 8,202 of 8,227 input tokens. The first output arrived after **0.654 seconds**, compared with 26.602 seconds on the first read. The follow-up answer text began after 2.810 seconds. The stream can include reasoning before the answer.
+
+[Inspect the long-text tests](/projects/deepseek-evo-x5-pro/document-evaluation/#retrieval) · [Compare document edits and follow-ups](/projects/deepseek-evo-x5-pro/document-evaluation/#cache)
+
 ## Performance
 
 ### Moving the vision projector to the GPU
@@ -149,6 +157,14 @@ With one active request, increasing the input from 512 to 8,192 tokens raised th
 Four requests produced **256 tokens in 11.248 seconds**. Combined output per second rose by **81%**, while each reader waited about **3.5 times as long** for the first token. Combined output includes the time spent processing prompts. Each condition ran once, so these figures describe one short test, with no estimate of run-to-run variation.
 
 [Explore prompt lengths](/projects/deepseek-evo-x5-pro/timings/#prompt) · [Compare concurrent requests](/projects/deepseek-evo-x5-pro/timings/#concurrency) · [View all nine requests in Google Sheets](https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing)
+
+### When all four slots are busy
+
+I also measured the time to a correct short answer through Open WebUI. With four requests at once, the system returned **27.87 correct replies per minute** during the test batches, up from 12.58 with one at a time. Median completion time per request rose from 4.804 to 7.291 seconds. These tests used one account and variable-length responses.
+
+In another trial, I sent a fifth request while the first four were still generating. It returned HTTP 200 and the correct code. From submission, the first stream output took 19.897 seconds, the answer text took 22.161 seconds and the reply finished in 22.708 seconds. Three earlier requests were still running.
+
+[Follow the five requests on one timeline](/projects/deepseek-evo-x5-pro/serving/) · [Compare short questions during long prompts](/projects/deepseek-evo-x5-pro/serving/#timing)
 
 <details class="evo-runtime">
 <summary>Earlier server logs · December 10–15, 2026</summary>
@@ -199,4 +215,5 @@ Docker starts Open WebUI separately. Its health check calls the web interface on
 
 - [Part 1 · Building the system](https://dev.to/nha6ki/how-i-ran-a-233-gib-deepseek-v41-flash-model-on-a-mini-pc-with-192-gb-of-ram-3gaf) and [Part 2 · Performance and paper analysis](https://dev.to/nha6ki/how-well-does-deepseek-v41-flash-run-on-a-mini-pc-testing-speed-long-context-and-research-paper-28l0) document the original deployment.
 - [Configuration examples and figure sources](https://github.com/nha6ki/evo-x5-local-llm) cover the earlier CPU projector. The [example Compose file](https://github.com/nha6ki/evo-x5-local-llm/blob/main/runtime/compose.yaml) binds the web interface to localhost by default. The lab installation uses its LAN address.
-- View the December 16 [prompt length and concurrency results in Google Sheets](https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing). Separate CSV files cover [image latency](/projects/deepseek-evo-x5-pro/vision-benchmark.csv), [generation speed](/projects/deepseek-evo-x5-pro/generation-benchmark.csv) and [memory use](/projects/deepseek-evo-x5-pro/memory-allocation.csv). The [36 earlier server timings](/projects/deepseek-evo-x5-pro/inference.csv) are available separately. The CSV files omit prompts, replies and uploaded documents.
+- View the December 16 [prompt length and concurrency results in Google Sheets](https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing).
+- Explore [image latency](/projects/deepseek-evo-x5-pro/timings/#vision), [generation speed](/projects/deepseek-evo-x5-pro/timings/#generation) and [memory, power and temperature](/projects/deepseek-evo-x5-pro/timings/#memory). The [36 earlier server timings](/projects/deepseek-evo-x5-pro/timings/#server) cover the original configuration.

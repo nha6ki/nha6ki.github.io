@@ -1,4 +1,5 @@
 ---
+import EvoMeasurement from '../../../components/EvoMeasurement.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import raw from '../../../../public/projects/deepseek-evo-x5-pro/inference.csv?raw';
 
@@ -27,7 +28,7 @@ const batches = requests.filter(r=>r.input===512 && r.lane===1).map(r=>{
   return {...r, first: batch.reduce((sum,b)=>sum+b.ttft,0)/batch.length,
     rate: batch.reduce((sum,b)=>sum+b.genRate,0)/batch.length};
 });
-const panels = [['prompt','Prompt length'],['concurrency','Concurrency'],['generation','Text generation'],['vision','Vision'],['memory','Memory']];
+const panels = [['prompt','Prompt length'],['concurrency','Concurrency'],['generation','Text generation'],['vision','Vision'],['memory','Memory & heat']];
 const groups: Record<string, string> = {
   current: 'Dec 15 · CPU projector', journal: 'Vision enabled · trial',
   '4_short': 'Four slots · short answers', '2_short': 'Two slots · short answers',
@@ -55,6 +56,7 @@ const description = 'How long does a reader wait for the first token? Compare th
     <h1>{title}</h1>
     <p class="lead">{description}</p>
     <p class="config">December 16, 2026 · UD-IQ1_M · 160 GiB GPU reservation · 4 slots × 131,072 tokens</p>
+    <p class="related"><a class="text-link" href="/projects/deepseek-evo-x5-pro/serving/">What happens to the fifth request?</a> · <a class="text-link" href="/projects/deepseek-evo-x5-pro/document-evaluation/#cache">Prompt reuse on follow-ups</a></p>
     <div class="metrics">
       <div><strong>{singles[0].ttft} s</strong>First token<small>512 in · 1 request</small></div>
       <div><strong>{batches[2].first.toFixed(3)} s</strong>First token<small>512 in each · 4 requests</small></div>
@@ -105,9 +107,14 @@ const description = 'How long does a reader wait for the first token? Compare th
         <tbody>{batches.map(r=><tr><td>{r.parallel}</td><td>{r.first.toFixed(3)} s</td><td>{r.wall.toFixed(3)} s</td><td>{r.rate.toFixed(2)}</td></tr>)}</tbody>
       </table>
       <p>¹ Mean per request within one batch. The server’s generation rate excludes prompt processing. It fell from 17.89 to 10.84 tok/s per request as concurrency increased.</p>
+      <h3>How evenly did the tokens arrive?</h3>
+      <p>In a separate streaming test, I used 512 input and 128 output tokens per request, with two runs per load. Each event carried one token. The median interval grew from 54.794 ms to 85.882 ms when four requests shared the GPU.</p>
+      <EvoMeasurement chart="itl" />
+      <p>I pooled the gaps at each load and used the nearest rank for the 95th percentile. These intervals exclude the wait for the first token. The Open WebUI API can deliver several tokens in one event.</p>
+      <a class="text-link" href="/projects/deepseek-evo-x5-pro/serving/#throughput">Compare time to answer text and correct replies per minute →</a>
     </section>
     <aside class="protocol">
-      <h3>How I measured these five batches</h3>
+      <h3>How I measured the five 64-token batches</h3>
       <p>QuickBench 1.0 ran locally against llama.cpp build b1-d317870 through <code>/completion</code>. The GPU projector was loaded. No images or WebUI processing were involved. I disabled prompt reuse, set temperature to zero and forced 64 output tokens per request.</p>
       <p>After a 64-in, 16-out warm-up, I ran the 512-token batches with 1, 2 and 4 requests, then the 2,048- and 8,192-token prompts. Both views share the 512-token single request. Each condition ran once. These synthetic tests cannot predict latency for four long reviews.</p>
       <a class="text-link" href="https://docs.google.com/spreadsheets/d/1XC9VIxe0CJojTf17EhdFGcRtFoyEaKO57ZDAJ5RFRZE/edit?usp=sharing">View all nine requests in Google Sheets</a>
@@ -135,7 +142,6 @@ const description = 'How long does a reader wait for the first token? Compare th
       ))}
       <p>Each bar starts at zero on a 13-second scale. The client timed the wait for the first token and the full response separately. Both include prompt processing.</p>
       <p>After a 336 × 336 warm-up, I sent one synthetic image per size to each configuration and asked for three colors in order. All six answers were correct. These measurements do not establish accuracy on research figures or latency under concurrent load.</p>
-      <a class="text-link" href="/projects/deepseek-evo-x5-pro/vision-benchmark.csv" download>Download image timings (CSV) ↓</a>
     </section>
     <section id="generation" class="view">
       <h2>Text generation</h2>
@@ -144,7 +150,6 @@ const description = 'How long does a reader wait for the first token? Compare th
       <tbody>{textRows.map(r=><tr><td>{r[0]}</td><td>{r[2]}</td><td>{r[3]}</td></tr>)}</tbody>
       <tfoot><tr><th>Mean</th><td>{mean(2)}</td><td>{mean(3)}</td></tr></tfoot></table>
       <p>Rates are in tokens per second. The 0.01 tok/s difference between rounded means was smaller than the spread within either set of runs. The earlier server tasks used different prompts and output lengths, so they cannot isolate the effect of changing the memory reservation.</p>
-      <a class="text-link" href="/projects/deepseek-evo-x5-pro/generation-benchmark.csv" download>Download generation rates (CSV) ↓</a>
     </section>
     <section id="memory" class="view">
       <h2>Memory allocation</h2>
@@ -159,7 +164,10 @@ const description = 'How long does a reader wait for the first token? Compare th
       <p>Dark green shows GPU memory in use. Light blue shows unused capacity within each reservation. The bars share a 160 GiB scale.</p>
       <h3>After the image tests</h3>
       <p>With 160 GiB reserved, GPU memory use rose from 133.932 GiB with the CPU projector to 135.322 GiB with the GPU projector. The difference was 1.390 GiB. These snapshots do not measure peak usage.</p>
-      <a class="text-link" href="/projects/deepseek-evo-x5-pro/memory-allocation.csv" download>Download memory snapshots (CSV) ↓</a>
+      <h3>Power readings and temperature under load</h3>
+      <p>I sampled the machine 627 times over 314 seconds during a separate sequence of tests. The GPU edge reading peaked at 78 °C and the CPU sensor at 77.875 °C. Available system memory stayed above 24 GiB.</p>
+      <EvoMeasurement chart="sensors" />
+      <p>The AMDGPU driver reported a maximum of 126.333 W. I did not measure whole-system power at the wall. Each phase followed the previous one without cooling down, so the temperatures include accumulated heat. This short run cannot establish long-term thermal stability.</p>
     </section>
     <details id="server" class="archive">
     <summary>Historical server logs · 36 tasks from December 10–15</summary>
@@ -181,7 +189,6 @@ const description = 'How long does a reader wait for the first token? Compare th
           <option value="speed">Fastest generation</option>
         </select>
       </label>
-      <a href="/projects/deepseek-evo-x5-pro/inference.csv" download="inference.csv">Download all 36 (CSV) ↓</a>
     </div>
     <div class="key">
       <span><i class="prompt"></i>Input processing</span><span><i class="gen"></i>Generation</span>
@@ -277,6 +284,7 @@ const description = 'How long does a reader wait for the first token? Compare th
 })();
 </script>
 <style>
+.related{font-size:.94rem;margin:1rem 0}
 .config,.breakdown{color:#44596b;font-size:.93rem}
 #timings .timebar,#timings .timebar .bar,.batchbar{height:19px;margin:9px 0}
 #timings .timebar .bar{margin:0}

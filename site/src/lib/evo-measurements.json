@@ -1,0 +1,369 @@
+{
+  "cache": {
+    "alt": "First-token time fell from 26.602 s to 0.654 s on a follow-up. Editing an early value took 25.278 s.",
+    "caption": "Reused and newly processed input tokens. Times start at submission.",
+    "heads": [
+      "Request",
+      "Input",
+      "Reused",
+      "New",
+      "First (s)",
+      "Text (s)",
+      "End (s)"
+    ],
+    "rows": [
+      [
+        "First read",
+        "8206",
+        "27",
+        "8179",
+        "26.602",
+        "39.488",
+        "39.659"
+      ],
+      [
+        "Exact repeat",
+        "8206",
+        "8202",
+        "4",
+        "0.117",
+        "6.343",
+        "6.505"
+      ],
+      [
+        "Follow-up",
+        "8227",
+        "8202",
+        "25",
+        "0.654",
+        "2.810",
+        "2.979"
+      ],
+      [
+        "Revised question",
+        "8205",
+        "7690",
+        "515",
+        "2.484",
+        "10.669",
+        "10.835"
+      ],
+      [
+        "After other prompt",
+        "8205",
+        "8201",
+        "4",
+        "0.119",
+        "7.592",
+        "7.757"
+      ],
+      [
+        "Edit near 10%",
+        "8206",
+        "27",
+        "8179",
+        "25.278",
+        "33.312",
+        "33.492"
+      ]
+    ]
+  },
+  "mixed": {
+    "alt": "The short request received its first token before the other two requests and finished last at 37.20 s.",
+    "caption": "Submission, first output and finish share a clock. Duration starts at each submission.",
+    "heads": [
+      "Request",
+      "Sent (s)",
+      "First (s)",
+      "End (s)",
+      "Duration (s)",
+      "Max gap (s)"
+    ],
+    "rows": [
+      [
+        "8K retrieval",
+        "0.000",
+        "30.550",
+        "36.710",
+        "36.710",
+        "0.139"
+      ],
+      [
+        "Short reply",
+        "2.001",
+        "18.834",
+        "37.196",
+        "35.195",
+        "6.377"
+      ],
+      [
+        "Image",
+        "3.002",
+        "30.341",
+        "34.759",
+        "31.757",
+        "0.253"
+      ]
+    ]
+  },
+  "serving": {
+    "alt": "Throughput rose from 12.58 to 27.87 correct replies per minute. Median completion time rose from 4.804 to 7.291 s.",
+    "caption": "Median times in seconds, maximum completion time and correct replies per minute.",
+    "heads": [
+      "Concurrent",
+      "Replies",
+      "First (s)",
+      "Text (s)",
+      "End (s)",
+      "Max (s)",
+      "Correct/min"
+    ],
+    "rows": [
+      [
+        "1",
+        "4",
+        "0.438",
+        "4.499",
+        "4.804",
+        "5.123",
+        "12.58"
+      ],
+      [
+        "4",
+        "16",
+        "0.826",
+        "6.902",
+        "7.291",
+        "10.604",
+        "27.87"
+      ]
+    ]
+  },
+  "retrieval": {
+    "alt": "All keys were found. First-token time was 174.485 s at 32K and 531.105 s at 64K.",
+    "caption": "Code retrieval by text length and position. Times start at submission.",
+    "heads": [
+      "Text tokens",
+      "Depth",
+      "Found",
+      "First (s)",
+      "End (s)"
+    ],
+    "rows": [
+      [
+        "8,181",
+        "10.1%",
+        "1/1",
+        "27.625",
+        "31.306"
+      ],
+      [
+        "8,176",
+        "50.0%",
+        "1/1",
+        "26.655",
+        "30.080"
+      ],
+      [
+        "8,176",
+        "89.7%",
+        "1/1",
+        "26.577",
+        "30.933"
+      ],
+      [
+        "16,381",
+        "49.9%",
+        "1/1",
+        "63.993",
+        "67.292"
+      ],
+      [
+        "32,753",
+        "10–90%",
+        "5/5",
+        "174.485",
+        "189.949"
+      ],
+      [
+        "65,533",
+        "10–90%",
+        "5/5",
+        "531.105",
+        "545.741"
+      ]
+    ]
+  },
+  "itl": {
+    "alt": "Median inter-token latency was 54.794 ms for one request and 85.882 ms for four.",
+    "caption": "Intervals between individual tokens, pooled by concurrency. P95 uses the nearest rank.",
+    "heads": [
+      "Parallel",
+      "Requests",
+      "Gaps",
+      "Median ms",
+      "P95 ms",
+      "Max ms"
+    ],
+    "rows": [
+      [
+        "1",
+        "2",
+        "254",
+        "54.794",
+        "55.086",
+        "58.051"
+      ],
+      [
+        "4",
+        "8",
+        "1016",
+        "85.882",
+        "87.123",
+        "88.370"
+      ]
+    ]
+  },
+  "queue": {
+    "alt": "E arrived at 0.998 s, received its first output at 20.895 s and finished at 23.706 s.",
+    "caption": "Seconds since the trial began. The output limit includes reasoning tokens.",
+    "heads": [
+      "Request",
+      "Output limit",
+      "Sent (s)",
+      "First (s)",
+      "End (s)",
+      "Finish"
+    ],
+    "rows": [
+      [
+        "A",
+        "224",
+        "0.001",
+        "0.997",
+        "20.197",
+        "length"
+      ],
+      [
+        "B",
+        "320",
+        "0.001",
+        "0.996",
+        "31.720",
+        "length"
+      ],
+      [
+        "C",
+        "320",
+        "0.001",
+        "0.996",
+        "31.720",
+        "length"
+      ],
+      [
+        "D",
+        "320",
+        "0.001",
+        "0.997",
+        "31.720",
+        "length"
+      ],
+      [
+        "E",
+        "384",
+        "0.998",
+        "20.895",
+        "23.706",
+        "stop"
+      ]
+    ]
+  },
+  "timing": {
+    "alt": "The short request took 25.915 s during long input processing and 3.011 s during generation, versus 2.443 s alone.",
+    "caption": "Elapsed time for the short request. Remaining time starts at its first token.",
+    "heads": [
+      "Condition",
+      "First (s)",
+      "Remaining (s)",
+      "Total (s)",
+      "Decode tok/s"
+    ],
+    "rows": [
+      [
+        "Alone",
+        "0.787",
+        "1.656",
+        "2.443",
+        "18.723"
+      ],
+      [
+        "During input",
+        "15.676",
+        "10.239",
+        "25.915",
+        "3.028"
+      ],
+      [
+        "During generation",
+        "0.897",
+        "2.113",
+        "3.011",
+        "14.668"
+      ]
+    ]
+  },
+  "sensors": {
+    "alt": "The driver reported up to 126.333 W. GPU edge temperature reached 78 °C and CPU temperature reached 77.875 °C.",
+    "caption": "Driver power readings and maximum temperatures by phase. GPU temperature is the edge reading.",
+    "heads": [
+      "Phase",
+      "Samples",
+      "Mean W",
+      "Peak W",
+      "GPU max °C",
+      "CPU max °C"
+    ],
+    "rows": [
+      [
+        "Idle",
+        "10",
+        "10.125",
+        "11.219",
+        "31.0",
+        "34.125"
+      ],
+      [
+        "Short replies",
+        "116",
+        "97.581",
+        "115.898",
+        "65.0",
+        "60.750"
+      ],
+      [
+        "Token timing",
+        "97",
+        "109.467",
+        "126.333",
+        "70.0",
+        "68.750"
+      ],
+      [
+        "Retrieval",
+        "320",
+        "110.912",
+        "122.825",
+        "78.0",
+        "76.625"
+      ],
+      [
+        "Mixed",
+        "84",
+        "112.139",
+        "124.548",
+        "78.0",
+        "77.875"
+      ]
+    ]
+  }
+}

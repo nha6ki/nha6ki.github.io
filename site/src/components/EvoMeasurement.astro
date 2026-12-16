@@ -1,0 +1,60 @@
+---
+import measurements from '../lib/evo-measurements.json';
+
+interface Props {
+  chart: keyof typeof measurements;
+}
+const { chart } = Astro.props;
+const { alt, caption, heads, rows } = measurements[chart];
+const src = '/projects/deepseek-evo-x5-pro/measurements/' + chart + '.svg';
+---
+<figure class="evo-measure">
+  <a href={src} aria-label={'Open full chart. ' + alt}>
+    <img src={src} alt={alt} width="1000" height="620" loading="lazy" decoding="async" />
+  </a>
+  <figcaption>
+    <details>
+      <summary>View measurements</summary>
+      <div class="scroll" tabindex="0" role="region" aria-label={caption}>
+        <table>
+          <caption>{caption}</caption>
+          <thead><tr>{heads.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{rows.map(([label, ...values]) => (
+            <tr><th scope="row"><span class="label" aria-hidden="true">{heads[0]}</span>{label}</th>{values.map((v, i) => <td><span class="label" aria-hidden="true">{heads[i+1]}</span>{v}</td>)}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </details>
+    <a class="expand" href={src}>Full-size chart</a>
+  </figcaption>
+</figure>
+
+<style>
+  .evo-measure {margin:1.3rem 0; width:100%; max-width:840px; border:1px solid #d6e0ea; border-radius:10px; background:white; overflow:hidden}
+  .evo-measure>a,img {display:block;width:100%;height:auto}
+  figcaption{position:relative;background:#f6f9fc;border-top:1px solid #e0e6ed;font-size:.9rem}
+  summary,.expand{padding:12px 16px;color:#15466f;font-weight:600;cursor:pointer}
+  .expand{position:absolute;right:0;top:0;text-underline-offset:3px}
+  .scroll{overflow-x:auto;background:white}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+  caption{text-align:left;color:#405568;padding:12px}
+  th,td{text-align:right;white-space:nowrap;padding:8px 11px;border-top:1px solid #dce5ed}
+  th:first-child{text-align:left;position:sticky;left:0;background:#f6f9fc}
+  summary:hover,.expand:hover{color:#005c53;text-decoration:underline}
+  :focus-visible{outline:3px solid #2154ba;outline-offset:-3px}
+  .label{display:none}
+  @media(max-width:640px){
+    table,tbody,caption{display:block;width:100%}
+    thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ccd8e1;padding-bottom:6px}
+    tbody th:first-child{position:static;grid-column:1/-1;font-size:.9rem;display:flex;align-items:center;gap:.65rem}
+    tbody th,tbody td{white-space:normal;text-align:left;border:0;line-height:1.35;padding:7px 9px}
+    .label{display:block;font-size:.74rem;font-weight:500;color:#496175}
+  }
+  @media(max-width:520px){
+    figcaption{font-size:.8rem}
+    summary,.expand{padding:12px 8px}
+    th,td{padding:7px;font-size:.8rem}
+  }
+  @media(max-width:375px){.expand{display:block;position:static;padding-top:0}}
+</style>

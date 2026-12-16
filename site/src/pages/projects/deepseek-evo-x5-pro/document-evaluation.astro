@@ -1,9 +1,10 @@
 ---
+import EvoMeasurement from '../../../components/EvoMeasurement.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import review from '../../../lib/document-review.json';
 const { checks, modes, labels, cells } = review;
 const title = 'LLM Document Understanding Evaluation';
-const description = 'How DeepSeek read one neuroscience paper through PDF text, OCR and a separate figure image. Inspect the answers against the paper.';
+const description = 'How DeepSeek read one neuroscience paper through PDF text, OCR and a separate figure image. Compare the paper review with synthetic retrieval and prompt cache tests.';
 const fig = 'https://doi.org/10.1371/journal.pbio.1002180.g002';
 const original = '/images/work-samples/chang-2015-fig2.webp';
 const examples = [
@@ -19,7 +20,7 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
   <h1>{title}</h1>
   <p class="intro">DeepSeek recovered both sample sizes from a PDF. OCR picked up three percentages. Only the response with the figure attached identified all five curves in the time series.</p>
   <p class="meta">DeepSeek-V4.1-Flash-1017 · UD-IQ1_M · Open WebUI · EVO-X5 Pro</p>
-  <nav class="local" aria-label="Evaluation sections"><a href="#examples">Figure examples</a><a href="#matrix">12 checks</a><a href="#table">Table extraction</a><a href="#method">Method</a></nav>
+  <nav class="local" aria-label="Evaluation sections"><a href="#examples">Figure examples</a><a href="#matrix">12 checks</a><a href="#table">Table extraction</a><a href="#method">Paper review method</a><a href="#retrieval">Long text</a><a href="#cache">Follow-ups</a></nav>
   <section id="examples">
     <h2>Read the figure alongside the answers</h2>
     <p>In Figure 2, Chang and colleagues compare a brain activity pattern with participants’ ratings of negative emotion. Select a question to see what each input revealed.</p>
@@ -95,6 +96,22 @@ const matchCount=cells.filter(c=>c[3]===c[4]).length;
     <p><b>For a paper review,</b> I use the PDF for the article and attach the figure when a question depends on position or color. I check the caption before assigning a statistical meaning to a visual feature.</p>
     <p class="cite">Chang LJ, Gianaros PJ, Manuck SB, Krishnan A, Wager TD (2015). <a href="https://doi.org/10.1371/journal.pbio.1002180">A Sensitive and Specific Neural Signature for Picture-Induced Negative Affect</a>. <i>PLOS Biology</i> 13(6), e1002180.</p>
     <a href="/projects/deepseek-evo-x5-pro/">See the local system and its configuration →</a>
+  </section>
+  <section id="retrieval">
+    <h2>Can DeepSeek find five codes in a long document?</h2>
+    <p>I tested lookup separately from interpreting a paper. On December 16, 2026, I passed synthetic records as text through the Open WebUI API. This bypassed PDF extraction. I inserted target keys with known values at specific positions in the text.</p>
+    <EvoMeasurement chart="retrieval" />
+    <p>At 32K and 64K, I placed five target codes near 10%, 30%, 50%, 70% and 90% of the text. At each length, a single response returned all five values in the requested format. The 65,533-token text occupied 65,563 tokens with chat formatting. The first output arrived after <b>531.105 seconds</b> and the answer finished after <b>545.741 seconds</b>.</p>
+    <p>Each row represents one request. The shorter tests used one target each. I did not test retrieval at the full 131,072-token limit. Correct lookup alone cannot establish whether the model understands a statistical footnote.</p>
+  </section>
+  <section id="cache">
+    <h2>How much faster was a follow-up?</h2>
+    <p>I sent the same synthetic document twice, then asked for another value with the previous question and correct answer in the chat history. The server reused <b>8,202 of 8,227 input tokens</b> on that follow-up. It processed only 25 new tokens.</p>
+    <EvoMeasurement chart="cache" />
+    <p>The first stream output took 26.602 seconds on the initial read and 0.654 seconds on the follow-up. That event can contain reasoning. Answer text began after 39.488 and 2.810 seconds, respectively. Both answers matched their target codes.</p>
+    <p>Changing the question at the end preserved 7,690 tokens. Editing a value near the first tenth left only 27 reusable tokens in this run. The server logs confirmed the new token counts. Output lengths varied, and I ran the sequence once. Other traffic can affect whether a prefix remains available.</p>
+    <p>For a second question on the same text, I keep the source unchanged and append the question. Reused tokens still count toward the slot’s context limit.</p>
+    <a href="/projects/deepseek-evo-x5-pro/serving/#mixed">See what happened when a long document, a short question and an image overlapped →</a>
   </section>
 </article>
 </BaseLayout>
