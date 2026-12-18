@@ -14,6 +14,7 @@ const projects = defineCollection({
     category: z.enum([...categories.map(({ id }) => id), 'other']).default('other'),
     categories: z.array(z.enum([...projectCategories.map(({ id }) => id), 'other'])).min(1).optional(),
     summary: z.string(),
+    cardSummary: z.string().trim().min(1).optional(),
     technologies: z.array(z.string()),
     order: z.number().int().nonnegative(),
     featured: z.boolean().default(false),

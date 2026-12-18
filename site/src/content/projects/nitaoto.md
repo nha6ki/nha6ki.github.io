@@ -1,6 +1,7 @@
 ---
 title: "Nitaoto for Android"
 categories: ["android", "ai", "web", "analysis"]
+cardSummary: "Match a recording to similar sounds in an offline library of 2,594 clips."
 summary: "I built a native Android app with Kotlin and Jetpack Compose. It finds sounds similar to your recording in an offline library of 2,594 clips."
 date: "2026-12"
 technologies:

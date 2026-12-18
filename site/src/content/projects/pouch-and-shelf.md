@@ -1,6 +1,7 @@
 ---
 title: "Pouch & Shelf — Online Store and Inventory Management"
 categories: ["web", "analysis"]
+cardSummary: "Place a test order in English or Japanese and track inventory and sales."
 summary: "I built a web app for a fictional cat food store in Japan. Place a test order in English or Japanese to see how it affects inventory and sales."
 date: "2026-12"
 technologies:

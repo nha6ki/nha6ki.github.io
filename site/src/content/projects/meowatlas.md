@@ -1,6 +1,7 @@
 ---
 title: "MeowAtlas"
 categories: ["ai","web","analysis"]
+cardSummary: "Listen to 440 calls from 21 cats and compare their spectrograms."
 summary: "An interactive listening atlas for exploring 440 cat vocalizations from 21 cats through a fixed sound map and spectrogram comparison."
 date: "2026-11"
 technologies:

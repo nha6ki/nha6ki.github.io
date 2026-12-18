@@ -1,6 +1,7 @@
 ---
 title: "MusicChroma"
 category: "ai"
+cardSummary: "Watch colors shift with estimated valence and arousal in a historical recording."
 summary: "A music visualization that translates estimated valence and arousal into a changing color gradient synchronized with a historical recording."
 date: "2026-11"
 technologies:

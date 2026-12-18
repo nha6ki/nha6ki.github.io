@@ -1,6 +1,7 @@
 ---
 title: "Recommend Art Museum"
 categories: ["ai","web"]
+cardSummary: "A Flask app that recommends paintings based on art and photo ratings."
 summary: "A Flask web application for recommending paintings from artwork and photographic inputs."
 date: "2020-10"
 technologies:

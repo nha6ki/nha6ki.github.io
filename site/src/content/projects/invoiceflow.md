@@ -3,6 +3,7 @@ title: "InvoiceFlow — Invoice Review, Export & PO Matching"
 image: "/images/projects/invoiceflow/review-current.png"
 imageAlt: "Invoice Review sample invoice list."
 categories: ["ai", "data", "web"]
+cardSummary: "Review extracted invoice data and match it to orders and receipts."
 summary: "Extract invoice fields locally, verify them against the source and export confirmed data. Match orders and receipts when available."
 date: "2026-11"
 technologies:

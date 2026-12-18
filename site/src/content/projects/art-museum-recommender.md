@@ -1,6 +1,7 @@
 ---
 title: "Art & Museum Recommender"
 categories: ["ai","web"]
+cardSummary: "Rate six paintings to find art you might like and the museums that display it."
 summary: "Personalized artwork recommendations based on individual aesthetic preferences."
 date: "2026-10"
 technologies:

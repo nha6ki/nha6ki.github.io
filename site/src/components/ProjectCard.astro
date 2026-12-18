@@ -36,12 +36,8 @@ const { project } = Astro.props;
     </span>
 
     <p class="project-summary">
-      {project.data.summary}
+      {project.data.cardSummary ?? project.data.summary}
     </p>
-
-    <div class="technologies">
-      {project.data.technologies.join(' · ')}
-    </div>
   </div>
 </a>
 
@@ -103,34 +99,33 @@ const { project } = Astro.props;
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 10px;
-    padding: 20px 22px 22px;
+    gap: 9px;
+    padding: 16px 18px;
   }
 
   .project-title {
     display: block;
-    font-size: 1.125rem;
-    font-weight: 650;
-    line-height: 1.45;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.018em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .project-card:is(:hover, :focus-visible) .project-title {
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .project-summary {
     margin: 0;
-    color: #606a79;
-    line-height: 1.65;
+    color: var(--site-muted);
+    font-size: .925rem;
+    line-height: 1.55;
   }
 
-  .technologies {
-    margin-top: auto;
-    padding-top: 10px;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 640px) {
-    .project-card-content {
-      padding: 18px;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .project-card:hover {
       transform: none;

@@ -1,6 +1,7 @@
 ---
 title: "LyriMeloTrace"
 categories: ["ai","web","analysis"]
+cardSummary: "Compare emotion estimates from a song’s lyrics and audio as it plays."
 summary: "An interactive music demo that synchronizes a song with two emotion trajectories estimated independently from its lyrics and recording."
 date: "2026-11"
 technologies:

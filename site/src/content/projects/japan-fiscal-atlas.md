@@ -1,6 +1,7 @@
 ---
 title: "Japan Fiscal Atlas"
 categories: ["analysis"]
+cardSummary: "Explore Japan’s budgets and final accounts from FY1996 to FY2025."
 summary: "Explore Japan’s budgets and final accounts from FY1996 to FY2025 to see when borrowing rose, how reconstruction was funded and what higher interest costs mean for households."
 date: "2026-11"
 technologies:

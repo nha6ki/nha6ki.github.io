@@ -1,6 +1,7 @@
 ---
 title: "Niwa Docs"
 categories: ["web"]
+cardSummary: "Search research notes and technical references built with Sphinx."
 summary: "A searchable collection of research notes and technical references, built with Sphinx."
 date: "2022-03"
 technologies:

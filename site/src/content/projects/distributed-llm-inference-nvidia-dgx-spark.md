@@ -1,6 +1,7 @@
 ---
 title: "Distributed LLM Inference on NVIDIA DGX Spark"
 categories: ["ai","infra"]
+cardSummary: "Run DeepSeek across two DGX Spark systems via a local API or browser."
 summary: "Deployed DeepSeek-V4.1-Flash-1017 across two NVIDIA DGX Spark systems, with a local API, browser access, and documented PDF evaluation."
 date: "2026-11"
 technologies:

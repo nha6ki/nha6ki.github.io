@@ -1,6 +1,7 @@
 ---
 title: "Local RAG for Lab Notes and Slides on AMD and NVIDIA DGX Spark"
 categories: ["ai"]
+cardSummary: "Search lab notes and figures in English or Japanese with links to the originals."
 summary: "Search lab notes and slide figures in Japanese or English, then follow a citation to the original line or slide."
 date: "2026-11"
 technologies:

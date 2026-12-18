@@ -1,6 +1,7 @@
 ---
 title: "Google Calendar Screenshot Automation"
 categories: ["data"]
+cardSummary: "Archive a seven-day calendar view in Google Drive every day."
 summary: "Automates daily screenshots of a rolling seven-day Google Calendar view and archives them in Google Drive."
 date: "2026-09"
 technologies:

@@ -1,6 +1,7 @@
 ---
 title: "An HTCondor Pool for Lab Research Computing"
 categories: ["infra"]
+cardSummary: "Share lab CPUs and GPUs and track jobs in Grafana."
 summary: "I operate an HTCondor pool that lets researchers share the lab’s CPU and GPU workstations. I built the Grafana dashboard they can use to track jobs across the pool."
 date: "2026-11"
 technologies:

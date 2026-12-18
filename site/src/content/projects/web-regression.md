@@ -1,6 +1,7 @@
 ---
 title: "Web Regression Testing"
 categories: ["web"]
+cardSummary: "Explore 56 regression tests across 10 web apps, from carts to file recovery."
 summary: "Fifty-six published regression cases check workflows across ten web applications, including shopping carts, file recovery and assignment grading."
 date: "2026-11"
 technologies: ["Playwright", "TypeScript", "Docker Compose", "GitHub Actions"]

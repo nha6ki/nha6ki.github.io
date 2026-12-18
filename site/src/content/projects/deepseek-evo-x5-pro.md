@@ -1,6 +1,7 @@
 ---
 title: "DeepSeek V4.1 Flash on a Single EVO-X5 Pro"
 categories: ["ai", "infra"]
+cardSummary: "Run a 233 GiB model on a 192 GB mini PC by loading data from NVMe on demand."
 summary: "I ran a 233 GiB model on a mini PC with 192 GB of shared memory. A 103 GiB lookup table stayed on NVMe storage, and Linux loaded pages as the model needed them."
 date: "2026-12"
 technologies:

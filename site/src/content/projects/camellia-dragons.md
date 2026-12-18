@@ -1,6 +1,7 @@
 ---
 title: "RoboCup Standard Platform League — Camellia Dragons"
 categories: ["robotics"]
+cardSummary: "Soccer tactics and goalkeeper movements for NAO humanoid robots."
 summary: "Developed soccer strategies, player behaviors, and goalkeeper motions for NAO humanoid robots as a member of Camellia Dragons at Aichi Prefectural University."
 date: "2017-05"
 technologies:

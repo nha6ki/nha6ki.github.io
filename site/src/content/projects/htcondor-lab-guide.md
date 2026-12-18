@@ -1,6 +1,7 @@
 ---
 title: "HTCondor Setup and User Guide"
 categories: ["infra"]
+cardSummary: "Set up and monitor a lab computing pool with runnable examples in two languages."
 summary: "A bilingual guide to building and using an HTCondor pool in a research lab, with runnable examples, troubleshooting references, and a monitoring dashboard."
 date: "2026-12"
 technologies: ["HTCondor", "Ubuntu", "Python", "PyTorch", "MATLAB", "DAGMan"]

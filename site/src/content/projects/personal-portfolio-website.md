@@ -1,6 +1,7 @@
 ---
 title: "Personal Portfolio Website"
 categories: ["web"]
+cardSummary: "An Astro portfolio with DEV.to articles and automated deployment."
 summary: "A responsive portfolio website built with Astro, featuring project pages, DEV.to integration, and automated deployment."
 date: "2026-11"
 technologies:

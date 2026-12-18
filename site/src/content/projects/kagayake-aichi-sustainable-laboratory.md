@@ -1,6 +1,7 @@
 ---
 title: "Kagayake Aichi Sustainable Laboratory"
 categories: ["other"]
+cardSummary: "Our team placed third out of ten for proposals on cashless and paperless banking."
 summary: "Collaborated with the Bank of Tokyo-Mitsubishi UFJ to develop proposals promoting cashless and paperless banking among younger generations. Team BTMU placed third out of 10 teams."
 date: "2018-03"
 technologies:

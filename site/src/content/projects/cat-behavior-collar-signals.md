@@ -1,6 +1,7 @@
 ---
 title: "Cat Behavior & Collar Sensor Signals"
 categories: ["web","analysis"]
+cardSummary: "Compare 12 cats’ behavior with readings from their collar sensors."
 summary: "Watch 12 cats’ annotated behaviors alongside synchronized traces from their collar accelerometers."
 date: "2026-11"
 technologies:

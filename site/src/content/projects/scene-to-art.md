@@ -1,6 +1,7 @@
 ---
 title: "Scene → Art Recommender"
 categories: ["ai","web"]
+cardSummary: "Rate six photos to get personalized painting recommendations."
 summary: "Predicting individual artwork preferences from photographic aesthetic judgments."
 date: "2026-10"
 technologies:

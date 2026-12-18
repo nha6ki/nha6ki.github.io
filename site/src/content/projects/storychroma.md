@@ -1,6 +1,7 @@
 ---
 title: "StoryChroma"
 categories: ["ai","web","analysis"]
+cardSummary: "Follow a Japanese audiobook as colors shift with the model’s emotion estimates."
 summary: "An interactive Japanese audiobook that synchronizes narration, text, and dynamic color visualization of model-estimated emotions."
 date: "2026-11"
 technologies:

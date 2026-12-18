@@ -1,6 +1,7 @@
 ---
 title: "Local LLM Inference on AMD Ryzen AI Max"
 categories: ["ai","infra"]
+cardSummary: "A self-hosted language model environment for research on AMD Ryzen AI Max+ 395."
 summary: "A self-hosted LLM environment built on AMD Ryzen AI Max+ 395 for research use, with similar systems deployed to two laboratories."
 date: "2026-05"
 technologies:

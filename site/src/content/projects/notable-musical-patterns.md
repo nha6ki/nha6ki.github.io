@@ -1,6 +1,7 @@
 ---
 title: "Notable Musical Patterns"
 categories: ["web"]
+cardSummary: "Compare musical excerpts and check the evidence for each pattern."
 summary: "A bilingual listening catalogue for exploring musical patterns, comparing excerpts, and tracing the evidence behind each example."
 date: "2026-11"
 technologies:

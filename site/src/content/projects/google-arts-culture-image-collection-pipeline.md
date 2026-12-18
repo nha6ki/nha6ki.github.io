@@ -1,6 +1,7 @@
 ---
 title: "Google Arts & Culture Image Collection Pipeline"
 categories: ["data"]
+cardSummary: "A Python workflow for collecting artwork images for a recommendation system."
 summary: "A Python workflow developed in 2020 to collect artwork images and prepare a dataset for an art and museum recommendation application."
 date: "2020-08"
 technologies:
