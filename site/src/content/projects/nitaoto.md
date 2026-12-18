@@ -1,7 +1,7 @@
 ---
 title: "Nitaoto for Android"
 categories: ["android", "ai", "web", "analysis"]
-summary: "I built a native Android app with Kotlin and Jetpack Compose. It finds similar sounds in an offline collection of 2,594 recordings."
+summary: "I built a native Android app with Kotlin and Jetpack Compose. It finds sounds similar to your recording in an offline library of 2,594 clips."
 date: "2026-12"
 technologies:
   - Kotlin
@@ -16,36 +16,47 @@ featured: true
 image: "/images/projects/nitaoto.png"
 imageAlt: "Three Nitaoto Android screens showing the recording button, a listening game with two spectrograms, and the sound catalog."
 links:
-  - label: "Android App & APK"
+  - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
   - label: "Try the Web App"
     url: "https://nha6ki.github.io/Nitaoto/"
 ---
 
-## From a recording to a listening game
+## What sounds like rain?
 
-What else sounds like rain? Record up to five seconds of rainfall on your phone and Nitaoto searches **1,530 sound types** for up to five matches. Select a match and use the A and B buttons to play the two recordings back to back. Their waveforms and spectrograms show when the sounds change and which frequencies they share.
+For [this recording of rain](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918), Nitaoto’s second suggestion is the sound of bamboo rustling in a forest. You can listen to the clips in turn and compare their spectrograms to see which frequencies they share.
 
-I designed three screens in **Jetpack Compose**. Home starts a recording, Listen lets you guess the identity of a hidden sound, and Catalog lets you explore the collection without microphone access. The screenshots show the English interface in the Android test environment. The app also supports Japanese.
+On **Home**, record up to five seconds of audio. Nitaoto searches **1,530 sound types** and suggests up to five matches, one per type. Tap A to hear your recording or the selected excerpt, then B to hear a match.
 
-## Building for Android
+The other two screens work without microphone access. In **Listen**, try to identify sound B before revealing its name. In **Catalog**, search by name or browse by category.
 
-I used Android’s `AudioRecord` API to capture mono audio and Kotlin coroutines to manage recording and cancellation. If you switch apps mid-recording, Nitaoto cancels the recording and releases the microphone. After a successful recording, the audio stays in memory for playback and comparison. The app discards it when you clear the recording or leave the recording screen.
+Nitaoto automatically uses Japanese if it’s first in your device’s language preferences. Otherwise, it uses English.
 
-I packaged the model, search index, and audio clips in the APK so the app works without internet access. A separate Android service runs **LiteRT** inference in its own process. If that process stops or times out, the app can still compare frequency and loudness distributions and tells the listener which method it used.
+## How Nitaoto finds matches
 
-I used Robolectric and Compose UI tests to check what happens when a user cancels a recording, stops early, or records again. I also tested how the app recovers from inference failures and verified recording on an Android device.
+For recording searches, I used **YAMNet**, a pretrained audio model. It converts overlapping segments of audio into 1,024-dimensional feature vectors. The app combines these into a single vector and ranks catalog clips by cosine similarity.
+For brief sounds, the app can focus on the most prominent part of the recording. You can switch back to the full recording if it selects the wrong moment.
 
-## Choosing the search method
+The score on Home normally reflects how closely the YAMNet features match. Listen uses a different score based on how the clips distribute energy across frequencies and how often they reach different volume levels. Neither score tells you the probability that the two sounds came from the same source.
 
-For each short window of audio, YAMNet produces a 1,024-dimensional vector. I combine these vectors over time and rank clips by cosine similarity. When a brief sound stands out against a quiet background, the app can focus on that interval. You can switch back to the full recording if it picked the wrong moment.
+## Building a reliable offline app
 
-I compared nine search methods using an earlier version of the catalog. I used 69 sound types to select YAMNet, then tested all nine methods on 139 other types. For each recording, I excluded clips with the same recordist credit and checked whether the original sound type appeared in the top five.
+I packaged the model, search index, and clips in the APK so the app can run offline. I used Android’s `AudioRecord` API for mono recording and Kotlin coroutines to cancel capture when you switch apps.
 
-Averaged across sound types and five test conditions, the hit rate was **31.06%** for YAMNet and **8.44%** for a baseline that compared frequency and loudness distributions. A blend that gave YAMNet 90% of the weight and the baseline 10% reached **30.96%**. The test measured agreement with catalog labels. How similar the results sound to listeners remains an open question.
+Your recording stays in memory. Nitaoto never uploads it or saves it to a file. Clearing the recording, recording again, or switching tabs discards the audio.
 
-The [audio search evaluation](/projects/nitaoto/evaluation/) shows how I selected the method, how much the estimates vary, and when it helps to focus on a short sound within a longer recording.
+An early build crashed on a test phone when recording ended, whether I stopped it manually or let the timer run out. I moved **LiteRT** inference into a service that runs in a separate process. If the service exits or times out, Nitaoto switches to a simpler comparison of frequency and loudness distributions and explains the change on screen.
 
-## Distribution and web access
+I used Robolectric and Compose UI tests to check cancellation, early stops, and repeat recordings. I also simulated service failures and timeouts, then verified recording on an Android device.
 
-I distribute the signed APK for Android 9 and later through [GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). The [web version](https://nha6ki.github.io/Nitaoto/) lets people try the search without installing the app. Its build verifies the Android release package and extracts the same recordings, model, and index. The [web source](https://github.com/nha6ki/Nitaoto) and [technical notes](https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md) describe how the two versions share these assets.
+## Why I chose YAMNet
+
+I compared nine methods on an earlier catalog. I chose YAMNet using 69 sound types, then tested all nine methods on 1,080 recordings spanning 139 other types. For each recording, I excluded clips with the same recordist credit and checked whether the original sound type appeared in the top five.
+
+The average top-five hit rate was **31.06%** for YAMNet and **8.44%** for the frequency and loudness baseline. Combining the scores (90% YAMNet, 10% baseline) yielded **30.96%**. Each sound type and each of the five test conditions carried equal weight. The extra calculation offered no clear improvement.
+
+These results measure agreement with catalog labels. They do not establish how similar the matches sound to listeners or how well the current app performs on new phone recordings. [Compare all nine methods and explore the test data](/projects/nitaoto/evaluation/).
+
+## Android and web versions
+
+I distribute the signed APK for Android 9 and later through [GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). You can also [try Nitaoto in your browser](https://nha6ki.github.io/Nitaoto/). The [web build script](https://github.com/nha6ki/Nitaoto/blob/main/build_search.py) verifies the APK and extracts the same recordings, model, and search index. See the [technical notes in Japanese](https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md) for implementation details.
