@@ -1,6 +1,6 @@
 ---
 title: "Nitaoto for Android"
-categories: ["ai", "web", "analysis"]
+categories: ["android", "ai", "web", "analysis"]
 summary: "I built a native Android app with Kotlin and Jetpack Compose. It finds similar sounds in an offline collection of 2,594 recordings."
 date: "2026-12"
 technologies:

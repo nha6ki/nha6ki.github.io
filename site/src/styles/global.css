@@ -693,6 +693,9 @@ h2 {
 :is(.dev-articles, .project-categories) :is(.article-card--category-web, .category-button[data-category="web"]) {
   --article-accent: #475569; --article-accent-ink: #334155; --article-accent-bg: #eef2f7;
 }
+.project-categories .category-button[data-category="android"] {
+  --article-accent: #28713d; --article-accent-ink: #205a32; --article-accent-bg: #e7f6e9;
+}
 :is(.dev-articles, .project-categories) :is(.article-card--category-other, .category-button[data-category="other"]) {
   --article-accent: #64748b; --article-accent-ink: #455569; --article-accent-bg: #edf1f6;
 }
