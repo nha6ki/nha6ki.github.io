@@ -26,7 +26,7 @@ const filters = [
   title="Projects | Haruki Niwa"
   description="Explore research and software development projects by Haruki Niwa, including machine learning applications, recommendation systems, and scientific computing."
 >
-  <div class="content-page" style="padding-bottom: 0;">
+  <div class="content-page">
     <h1>Projects</h1>
 
     <p class="lead">
@@ -68,6 +68,8 @@ const filters = [
 </BaseLayout>
 
 <script>
+  import { revealCategory } from '../../lib/revealCategory';
+
   const filters = document.querySelector<HTMLElement>('.project-categories');
   const cards = document.querySelectorAll<HTMLAnchorElement>('#projects-grid .project-card');
   const status = document.querySelector<HTMLElement>('.project-filter-status');
@@ -89,6 +91,7 @@ const filters = [
         buttons.forEach(option => {
           option.setAttribute('aria-pressed', String(option === button));
         });
+        revealCategory(button);
         status.textContent = selected === 'all'
           ? `Showing all ${count} projects.`
           : `Showing ${count} ${count === 1 ? 'project' : 'projects'} in ${button.dataset.label}.`;
@@ -96,8 +99,8 @@ const filters = [
     });
     const selected = new URL(location.href).searchParams.get('category') ?? sessionStorage.getItem('project-category');
     const initial = Array.from(buttons).find(button => button.dataset.category === selected);
-    if (initial) initial.click();
     filters.hidden = false;
+    if (initial) initial.click();
   }
 </script>
 

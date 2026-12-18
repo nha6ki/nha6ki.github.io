@@ -41,6 +41,7 @@ const { limit = 3, compact = false, paginate = false } = Astro.props;
 </div>
 
 <script>
+  import { revealCategory } from '../lib/revealCategory';
   import { fetchArticles, validUrl, type Article } from '../lib/devto';
   import { categories, categoryIcons } from '../lib/categories';
 
@@ -304,6 +305,7 @@ const { limit = 3, compact = false, paginate = false } = Astro.props;
             selected = option.id;
             visible = pageSize;
             render();
+            revealCategory(button);
           });
 
           filters.appendChild(button);

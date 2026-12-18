@@ -107,8 +107,8 @@ h1, h2, h3 {
 }
 
 h1 {
-  font: 400 clamp(2.375rem, 5vw, 3.5rem)/1.12 var(--site-serif);
-  letter-spacing: -.04em;
+  font: 400 clamp(2.375rem, 5vw, 3.25rem)/1.12 var(--site-serif);
+  letter-spacing: -.032em;
   margin: 0 0 18px;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -126,7 +126,7 @@ h1 {
 
 h2 {
   font: 400 2rem/1.25 var(--site-serif);
-  letter-spacing: -.03em;
+  letter-spacing: -.025em;
 }
 
 article h2 {
@@ -170,25 +170,28 @@ article h2 {
 
 .content-page {
   max-width: 760px;
-  padding: 0 0 80px;
 }
 
-#main-content > .hero > h1,
-#main-content > .content-page > h1,
-#main-content > .content-page > .blog-heading h1 {
-  margin-top: 0;
+article.content-page > .text-link:first-child {
+  display: block;
+  width: fit-content;
+}
+
+#main-content article.content-page > h1 {
+  margin-bottom: 16px;
+}
+
+article.content-page > .lead {
+  margin-block: 16px 12px;
 }
 
 .content-page section {
   margin-top: 40px;
 }
 
-
-
-
 .site-footer {
   border-top: 1px solid var(--site-rule);
-  margin-top: 60px;
+  margin-top: 64px;
   padding: 26px 0;
   font-size: .88rem;
   color: #64748b;
@@ -203,6 +206,7 @@ article h2 {
 @media (max-width: 760px) {
   html { scroll-padding-top: 1rem; }
   .site-header { position: static; }
+  .site-footer { margin-top: 48px; }
   #main-content { padding-top: 28px; }
   h2 { font-size: 1.6875rem; }
   .lead { font-size: 1rem; }
@@ -275,12 +279,12 @@ article h2 {
   }
 
   .header-inner nav {
-    margin-left: auto;
+    flex-basis: 100%;
   }
 
   .nav-list {
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 }
 
@@ -314,7 +318,7 @@ article h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1000 / 420;
   overflow: hidden;
   background: #edf2f7;
   color: #64748b;
@@ -327,12 +331,7 @@ article h2 {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 250ms ease;
-}
-
-.article-card:hover .article-image img {
-  transform: scale(1.025);
+  object-fit: contain;
 }
 
 .article-content {
@@ -404,10 +403,6 @@ article h2 {
   .article-card:hover {
     transform: none;
   }
-
-  .article-card:hover .article-image img {
-    transform: none;
-  }
 }
 
 /* Blog pagination */
@@ -454,6 +449,25 @@ article h2 {
   flex-wrap: wrap;
   gap: 9px;
   margin: 32px 0 24px;
+}
+
+@media (max-width: 760px) {
+  .article-categories,
+  .project-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 6px;
+    margin: 16px -6px 14px;
+    padding: 6px;
+    scrollbar-width: thin;
+  }
+
+  .category-button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 11px;
+  }
 }
 
 .article-categories[hidden],
