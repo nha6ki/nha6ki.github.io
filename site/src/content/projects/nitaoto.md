@@ -40,9 +40,11 @@ I used Robolectric and Compose UI tests to check what happens when a user cancel
 
 For each short window of audio, YAMNet produces a 1,024-dimensional vector. I combine these vectors over time and rank clips by cosine similarity. When a brief sound stands out against a quiet background, the app can focus on that interval. You can switch back to the full recording if it picked the wrong moment.
 
-I compared nine methods on an earlier catalog. I excluded clips credited to the same recordist and measured how often the top five results contained the original sound type. Averaged equally across 139 held-out types and five input conditions, YAMNet reached **31.06%**, compared with **8.44%** for frequency and loudness overlap. A 90/10 blend of the two scores reached **30.96%**, so I kept YAMNet as the primary method.
+I compared nine search methods using an earlier version of the catalog. I used 69 sound types to select YAMNet, then tested all nine methods on 139 other types. For each recording, I excluded clips with the same recordist credit and checked whether the original sound type appeared in the top five.
 
-This test measured agreement with catalog labels. It leaves open how similar the matches sound to listeners and how often the current app retrieves the same sound type from new microphone recordings. The [audio search evaluation](/projects/nitaoto/evaluation/) includes confidence intervals and separate tests of noise handling and interval selection.
+Averaged across sound types and five test conditions, the hit rate was **31.06%** for YAMNet and **8.44%** for a baseline that compared frequency and loudness distributions. A blend that gave YAMNet 90% of the weight and the baseline 10% reached **30.96%**. The test measured agreement with catalog labels. How similar the results sound to listeners remains an open question.
+
+The [audio search evaluation](/projects/nitaoto/evaluation/) shows how I selected the method, how much the estimates vary, and when it helps to focus on a short sound within a longer recording.
 
 ## Distribution and web access
 

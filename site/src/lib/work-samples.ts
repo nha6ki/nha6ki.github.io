@@ -195,10 +195,10 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'audio-similarity-search',
     title: 'Audio Similarity Search Evaluation',
-    description: 'Would a second scoring method improve Nitaoto’s sound search? Compare nine methods across five recording conditions and see why I chose YAMNet alone for the Android app.',
+    description: 'I compared nine ways to find similar sounds for Nitaoto, an Android app. See how background noise affected the top-five hit rate and why I chose YAMNet over a more complex scoring method.',
     preview: {
       url: '/images/work-samples/audio-similarity-search.svg',
-      alt: 'Mean top-five hit rates on the test set. YAMNet scored 31.06%, a 90/10 blend scored 30.96% and the frequency and loudness baseline scored 8.44%.',
+      alt: 'Average top-five hit rates across five test conditions. YAMNet achieved 31.06%, the 90/10 blend achieved 30.96%, and the frequency and loudness baseline achieved 8.44%.',
       width: 760, height: 428,
     },
     artifactLabel: 'Compare search methods',

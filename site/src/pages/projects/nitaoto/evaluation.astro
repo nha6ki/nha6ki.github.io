@@ -3,14 +3,15 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import csv from '../../../../public/projects/nitaoto/evaluation.csv?raw';
 
 const title = 'Audio Similarity Search Evaluation';
-const description = 'I compared nine ways to search for similar sounds in Nitaoto. See how noise, duration and frequency limits affected the top-five hit rate.';
+const description = 'How often did Nitaoto find a sound of the same type in its top five results? Compare nine search methods across five conditions, from original recordings to short clips with background noise.';
 const conditions = [
-  ['clean', 'Original recording'],
-  ['center1s', 'Middle 1 s'],
-  ['pink10', 'Pink noise · 10 dB SNR'],
-  ['bandlimited', 'Band · 170–5,000 Hz'],
-  ['center1s_pink5', '1 s + pink noise · 5 dB'],
+  ['clean', 'Original recording', 'I used the original recording without adding noise or applying a filter.'],
+  ['center1s', 'Up to 1 second', 'I used up to one second from the middle of each recording.'],
+  ['pink10', 'Pink noise (10 dB SNR)', 'I mixed pink noise into the full recording at a signal-to-noise ratio (SNR) of 10 dB.'],
+  ['bandlimited', '170–5,000 Hz only', 'I filtered out frequencies below 170 Hz and above 5,000 Hz.'],
+  ['center1s_pink5', 'Short clip + pink noise', 'I took up to one second from the middle of each recording and added pink noise at a signal-to-noise ratio of 5 dB.'],
 ];
+const averageNote = 'The average gives equal weight to each sound type and each test condition.';
 const methods = [
   ['YAMNet', 'YAMNet'],
   ['Y90_S10', 'YAMNet + baseline (90/10)'],
@@ -26,14 +27,16 @@ const methods = [
 // The published counts use unquoted identifiers and integers. An empty field means untested.
 const [header, ...lines] = csv.trim().split(/\r?\n/);
 const fields = header.split(',');
-const test = lines.map(line => line.split(',')).filter(row => row[0] === 'test');
+const rows = lines.map(line => line.split(','));
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
-function rate(method: string, condition: string) {
+function rate(method: string, condition: string, split: 'dev' | 'test' = 'test') {
   const col = fields.indexOf(method);
-  const rows = test.filter(row => row[2] === condition);
-  if (rows.length !== 139 || new Set(rows.map(row => row[1])).size !== 139)
-    throw new Error('Incomplete sound types for ' + condition);
-  return 100 * mean(rows.map(row => {
+  const inputs = rows.filter(row => row[0] === split && row[2] === condition);
+  const [types, recordings] = split === 'dev' ? [69, 562] : [139, 1080];
+  if (inputs.length !== types || new Set(inputs.map(row => row[1])).size !== types ||
+      inputs.reduce((sum, row) => sum + Number(row[3]), 0) !== recordings)
+    throw new Error('Unexpected input counts for ' + split + ' / ' + condition);
+  return 100 * mean(inputs.map(row => {
     const n = Number(row[3]), hits = Number(row[col]);
     if (!row[col] || !Number.isInteger(n) || n <= 0 || !Number.isInteger(hits) || hits < 0 || hits > n)
       throw new Error('Invalid counts for ' + method + ' / ' + condition);
@@ -42,18 +45,24 @@ function rate(method: string, condition: string) {
 }
 const results = methods.map(([key, label]) => {
   const values = conditions.map(([id]) => rate(key, id));
-  return { key, label, scores: [mean(values), ...values] };
+  const dev = conditions.map(([id]) => rate(key, id, 'dev'));
+  const average = mean(dev), lowest = Math.min(...dev);
+  return { key, label, scores: [mean(values), ...values], average, lowest, selection: 0.7 * average + 0.3 * lowest };
 });
+const yamnet = results.find(row => row.key === 'YAMNet')!;
+const blend = results.find(row => row.key === 'Y90_S10')!;
+const baseline = results.find(row => row.key === 'S05')!;
+const pct = (value: number) => value.toFixed(2) + '%';
 // Paired 95% intervals from the bootstrap analysis linked below, in percentage points.
 const comparisons = [
   { label: 'Noise handling · four noisy conditions', a: 'raw', b: 'noise', inputs: ['pink10', 'center1s_pink5', 'white10', 'fan5'], ci: '+6.03 to +11.00' },
   { label: 'Noise handling · original recordings', a: 'raw', b: 'noise', inputs: ['clean'], ci: '−2.25 to −0.13' },
-  { label: 'Interval selection · five short-sound conditions', a: 'whole', b: 'focus', inputs: ['silence_600', 'pink_1000', 'fan_1600', 'room_1000', 'twice_400'], ci: '+16.22 to +22.69' },
-  { label: 'Interval selection · original, pink noise and fan noise', a: 'whole', b: 'focus', inputs: ['clean', 'pink10', 'fan5'], ci: '−0.05 to +2.03' },
+  { label: 'Automatic selection · five tests with brief sounds', a: 'whole', b: 'focus', inputs: ['silence_600', 'pink_1000', 'fan_1600', 'room_1000', 'twice_400'], ci: '+16.22 to +22.69' },
+  { label: 'Automatic selection · original and two noisy versions', a: 'whole', b: 'focus', inputs: ['clean', 'pink10', 'fan5'], ci: '−0.05 to +2.03' },
 ].map(({label, a, b, inputs, ci}) => {
   const average = (key: string) => mean(inputs.map(input => rate(key, input)));
   const off = average(a), on = average(b);
-  return {label, off, on, ci, change: (on > off ? '+' : '−') + Math.abs(on - off).toFixed(2)};
+  return {label, off, on, ci, change: on - off};
 });
 ---
 <BaseLayout title={title + ' | Haruki Niwa'} description={description}>
@@ -63,25 +72,31 @@ const comparisons = [
       <a href="/projects/nitaoto/">Nitaoto for Android</a>
     </nav>
     <h1>{title}</h1>
-    <p class="lead">Would adding a second score help Nitaoto find similar sounds? Across five conditions and 1,080 test recordings,
-      YAMNet alone had a top-five hit rate of <strong>31.06%</strong>. The best blend reached <strong>30.96%</strong>.
-      I kept the simpler method.</p>
+    <p class="lead">Nitaoto is an Android app that searches a sound library for matches to your recording.
+      I compared nine ways to rank the results and chose YAMNet, a pretrained audio model.
+      Combining YAMNet with other methods produced no clear improvement in the average hit rate.</p>
 
     <section aria-labelledby="chart-heading">
-      <h2 id="chart-heading">How often did the right sound type appear in the top five?</h2>
-      <p>For a recording of rain, a hit meant finding rain among the first five sound types.
-        I excluded candidates credited to the same recordist as the query. Each of the 139 test types counted equally.</p>
+      <h2 id="chart-heading">How often did the top five include the same type of sound?</h2>
+      <p>Imagine searching with a recording of rain. If rain appeared among the first five distinct sound types,
+        I counted the search as a hit. I excluded clips whenever the recordist’s name matched the one on the input recording.
+        This test measured agreement with catalog labels. It did not measure how similar the sounds seemed to listeners.</p>
+      <p>I tested 1,080 recordings spanning 139 sound types under five conditions.
+        YAMNet’s average hit rate was <strong>{pct(yamnet.scores[0])}</strong>.
+        The best combination reached <strong>{pct(blend.scores[0])}</strong>. It gave 90% of the weight to YAMNet and
+        10% to a baseline that compares frequency and loudness.</p>
       <figure>
         <div class="toolbar">
           <strong>Top-five hit rate</strong>
-          <label hidden>Input
-            <select id="condition" aria-controls="rates">
-              <option>Mean of five conditions</option>
-              {conditions.map(([, name]) => <option>{name}</option>)}
+          <label hidden>Test condition
+            <select id="condition" aria-controls="rates" aria-describedby="condition-note">
+              <option data-note={averageNote}>All five (average)</option>
+              {conditions.map(([, name, note]) => <option data-note={note}>{name}</option>)}
             </select>
           </label>
           <noscript>Mean of five conditions</noscript>
         </div>
+        <p class="note" id="condition-note" aria-live="polite">{averageNote}</p>
         <ul id="rates" aria-live="polite" aria-atomic="true">
           {results.map(({key, label, scores}) => (
             <li class:list={{chosen: key === 'YAMNet', blend: key.includes('_')}} data-scores={JSON.stringify(scores)}>
@@ -91,71 +106,114 @@ const comparisons = [
             </li>
           ))}
         </ul>
-        <figcaption>Bars run from 0% to 50%. Rows stay in order of average performance.
-          A 90/10 blend gives YAMNet 90% of the score and the baseline 10%.</figcaption>
+        <figcaption>The bars use a 0–50% scale. Rows stay sorted by the five-condition average.
+          For each pair, the first weight applies to YAMNet.</figcaption>
       </figure>
-      <p>The baseline compares frequency and loudness distributions. MFCCs summarize timbre, and the log-mel spectrum
-        describes how energy varies across frequency bands. YAMNet represents each clip with a learned vector.
-        I ranked clips by cosine similarity between those vectors.</p>
+      <p>YAMNet’s hit rate fell from <strong>{pct(yamnet.scores[1])}</strong> on the original recordings to <strong>{pct(yamnet.scores[5])}</strong> on short clips with added pink noise. That comparison changes both
+        duration and noise level, so it cannot isolate the effect of either one.</p>
+      <details>
+        <summary>How the nine methods compare sounds</summary>
+        <p>I tested four methods on their own and five combinations. The baseline compares how energy is distributed
+          across frequency bands and how often the sound reaches different volume levels.</p>
+        <p>Mel-frequency cepstral coefficients (MFCCs) summarize timbre. The log-mel method tracks how energy in
+          different frequency bands changes over the course of a clip.</p>
+        <p>YAMNet converts audio into a list of numbers called a feature vector. I used cosine similarity to compare
+          the direction of the input vector with that of each catalog vector. For each combination,
+          I took a weighted average of two similarity scores before ranking the results.</p>
+      </details>
     </section>
 
     <section>
       <h2>Why I chose YAMNet alone</h2>
-      <p>I selected the method on a separate set of 69 sound types. The selection score gave 70% weight to the
-        five-condition mean and 30% to the weakest condition. The 90/10 blend led on the mean alone
-        (27.47% versus 27.39%), but YAMNet did better in its weakest condition (12.55% versus 11.89%)
-        and ranked first on the combined score (22.94 versus 22.80).</p>
-      <p>On the held-out types, YAMNet beat the baseline by <strong>22.62 percentage points</strong>
-        (95% confidence interval, +18.79 to +26.44). Its lead over the 90/10 blend was only
-        <strong>0.10 points</strong> (−0.63 to +0.85). The interval includes zero, so the test gave little reason
-        to compute a second score and tune its weight.</p>
+      <p>I selected the method using a separate development set of 562 recordings across 69 sound types.
+        To reward consistent performance, I gave the average hit rate a weight of 70% and the lowest hit rate
+        a weight of 30%. My rule favored a single method if it came within one point of the highest weighted score.</p>
+      <p>The 90/10 combination had a slight edge on average. YAMNet alone did better on short clips with pink noise,
+        the hardest condition for both methods. That gave YAMNet the highest weighted score of the nine methods.</p>
+      <table class="selection">
+        <caption>Two leading methods on the development set</caption>
+        <thead><tr><th scope="col">Method</th><th scope="col">Average hit rate</th><th scope="col">Lowest hit rate</th><th scope="col">Weighted score</th></tr></thead>
+        <tbody>
+          {[yamnet, blend].map(method => (
+            <tr>
+              <th scope="row">{method.label}</th>
+              <td data-name="Average hit rate">{pct(method.average)}</td>
+              <td data-name="Lowest hit rate">{pct(method.lowest)}</td>
+              <td data-name="Weighted score"><strong>{method.selection.toFixed(2)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>On the test set, YAMNet outperformed the baseline by <strong>{(yamnet.scores[0] - baseline.scores[0]).toFixed(2)} percentage points</strong> (95% confidence interval, +18.79 to +26.44).
+        Its lead over the 90/10 combination was only <strong>{(yamnet.scores[0] - blend.scores[0]).toFixed(2)} percentage points</strong> (95% confidence interval, −0.63 to +0.85).
+        The second interval includes zero, so either method could have a small advantage.
+        I kept YAMNet alone to avoid computing a second score and tuning the weights.</p>
     </section>
 
     <section>
-      <h2>What changed in noise and with brief sounds?</h2>
-      <p>For noise handling, I compared each query with both the original catalog clip and a version mixed with pink noise,
-        keeping the higher score. This helped on noisy inputs but cost 1.09 points on clean audio. Nitaoto lets listeners turn it off.</p>
-      <p>For brief sounds, I kept noise handling on and compared the full five seconds with an automatically selected
-        high-energy interval. A short event was easier to retrieve in isolation. Listeners can still search the full recording
-        if the app selects the wrong moment.</p>
+      <h2>What helped with background noise and brief sounds?</h2>
+      <p><strong>Background noise.</strong> I compared each input with two versions of each catalog clip,
+        one original and one with added pink noise. I kept the higher score. Across four noisy conditions,
+        the average hit rate rose by {comparisons[0].change.toFixed(2)} percentage points. On the original recordings,
+        it fell by {Math.abs(comparisons[1].change).toFixed(2)} points. Users can turn this feature off.</p>
+      <p><strong>Brief sounds.</strong> I placed brief sounds in five-second clips and left noise handling on.
+        Automatically selecting the most prominent part of the recording raised the average hit rate
+        from {pct(comparisons[2].off)} to {pct(comparisons[2].on)}. Users can still search the full recording if the app
+        picks up the wrong sound.</p>
       <table>
         <caption>Top-five hit rate with each feature off and on</caption>
-        <thead><tr><th scope="col">Feature and test inputs</th><th scope="col">Off</th><th scope="col">On</th><th scope="col">Change in points<br/> (95% CI)</th></tr></thead>
+        <thead><tr><th scope="col">Feature and test inputs</th><th scope="col">Off</th><th scope="col">On</th><th scope="col">Change in percentage points<br/> (95% CI)</th></tr></thead>
         <tbody>
           {comparisons.map(({label, off, on, change, ci}) => (
             <tr>
               <th scope="row">{label}</th>
               <td data-name="Off">{off.toFixed(2)}%</td><td data-name="On">{on.toFixed(2)}%</td>
-              <td data-name="Change in points (95% CI)"><strong>{change}</strong> <span>({ci})</span></td>
+              <td data-name="Change in percentage points (95% CI)"><strong>{change > 0 ? '+' : '−'}{Math.abs(change).toFixed(2)}</strong> <span>({ci})</span></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p class="note">Each row compares a different set of inputs or settings. The gains cannot be added together.
-        Changes use unrounded rates.</p>
+      <p class="note">CI means confidence interval. I calculated each change before rounding. The tests used different inputs and settings, so the changes cannot be added together.</p>
     </section>
 
     <section>
-      <h2>What the test measures</h2>
-      <p>This experiment measured agreement with catalog labels. It cannot tell us how similar two sounds seem to
-        listeners or how often the current Android app finds a match for a new microphone recording.</p>
+      <h2>What the hit rate leaves out</h2>
+      <p>If a search for rain returned rustling leaves but no rain in the top five, I counted a miss,
+        even if a listener thought the two sounded alike. I used an earlier catalog of 2,698 clips across 1,260 sound types.
+        Measuring performance on the current app would require a separate test with new phone recordings.</p>
       <details>
-        <summary>Test design, uncertainty and CSV columns</summary>
-        <p>I searched a fixed development catalog of 2,698 clips across 1,260 types. Of the 208 types with at least
-          two recordist names, 69 supplied 562 selection queries and the other 139 supplied 1,080 test queries.
-          I filtered by normalized recordist name for each search. Different names can still refer to the same person.</p>
-        <p>The five inputs were the original clip, its middle second or less, pink noise at a 10 dB signal-to-noise
-          ratio, a 170–5,000 Hz band-pass filter, and the middle second with pink noise at 5 dB.
-          I averaged hit rates across types within each condition, then across conditions. Failed searches counted as misses.</p>
-        <p>The noise test used the two pink-noise conditions plus white noise and simulated fan noise.
-          For the short-sound test, I placed 0.4–1.6 second events in silence, pink noise, fan noise or a recorded background.
-          I reused the same test types across experiments.</p>
-        <p>The 95% confidence intervals use 10,000 paired bootstrap samples of sound types, keeping all conditions
-          for a type together. They do not account for multiple comparisons or variation across devices.</p>
-        <p>Each CSV row covers one split, type and condition. Divide each method’s hit count by <code>n</code>.
-          <code>S05</code> is the baseline. <code>raw</code> and <code>noise</code> compare noise settings,
-          while <code>whole</code> and <code>focus</code> compare intervals. A blank means untested.
-          The counts let you recalculate the rates and intervals. They contain no audio or individual rankings.</p>
+        <summary>How I selected recordings and calculated hit rates</summary>
+        <p>Of the 1,260 catalog types, 208 had recordings credited to at least two different names.
+          I used 69 types for method selection and the remaining 139 for testing. All methods searched the same catalog.
+          A recordist could contribute to both sets or appear under different names.</p>
+        <p>For each query, I ignored differences in capitalization and spacing when matching recordist names.
+          For each sound type and condition, I divided the number of hits by the number of trials.
+          A failed search counted as a miss. I averaged across types first and then across conditions.
+          A type with two recordings had the same weight as a type with fifteen.</p>
+        <p>The five conditions were the original recording, up to one second from its center, added pink noise
+          at a signal-to-noise ratio (SNR) of 10 dB, a 170–5,000 Hz band-pass filter, and the center excerpt
+          with pink noise at 5 dB SNR. Lower SNR means louder noise relative to the signal.
+          I excluded the version with the volume reduced by 18 dB to avoid counting a near-duplicate of the original twice.</p>
+      </details>
+      <details>
+        <summary>How I tested noise and brief sounds</summary>
+        <p>I chose the noise setting on the development set after comparing 13 options. The selected method adds pink noise to catalog clips at 8 dB SNR. The four noisy input conditions
+          included both pink-noise tests above, white noise at 10 dB SNR, and simulated fan noise at 5 dB SNR.</p>
+        <p>For automatic selection, I used a 0.6-second sound in silence, a one-second sound in pink noise,
+          a 1.6-second sound in simulated fan noise, a one-second sound in recorded background noise,
+          and two 0.4-second bursts in pink noise. I capped each excerpt at the length of the source clip.
+          The last row of the table shows a separate check on the original recordings and two noisy versions.</p>
+      </details>
+      <details>
+        <summary>Confidence intervals and the downloadable data</summary>
+        <p>I resampled the 139 test types with replacement 10,000 times, keeping each type’s methods and conditions
+          together. The 2.5th and 97.5th percentiles of the differences give the 95% bootstrap interval.
+          I reused the test types across comparisons and did not adjust for multiple comparisons.
+          These intervals do not capture variation across devices.</p>
+        <p>Each CSV row covers one dataset split, sound type and condition. Divide a method’s hit count by <code>n</code> to obtain its hit rate for that row. A blank means the method was not tested. <code>S05</code> denotes the baseline and <code>Y90_S10</code> the 90/10 combination.
+          Compare <code>raw</code> with <code>noise</code> for noise handling and <code>whole</code> with <code>focus</code> for automatic selection.</p>
+        <p>You can recalculate the hit rates and confidence intervals from these counts. Repeating the original search
+          would also require the development recordings and software environment.</p>
       </details>
       <nav aria-label="Evaluation files">
         <a href="/projects/nitaoto/evaluation.csv" download="nitaoto-evaluation.csv">Download results (CSV)</a>
@@ -168,7 +226,9 @@ const comparisons = [
 <script>
   const input = document.querySelector<HTMLSelectElement>('#condition');
   if (input) {
+    const note = document.querySelector<HTMLElement>('#condition-note')!;
     const render = () => {
+      note.textContent = input.selectedOptions[0].dataset.note ?? '';
       for (const row of document.querySelectorAll<HTMLElement>('#rates li')) {
         const score: number = JSON.parse(row.dataset.scores!)[input.selectedIndex];
         row.querySelector('i')!.style.width = score * 2 + '%';
@@ -212,8 +272,10 @@ const comparisons = [
   thead { background: #f3f6f9; }
   th:first-child { text-align: left; width: 45%; }
   tbody th { font-weight: 500; }
+  .selection th:first-child { width: auto; }
   td span { display: block; white-space: nowrap; }
-  details { border-block: 1px solid #dce3ea; margin-top: 1.2rem; }
+  details { border-bottom: 1px solid #dce3ea; }
+  details:first-of-type { border-top: 1px solid #dce3ea; margin-top: 1.2rem; }
   summary { cursor: pointer; padding: .85rem 0; color: #24476d; font-weight: 600; }
   @media (max-width: 700px) {
     label { width: 100%; }
