@@ -12,7 +12,7 @@ technologies:
   - YAMNet
   - Robolectric
 order: 13
-featured: false
+featured: true
 image: "/images/projects/nitaoto.png"
 imageAlt: "Three Nitaoto Android screens showing the recording button, a listening game with two spectrograms, and the sound catalog."
 links:

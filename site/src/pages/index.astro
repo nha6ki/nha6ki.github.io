@@ -8,6 +8,7 @@ const projects = new Map((await getCollection('projects', ({ data }) => data.fea
   .map(project => [project.id, project]));
 
 const groups = [
+  { title: 'Android Apps', ids: ['nitaoto'] },
   { title: 'Art', ids: ['art-museum-recommender', 'scene-to-art'] },
   { title: 'Cats', ids: ['meowatlas', 'felisfield', 'cat-behavior-collar-signals'] },
   { title: 'Music', ids: ['lyrimelotrace', 'notable-musical-patterns'] },
@@ -27,7 +28,7 @@ const groups = [
 
 <BaseLayout
   title="Haruki Niwa (丹羽開紀) | Research & Engineering"
-  description="Haruki Niwa (丹羽開紀) works on neuroscience data analysis, machine learning, research software, and computing infrastructure, and creates projects in data exploration and web applications."
+  description="Haruki Niwa (丹羽開紀) works on neuroscience data analysis, machine learning, research software, and computing infrastructure, and builds Android apps and interactive web applications."
 >
   <section class="hero">
     <h1>Haruki Niwa</h1>
@@ -38,7 +39,7 @@ const groups = [
     </p>
 
     <p class="lead">
-      Outside of work, I build interactive web applications as a hobby.
+      Outside of work, I build Android apps and interactive web applications as a hobby.
       My projects also explore data, automation, and software testing.
     </p>
 
@@ -64,17 +65,33 @@ const groups = [
 
     {groups.map(({ title, cards }) => (
       <section class="project-group">
-        <h3>{title}</h3>
-        <ul class="project-row">
+        <h3 id={title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}>{title}</h3>
+        <ul class:list={['project-row', { single: cards.length === 1 }]}>
           {cards.map(({ id, data }) => (
             <li>
-              <a class="project-preview" href={`/projects/${id}/`}>
-                {data.image && <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />}
-                <span class="preview-copy">
-                  <strong>{data.title}</strong>
-                  <span class="summary">{data.summary}</span>
-                </span>
-              </a>
+              {cards.length === 1 ? (
+                <div class="project-preview">
+                  {data.image && <img src={data.image} alt={data.imageAlt ?? ''} loading="lazy" />}
+                  <div class="preview-copy">
+                    <strong>{data.title}</strong>
+                    <span class="summary">{data.summary}</span>
+                    <div class="project-links">
+                      <a class="details-link" href={`/projects/${id}/`}>View project →</a>
+                      {data.links.slice(0, 1).map(link => (
+                        <a class="text-link" href={link.url}>{link.label}</a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <a class="project-preview" href={`/projects/${id}/`}>
+                  {data.image && <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />}
+                  <span class="preview-copy">
+                    <strong>{data.title}</strong>
+                    <span class="summary">{data.summary}</span>
+                  </span>
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -103,6 +120,25 @@ const groups = [
   @container (min-width: 720px) {
     /* Leave the leading edge of the third card in view. */
     .project-row { grid-auto-columns: calc((100% - 112px) / 2); }
+  }
+  .project-row.single { grid-auto-columns: 100%; }
+  .single .project-preview { position: relative; }
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px clamp(14px, 4cqw, 22px);
+    margin-top: 8px;
+    font-size: clamp(.875rem, 4.4cqw, .95rem);
+    font-weight: 600;
+  }
+  .details-link { color: #1d4ed8; }
+  .details-link::after { content: ''; position: absolute; inset: 0; }
+  .project-links .text-link { position: relative; }
+  .project-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @container (min-width: 720px) {
+    .single .project-preview { display: grid; grid-template-columns: 48% 1fr; }
+    .single .project-preview img { height: 100%; border: 0; border-right: 1px solid #e2e6eb; }
+    .single .preview-copy { align-content: center; padding: clamp(20px, 3cqw, 30px); }
   }
   .project-row li { min-width: 0; scroll-snap-align: start; }
   .project-preview {
