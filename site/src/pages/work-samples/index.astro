@@ -42,8 +42,8 @@ const sections = sampleGroups.map(title => ({
 
     <div id="sample-results">
       {sections.map(({ title, id, samples, color, path }) => (
-        <section class="sample-group" data-group={id}>
-          <h2 id={id} tabindex="-1" style={{ '--accent': color }}>
+        <section class="sample-group" id={id} tabindex="-1">
+          <h2 style={{ '--accent': color }}>
             <SampleCategoryIcon path={path} />{title}
           </h2>
           <div class="sample-list">
@@ -75,13 +75,15 @@ const sections = sampleGroups.map(title => ({
 
   const filters = document.querySelector<HTMLElement>('.sample-contents')!;
   const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button'));
-  const groups = document.querySelectorAll<HTMLElement>('#sample-results .sample-group');
+  const results = document.getElementById('sample-results')!;
+  const groups = results.querySelectorAll<HTMLElement>('.sample-group');
   const status = document.querySelector<HTMLElement>('.sample-status')!;
 
   function showCategory(button: HTMLButtonElement) {
     const category = button.dataset.category;
+    results.classList.toggle('filtered', category !== 'all');
     for (const group of groups) {
-      group.hidden = category !== 'all' && group.dataset.group !== category;
+      group.hidden = category !== 'all' && group.id !== category;
     }
     for (const option of buttons) {
       option.setAttribute('aria-pressed', String(option === button));
@@ -106,7 +108,7 @@ const sections = sampleGroups.map(title => ({
   function restoreCategory() {
     const target = document.getElementById(location.hash.slice(1));
     const group = target?.closest<HTMLElement>('.sample-group');
-    let category = group?.dataset.group ?? new URL(location.href).searchParams.get('category');
+    let category = group?.id ?? new URL(location.href).searchParams.get('category');
     if (!category) {
       try { category = sessionStorage.getItem('work-sample-category'); } catch { /* Default to All. */ }
     }
@@ -120,6 +122,12 @@ const sections = sampleGroups.map(title => ({
 </script>
 
 <style>
+  .filtered .sample-group,
+  .filtered .sample-list {
+    margin-top: 0;
+  }
+
+  .filtered .sample-group h2,
   .sample-status {
     position: absolute;
     width: 1px;
