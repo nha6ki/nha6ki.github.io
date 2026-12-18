@@ -335,53 +335,53 @@ article.content-page > .lead {
 }
 
 .article-content {
-  padding: 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   flex: 1;
 }
 
 .article-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  color: #64748b;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: #59687b;
   font-size: .8rem;
+}
+
+.article-meta time + span::before {
+  content: "·";
+  margin-right: 9px;
 }
 
 .article-card-title {
   margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.45;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -.018em;
+  line-height: 1.35;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
+}
+
+.article-card:is(:hover, :focus-visible) .article-card-title {
+  color: var(--site-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .article-description {
   margin: 0;
-  color: #606a79;
+  color: var(--site-muted);
   font-size: .9rem;
-  line-height: 1.65;
+  line-height: 1.55;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.article-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.article-tags span {
-  background: #f1f5f9;
-  color: #52647a;
-  border-radius: 5px;
-  padding: 4px 8px;
-  font-size: .76rem;
 }
 
 .dev-empty {
@@ -591,9 +591,6 @@ article.content-page > .lead {
 }
 
 /* Classic DEV.to cards with category accents: 2026-11 */
-.dev-articles .article-card--categorized {
-  border-top: 3px solid var(--article-accent, #64748b);
-}
 .dev-articles .article-card--category-robotics {
   --article-accent: #197969;
   --article-accent-ink: #125d51;
@@ -721,19 +718,15 @@ article.content-page > .lead {
 :is(.dev-articles, .project-categories) :is(.article-card--category-other, .category-button[data-category="other"]) {
   --article-accent: #64748b; --article-accent-ink: #455569; --article-accent-bg: #edf1f6;
 }
-.dev-articles .article-card--categorized { border-top-width: 4px; }
 .dev-articles .article-category-badge {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   gap: 7px;
   max-width: 100%;
-  padding: 6px 9px;
-  border-radius: 6px;
-  background: var(--article-accent-bg, #edf1f6);
   color: var(--article-accent-ink, #455569);
-  font-size: .76rem;
-  font-weight: 700;
+  font-size: .8rem;
+  font-weight: 600;
   line-height: 1.3;
 }
 .dev-articles .article-category-badge svg,
