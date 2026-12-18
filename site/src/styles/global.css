@@ -342,21 +342,6 @@ article.content-page > .lead {
   flex: 1;
 }
 
-.article-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: auto;
-  padding-top: 4px;
-  color: #59687b;
-  font-size: .8rem;
-}
-
-.article-meta time + span::before {
-  content: "·";
-  margin-right: 9px;
-}
-
 .article-card-title {
   margin: 0;
   font-size: 1.1875rem;
@@ -541,7 +526,7 @@ article.content-page > .lead {
 
 .project-body:lang(ja) { line-height: 1.85; }
 .project-body:lang(ja) p { margin-bottom: 1.35em; }
-.article-meta time, table { font-variant-numeric: tabular-nums; }
+table { font-variant-numeric: tabular-nums; }
 
 .project-body h2 {
   margin: 32px 0 14px;
