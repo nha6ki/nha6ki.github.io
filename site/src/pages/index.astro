@@ -1,4 +1,5 @@
 ---
+import ArtCover from '../components/ArtCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeSocialLinks from '../components/HomeSocialLinks.astro';
 import DevArticles from '../components/DevArticles.astro';
@@ -71,7 +72,11 @@ const groups = [
           {cards.map(({ id, data }) => (
             <li>
               <a class="project-preview" href={`/projects/${id}/`}>
-                {data.image && <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />}
+                {data.image && (id === 'art-museum-recommender' || id === 'scene-to-art' ? (
+                  <ArtCover src={data.image} photos={id === 'scene-to-art'} />
+                ) : (
+                  <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.image} alt="" loading="lazy" />
+                ))}
                 <span class="preview-copy">
                   <strong>{data.title}</strong>
                   <span class="summary">{data.summary}</span>

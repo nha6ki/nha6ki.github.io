@@ -1,0 +1,39 @@
+---
+interface Props {
+  src: string;
+  photos: boolean;
+}
+
+const { src, photos } = Astro.props;
+// Visible image bounds in the 2480 × 3012 English screenshots, in reading order.
+const frames = photos ? [
+  [170, 1004, 620, 518], [930, 1060, 620, 408], [1808, 954, 384, 400],
+  [170, 1956, 620, 496], [930, 2052, 620, 304], [1690, 1904, 620, 600],
+] : [
+  [170, 954, 620, 620], [930, 954, 620, 550], [1690, 954, 620, 620],
+  [170, 1894, 620, 620], [930, 1894, 620, 620], [1690, 1948, 620, 526],
+];
+const id = photos ? 'photo-sheet' : 'painting-sheet';
+---
+
+<svg class="art-cover" viewBox="0 0 960 540" aria-hidden="true">
+  <defs>
+    <image id={id} href={src} width="2480" height="3012" />
+  </defs>
+  {frames.map((frame, i) => (
+    <svg x={i % 3 * 322} y={Math.floor(i / 3) * 273} width="316" height="267"
+      viewBox={frame.join(' ')} preserveAspectRatio="xMidYMid slice" overflow="hidden">
+      <use href={`#${id}`} />
+    </svg>
+  ))}
+</svg>
+
+<style>
+  .art-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+  }
+</style>
