@@ -85,7 +85,7 @@ const sections = sampleGroups.map(title => ({
     min-height: 44px;
     padding: .5rem .85rem;
     border: 1px solid color-mix(in srgb, var(--accent) 26%, white);
-    border-radius: 8px;
+    border-radius: 10px;
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 6%, white);
     font-weight: 600;
@@ -99,7 +99,7 @@ const sections = sampleGroups.map(title => ({
 
   .sample-count {
     margin-inline-start: auto;
-    color: #526070;
+    color: var(--site-muted);
     font-size: .85rem;
     font-weight: 400;
     white-space: nowrap;
@@ -122,8 +122,8 @@ const sections = sampleGroups.map(title => ({
   }
 
   .sample {
-    border: 1px solid #e8ebef;
-    border-radius: 12px;
+    border: 1px solid var(--site-rule);
+    border-radius: var(--card-radius);
     padding: clamp(16px, 4vw, 28px);
   }
 
@@ -160,7 +160,7 @@ const sections = sampleGroups.map(title => ({
   }
 
   .sample:target {
-    border-color: #2563eb;
+    border-color: var(--site-accent);
   }
 
   h2, h3 {
@@ -186,7 +186,7 @@ const sections = sampleGroups.map(title => ({
   }
 
   .primary-link {
-    color: #1d4ed8;
+    color: var(--site-accent);
     font-weight: 650;
   }
 </style>

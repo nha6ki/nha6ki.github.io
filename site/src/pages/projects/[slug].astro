@@ -223,6 +223,7 @@ const resourceLinks = project.data.links.filter((link) => link !== demoLink).map
   }
 
   .project-date {
+    font-variant-numeric: tabular-nums;
     display: block;
     margin: 12px 0 24px;
     color: #64748b;
@@ -242,8 +243,8 @@ const resourceLinks = project.data.links.filter((link) => link !== demoLink).map
     gap: 13px;
     min-width: 0;
     padding: 17px;
-    border: 1px solid #e2e6eb;
-    border-radius: 10px;
+    border: 1px solid var(--site-rule);
+    border-radius: var(--card-radius);
     background: #fff;
     transition:
       border-color 160ms ease,
@@ -311,7 +312,7 @@ const resourceLinks = project.data.links.filter((link) => link !== demoLink).map
     width: 100%;
     height: auto;
     margin: 0;
-    border: 1px solid #e2e6eb;
+    border: 1px solid var(--site-rule);
     border-radius: 10px;
   }
 

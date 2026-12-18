@@ -356,14 +356,14 @@ const profileSchema = {
   }
 
   .about-intro {
-    color: #526070;
+    color: var(--site-muted);
     font-size: 1rem;
     line-height: 1.75;
     margin-top: 14px;
   }
 
   .about-intro a {
-    color: #1d4ed8;
+    color: var(--site-accent);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -380,6 +380,7 @@ const profileSchema = {
   }
 
   .experience-period {
+    font-variant-numeric: tabular-nums;
     color: #64748b;
     font-size: .85rem;
     padding-top: 3px;
@@ -393,18 +394,18 @@ const profileSchema = {
 
   .experience-content a,
   .interest-links a {
-    color: #526070;
+    color: var(--site-muted);
     transition: color 160ms ease;
   }
 
   .experience-content a:hover,
   .interest-links a:hover {
-    color: #1d4ed8;
+    color: var(--site-accent);
   }
 
   .education-item p {
     margin: 7px 0;
-    color: #526070;
+    color: var(--site-muted);
     font-size: .94rem;
   }
 
@@ -428,7 +429,7 @@ const profileSchema = {
   .certification-item a {
     display: inline-block;
     margin-top: 3px;
-    color: #526070;
+    color: var(--site-muted);
     font-size: .88rem;
     text-decoration: underline;
     text-decoration-color: #cbd5e1;
@@ -436,7 +437,7 @@ const profileSchema = {
   }
 
   .certification-item a:hover {
-    color: #1d4ed8;
+    color: var(--site-accent);
   }
 
   .interests-list {
@@ -450,7 +451,7 @@ const profileSchema = {
     grid-template-columns: 100px minmax(0, 1fr);
     gap: 16px;
     padding: 13px 0;
-    border-bottom: 1px solid #e8ebef;
+    border-bottom: 1px solid var(--site-rule);
   }
 
   .interest-links {
@@ -486,7 +487,7 @@ const profileSchema = {
     grid-template-columns: 175px minmax(0, 1fr);
     gap: 18px;
     padding: 18px 0;
-    border-bottom: 1px solid #e8ebef;
+    border-bottom: 1px solid var(--site-rule);
   }
 
   .skill-group h3 {

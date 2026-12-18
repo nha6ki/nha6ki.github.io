@@ -37,7 +37,7 @@ import { homeSocials } from '../data/socials';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #e2e6eb;
+    border: 1px solid var(--site-rule);
     border-radius: 9px;
     color: #334155;
     transition:
@@ -48,14 +48,14 @@ import { homeSocials } from '../data/socials';
   }
 
   .home-social-icons a:hover {
-    color: #1d4ed8;
+    color: var(--site-accent);
     background: #f8fafc;
     border-color: #a7b8cf;
     transform: translateY(-2px);
   }
 
   .home-social-icons a:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--site-accent);
     outline-offset: 3px;
   }
 

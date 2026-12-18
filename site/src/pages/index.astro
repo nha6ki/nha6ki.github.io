@@ -86,8 +86,7 @@ const groups = [
 </BaseLayout>
 
 <style>
-  :global(body.home) { color: #172238; overflow-x: clip; }
-  :global(.home .site-header) { position: static; border: 0; }
+  :global(body.home) { overflow-x: clip; }
   :global(.home #main-content) { padding-top: 0; }
   .hero {
     max-width: none;
@@ -107,7 +106,7 @@ const groups = [
       linear-gradient(135deg, #ece1fc, #ffebdf 52%, #dfc7ec);
   }
   .hero h1 {
-    font: normal clamp(3rem, 7vw, 5.25rem)/1.1 Georgia, serif;
+    font: normal clamp(3rem, 7vw, 5.25rem)/1.1 var(--site-serif);
     letter-spacing: -.055em;
     margin-bottom: 18px;
   }
@@ -121,7 +120,7 @@ const groups = [
   .section { padding: 32px 0; }
   .section + .section { border-top: 1px solid #dedfe6; }
   .section-heading { margin-bottom: 16px; }
-  .section-heading h2 { font: normal 2.125rem Georgia, serif; letter-spacing: -.04em; margin: 0; }
+  .section-heading h2 { font: normal 2.125rem var(--site-serif); letter-spacing: -.04em; margin: 0; }
   .text-link { white-space: nowrap; }
   @media (max-width: 760px) {
     .hero { padding: 30px 0; }
@@ -153,8 +152,8 @@ const groups = [
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border: 1px solid #e2e6eb;
-    border-radius: 9px;
+    border: 1px solid var(--site-rule);
+    border-radius: var(--card-radius);
   }
   .project-preview:hover { border-color: #a7b8cf; }
   .project-preview:focus-visible { outline-offset: 1px; }
@@ -164,7 +163,7 @@ const groups = [
     aspect-ratio: 16 / 9;
     object-fit: contain;
     background: #f5f7fa;
-    border-bottom: 1px solid #e2e6eb;
+    border-bottom: 1px solid var(--site-rule);
   }
   .project-preview img.cover-top { object-fit: cover; object-position: center top; }
   .preview-copy {
@@ -173,9 +172,9 @@ const groups = [
     padding: clamp(14px, 2vw, 20px);
     line-height: 1.4;
   }
-  .preview-copy strong { font-size: 1.15rem; }
+  .preview-copy strong { font-size: 1.125rem; }
   .summary {
-    color: #526070;
+    color: var(--site-muted);
     font-size: 1rem;
     line-height: 1.55;
   }
