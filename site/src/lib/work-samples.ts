@@ -192,6 +192,21 @@ export const workSamples: readonly WorkSample[] = [
     projectUrl: '/projects/deepseek-evo-x5-pro/',
   },
   {
+    group: 'AI evaluation & performance testing',
+    id: 'audio-similarity-search',
+    title: 'Audio Similarity Search Evaluation',
+    description: 'Would a second scoring method improve Nitaoto’s sound search? Compare nine methods across five recording conditions and see why I chose YAMNet alone for the Android app.',
+    preview: {
+      url: '/images/work-samples/audio-similarity-search.svg',
+      alt: 'Mean top-five hit rates on the test set. YAMNet scored 31.06%, a 90/10 blend scored 30.96% and the frequency and loudness baseline scored 8.44%.',
+      width: 760, height: 428,
+    },
+    artifactLabel: 'Compare search methods',
+    artifactUrl: '/projects/nitaoto/evaluation/',
+    source: { label: 'Download results (CSV)', url: '/projects/nitaoto/evaluation.csv', downloadFilename: 'nitaoto-evaluation.csv' },
+    projectUrl: '/projects/nitaoto/',
+  },
+  {
     group: 'E-commerce & localization QA',
     id: 'pouch-and-shelf-inventory-qa',
     title: 'E-commerce Inventory Management QA Report',

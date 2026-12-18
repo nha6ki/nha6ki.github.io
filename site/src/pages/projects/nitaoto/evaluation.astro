@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import csv from '../../../../public/projects/nitaoto/evaluation.csv?raw';
+
+const title = 'Audio Similarity Search Evaluation';
+const description = 'I compared nine ways to search for similar sounds in Nitaoto. See how noise, duration and frequency limits affected the top-five hit rate.';
+const conditions = [
+  ['clean', 'Original recording'],
+  ['center1s', 'Middle 1 s'],
+  ['pink10', 'Pink noise · 10 dB SNR'],
+  ['bandlimited', 'Band · 170–5,000 Hz'],
+  ['center1s_pink5', '1 s + pink noise · 5 dB'],
+];
+const methods = [
+  ['YAMNet', 'YAMNet'],
+  ['Y90_S10', 'YAMNet + baseline (90/10)'],
+  ['Y75_S25', 'YAMNet + baseline (75/25)'],
+  ['Y75_MFCC25', 'YAMNet + MFCC (75/25)'],
+  ['Y75_Mel25', 'YAMNet + log-mel (75/25)'],
+  ['Y50_S50', 'YAMNet + baseline (50/50)'],
+  ['MFCC', 'MFCC'],
+  ['S05', 'Frequency and loudness (baseline)'],
+  ['LogMel', 'Log-mel spectrum'],
+];
+
+// The published counts use unquoted identifiers and integers. An empty field means untested.
+const [header, ...lines] = csv.trim().split(/\r?\n/);
+const fields = header.split(',');
+const test = lines.map(line => line.split(',')).filter(row => row[0] === 'test');
+const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+function rate(method: string, condition: string) {
+  const col = fields.indexOf(method);
+  const rows = test.filter(row => row[2] === condition);
+  if (rows.length !== 139 || new Set(rows.map(row => row[1])).size !== 139)
+    throw new Error('Incomplete sound types for ' + condition);
+  return 100 * mean(rows.map(row => {
+    const n = Number(row[3]), hits = Number(row[col]);
+    if (!row[col] || !Number.isInteger(n) || n <= 0 || !Number.isInteger(hits) || hits < 0 || hits > n)
+      throw new Error('Invalid counts for ' + method + ' / ' + condition);
+    return hits / n;
+  }));
+}
+const results = methods.map(([key, label]) => {
+  const values = conditions.map(([id]) => rate(key, id));
+  return { key, label, scores: [mean(values), ...values] };
+});
+// Paired 95% intervals from the bootstrap analysis linked below, in percentage points.
+const comparisons = [
+  { label: 'Noise handling · four noisy conditions', a: 'raw', b: 'noise', inputs: ['pink10', 'center1s_pink5', 'white10', 'fan5'], ci: '+6.03 to +11.00' },
+  { label: 'Noise handling · original recordings', a: 'raw', b: 'noise', inputs: ['clean'], ci: '−2.25 to −0.13' },
+  { label: 'Interval selection · five short-sound conditions', a: 'whole', b: 'focus', inputs: ['silence_600', 'pink_1000', 'fan_1600', 'room_1000', 'twice_400'], ci: '+16.22 to +22.69' },
+  { label: 'Interval selection · original, pink noise and fan noise', a: 'whole', b: 'focus', inputs: ['clean', 'pink10', 'fan5'], ci: '−0.05 to +2.03' },
+].map(({label, a, b, inputs, ci}) => {
+  const average = (key: string) => mean(inputs.map(input => rate(key, input)));
+  const off = average(a), on = average(b);
+  return {label, off, on, ci, change: (on > off ? '+' : '−') + Math.abs(on - off).toFixed(2)};
+});
+---
+<BaseLayout title={title + ' | Haruki Niwa'} description={description}>
+  <article class="report">
+    <nav aria-label="Related pages">
+      <a href="/work-samples/#audio-similarity-search">← Work Samples</a>
+      <a href="/projects/nitaoto/">Nitaoto for Android</a>
+    </nav>
+    <h1>{title}</h1>
+    <p class="lead">Would adding a second score help Nitaoto find similar sounds? Across five conditions and 1,080 test recordings,
+      YAMNet alone had a top-five hit rate of <strong>31.06%</strong>. The best blend reached <strong>30.96%</strong>.
+      I kept the simpler method.</p>
+
+    <section aria-labelledby="chart-heading">
+      <h2 id="chart-heading">How often did the right sound type appear in the top five?</h2>
+      <p>For a recording of rain, a hit meant finding rain among the first five sound types.
+        I excluded candidates credited to the same recordist as the query. Each of the 139 test types counted equally.</p>
+      <figure>
+        <div class="toolbar">
+          <strong>Top-five hit rate</strong>
+          <label hidden>Input
+            <select id="condition" aria-controls="rates">
+              <option>Mean of five conditions</option>
+              {conditions.map(([, name]) => <option>{name}</option>)}
+            </select>
+          </label>
+          <noscript>Mean of five conditions</noscript>
+        </div>
+        <ul id="rates" aria-live="polite" aria-atomic="true">
+          {results.map(({key, label, scores}) => (
+            <li class:list={{chosen: key === 'YAMNet', blend: key.includes('_')}} data-scores={JSON.stringify(scores)}>
+              <span>{label}</span>
+              <div class="track" aria-hidden="true"><i style={{width: scores[0] * 2 + '%'}}></i></div>
+              <b>{scores[0].toFixed(2)}%</b>
+            </li>
+          ))}
+        </ul>
+        <figcaption>Bars run from 0% to 50%. Rows stay in order of average performance.
+          A 90/10 blend gives YAMNet 90% of the score and the baseline 10%.</figcaption>
+      </figure>
+      <p>The baseline compares frequency and loudness distributions. MFCCs summarize timbre, and the log-mel spectrum
+        describes how energy varies across frequency bands. YAMNet represents each clip with a learned vector.
+        I ranked clips by cosine similarity between those vectors.</p>
+    </section>
+
+    <section>
+      <h2>Why I chose YAMNet alone</h2>
+      <p>I selected the method on a separate set of 69 sound types. The selection score gave 70% weight to the
+        five-condition mean and 30% to the weakest condition. The 90/10 blend led on the mean alone
+        (27.47% versus 27.39%), but YAMNet did better in its weakest condition (12.55% versus 11.89%)
+        and ranked first on the combined score (22.94 versus 22.80).</p>
+      <p>On the held-out types, YAMNet beat the baseline by <strong>22.62 percentage points</strong>
+        (95% confidence interval, +18.79 to +26.44). Its lead over the 90/10 blend was only
+        <strong>0.10 points</strong> (−0.63 to +0.85). The interval includes zero, so the test gave little reason
+        to compute a second score and tune its weight.</p>
+    </section>
+
+    <section>
+      <h2>What changed in noise and with brief sounds?</h2>
+      <p>For noise handling, I compared each query with both the original catalog clip and a version mixed with pink noise,
+        keeping the higher score. This helped on noisy inputs but cost 1.09 points on clean audio. Nitaoto lets listeners turn it off.</p>
+      <p>For brief sounds, I kept noise handling on and compared the full five seconds with an automatically selected
+        high-energy interval. A short event was easier to retrieve in isolation. Listeners can still search the full recording
+        if the app selects the wrong moment.</p>
+      <table>
+        <caption>Top-five hit rate with each feature off and on</caption>
+        <thead><tr><th scope="col">Feature and test inputs</th><th scope="col">Off</th><th scope="col">On</th><th scope="col">Change in points<br/> (95% CI)</th></tr></thead>
+        <tbody>
+          {comparisons.map(({label, off, on, change, ci}) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td data-name="Off">{off.toFixed(2)}%</td><td data-name="On">{on.toFixed(2)}%</td>
+              <td data-name="Change in points (95% CI)"><strong>{change}</strong> <span>({ci})</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note">Each row compares a different set of inputs or settings. The gains cannot be added together.
+        Changes use unrounded rates.</p>
+    </section>
+
+    <section>
+      <h2>What the test measures</h2>
+      <p>This experiment measured agreement with catalog labels. It cannot tell us how similar two sounds seem to
+        listeners or how often the current Android app finds a match for a new microphone recording.</p>
+      <details>
+        <summary>Test design, uncertainty and CSV columns</summary>
+        <p>I searched a fixed development catalog of 2,698 clips across 1,260 types. Of the 208 types with at least
+          two recordist names, 69 supplied 562 selection queries and the other 139 supplied 1,080 test queries.
+          I filtered by normalized recordist name for each search. Different names can still refer to the same person.</p>
+        <p>The five inputs were the original clip, its middle second or less, pink noise at a 10 dB signal-to-noise
+          ratio, a 170–5,000 Hz band-pass filter, and the middle second with pink noise at 5 dB.
+          I averaged hit rates across types within each condition, then across conditions. Failed searches counted as misses.</p>
+        <p>The noise test used the two pink-noise conditions plus white noise and simulated fan noise.
+          For the short-sound test, I placed 0.4–1.6 second events in silence, pink noise, fan noise or a recorded background.
+          I reused the same test types across experiments.</p>
+        <p>The 95% confidence intervals use 10,000 paired bootstrap samples of sound types, keeping all conditions
+          for a type together. They do not account for multiple comparisons or variation across devices.</p>
+        <p>Each CSV row covers one split, type and condition. Divide each method’s hit count by <code>n</code>.
+          <code>S05</code> is the baseline. <code>raw</code> and <code>noise</code> compare noise settings,
+          while <code>whole</code> and <code>focus</code> compare intervals. A blank means untested.
+          The counts let you recalculate the rates and intervals. They contain no audio or individual rankings.</p>
+      </details>
+      <nav aria-label="Evaluation files">
+        <a href="/projects/nitaoto/evaluation.csv" download="nitaoto-evaluation.csv">Download results (CSV)</a>
+        <a href="https://github.com/nha6ki/Nitaoto/blob/1939e9c612c014a940f7cad5ebac202fae61df48/EVALUATION.md">Methods and Python code (Japanese)</a>
+      </nav>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLSelectElement>('#condition');
+  if (input) {
+    const render = () => {
+      for (const row of document.querySelectorAll<HTMLElement>('#rates li')) {
+        const score: number = JSON.parse(row.dataset.scores!)[input.selectedIndex];
+        row.querySelector('i')!.style.width = score * 2 + '%';
+        row.querySelector('b')!.textContent = score.toFixed(2) + '%';
+      }
+    };
+    input.addEventListener('change', render);
+    input.parentElement!.hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .report { max-width: 850px; margin: 0 auto 4rem; }
+  nav, .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+  nav { margin: 1.2rem 0; font-size: .94rem; }
+  a { color: #1d4ed8; text-decoration: underline; text-underline-offset: .18em; }
+  h1 { font-size: clamp(2rem, 5vw, 2.85rem); }
+  h2 { font-size: clamp(1.32rem, 3vw, 1.55rem); margin-bottom: .6rem; }
+  section { margin-top: 2.25rem; }
+  p { margin: .7rem 0; color: #39485b; }
+  strong { color: #182d37; }
+  figure { margin: 1.4rem 0; border: 1px solid #dce3ea; border-radius: 12px; padding: clamp(14px, 3vw, 24px); }
+  .toolbar { justify-content: space-between; }
+  label { min-width: 0; max-width: 100%; font-size: .93rem; }
+  select { max-width: 100%; margin-left: .35rem; padding: .55rem; border: 1px solid #94a3b8; border-radius: 6px; color: #1b3445; background: white; font: inherit; }
+  ul { list-style: none; margin: 1rem 0; padding: 0; }
+  li { display: grid; grid-template-columns: 16rem 1fr 4.2rem; gap: .85rem; align-items: center; font-size: .93rem; line-height: 1.35; padding: .52rem 0; }
+  b, table { font-variant-numeric: tabular-nums; }
+  b { text-align: right; }
+  .track { background: #edf1f5; }
+  .track, i { height: 12px; border-radius: 3px; }
+  i { display: block; background: #64748b; }
+  .blend i { background: #7956a9; }
+  .chosen { font-weight: 700; color: #08675d; }
+  .chosen i { background: #087567; }
+  figcaption, .note, td span { color: #526070; font-size: .9rem; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; font-size: .94rem; }
+  caption { text-align: left; font-weight: 650; margin-bottom: .6rem; }
+  td, th { text-align: right; border-bottom: 1px solid #dce3ea; padding: .75rem; }
+  thead { background: #f3f6f9; }
+  th:first-child { text-align: left; width: 45%; }
+  tbody th { font-weight: 500; }
+  td span { display: block; white-space: nowrap; }
+  details { border-block: 1px solid #dce3ea; margin-top: 1.2rem; }
+  summary { cursor: pointer; padding: .85rem 0; color: #24476d; font-weight: 600; }
+  @media (max-width: 700px) {
+    label { width: 100%; }
+    select { display: block; margin: .2rem 0 0; width: 100%; font-size: 1rem; }
+    li { grid-template-columns: 1fr auto; gap: .32rem .5rem; }
+    .track { grid-column: 1 / -1; grid-row: 2; }
+    .track, i { height: 9px; }
+    table, tbody, caption { display: block; }
+    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    tr { display: grid; grid-template-columns: 1fr 1fr; }
+    th:first-child { grid-column: 1 / -1; width: 100%; background: #f3f6f9; font-weight: 650; }
+    td, th { text-align: left; border: 0; padding: .5rem; }
+    td::before { content: attr(data-name); display: block; font-size: .83rem; color: #526070; }
+    td:last-child { grid-column: 1 / -1; padding-bottom: 1rem; }
+    td span { display: inline; }
+  }
+</style>

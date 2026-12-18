@@ -42,7 +42,7 @@ For each short window of audio, YAMNet produces a 1,024-dimensional vector. I co
 
 I compared nine methods on an earlier catalog. I excluded clips credited to the same recordist and measured how often the top five results contained the original sound type. Averaged equally across 139 held-out types and five input conditions, YAMNet reached **31.06%**, compared with **8.44%** for frequency and loudness overlap. A 90/10 blend of the two scores reached **30.96%**, so I kept YAMNet as the primary method.
 
-This test measured agreement with catalog labels. It leaves open how similar the matches sound to listeners and how often the current app retrieves the same sound type from new microphone recordings. The [evaluation notes and data](https://github.com/nha6ki/Nitaoto/blob/main/EVALUATION.md) include confidence intervals and separate tests of noise handling and interval selection.
+This test measured agreement with catalog labels. It leaves open how similar the matches sound to listeners and how often the current app retrieves the same sound type from new microphone recordings. The [audio search evaluation](/projects/nitaoto/evaluation/) includes confidence intervals and separate tests of noise handling and interval selection.
 
 ## Distribution and web access
 
