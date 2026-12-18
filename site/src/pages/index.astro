@@ -128,48 +128,69 @@ const groups = [
     .hero .lead { font-size: 1rem; }
   }
 
-  .project-group { margin-top: 18px; container-type: inline-size; }
-  .project-group h3 { margin: 0 0 8px; font-size: 1.18rem; }
+  .project-group { margin-top: 22px; container-type: inline-size; }
+  .project-group + .project-group { margin-top: clamp(24px, 4vw, 34px); }
+  .project-group h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+    font-size: 1.18rem;
+  }
+  .project-group h3::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--site-rule);
+  }
   .project-row {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: min(84%, 460px);
-    gap: 16px;
+    grid-auto-columns: 85%;
+    gap: 14px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 4px;
     list-style: none;
     margin: 0;
-    padding: 4px;
+    padding: 0 0 4px;
+  }
+  @container (width < 720px) {
+    .project-row:has(li:only-child) { grid-auto-columns: 100%; }
   }
   @container (min-width: 720px) {
-    /* Leave the leading edge of the third card in view. */
-    .project-row { grid-auto-columns: calc((100% - 112px) / 2); }
+    .project-row {
+      gap: 20px;
+      grid-auto-columns: calc((100% - 20px) / 2);
+    }
+    /* Keep a sliver of the next project visible in scrollable rows. */
+    .project-row:has(li:nth-child(3)) { grid-auto-columns: calc((100% - 100px) / 2); }
   }
   .project-row li { min-width: 0; scroll-snap-align: start; }
   .project-preview {
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
-    border: 1px solid var(--site-rule);
-    border-radius: var(--card-radius);
   }
-  .project-preview:hover { border-color: #a7b8cf; }
-  .project-preview:focus-visible { outline-offset: 1px; }
+  .project-preview:hover strong {
+    color: var(--site-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .project-preview:focus-visible { outline-offset: -2px; }
   .project-preview img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: contain;
     background: #f5f7fa;
-    border-bottom: 1px solid var(--site-rule);
+    border: 1px solid var(--site-rule);
+    border-radius: var(--card-radius);
   }
   .project-preview img.cover-top { object-fit: cover; object-position: center top; }
   .preview-copy {
     display: grid;
-    gap: 8px;
-    padding: clamp(14px, 2vw, 20px);
+    gap: 5px;
+    padding: 13px 2px 0;
     line-height: 1.4;
   }
   .preview-copy strong { font-size: 1.125rem; }
