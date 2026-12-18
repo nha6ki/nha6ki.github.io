@@ -1,10 +1,11 @@
 ---
 interface Props {
   limit?: number;
+  compact?: boolean;
   paginate?: boolean;
 }
 
-const { limit = 3, paginate = false } = Astro.props;
+const { limit = 3, compact = false, paginate = false } = Astro.props;
 ---
 
 <div
@@ -23,7 +24,7 @@ const { limit = 3, paginate = false } = Astro.props;
   )}
 
   <p class="dev-status" role="status">Loading articles...</p>
-  <div class="article-grid"></div>
+  <div class={compact ? 'article-list' : 'article-grid'}></div>
 
   {paginate && (
     <button class="dev-load-more" type="button" hidden>
@@ -112,6 +113,27 @@ const { limit = 3, paginate = false } = Astro.props;
 
   function matchesCategory(article: Article, id: string): boolean {
     return id === 'all' || getCategoryId(article) === id;
+  }
+
+  function makeEntry(article: Article): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.href = article.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const date = article.published_at?.slice(0, 10);
+    if (date) {
+      const time = document.createElement('time');
+      time.dateTime = date;
+      time.textContent = date;
+      link.append(time);
+    }
+    const title = document.createElement('strong');
+    title.textContent = article.title;
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    link.append(title, arrow);
+    return link;
   }
 
   function makeCard(article: Article): HTMLAnchorElement {
@@ -215,7 +237,7 @@ const { limit = 3, paginate = false } = Astro.props;
 
     const paginate = container.dataset.paginate === 'true';
 
-    const grid = container.querySelector<HTMLElement>('.article-grid');
+    const grid = container.querySelector<HTMLElement>('.article-grid, .article-list');
     const status = container.querySelector<HTMLElement>('.dev-status');
     const filters = container.querySelector<HTMLElement>('.article-categories');
     const loadMore = container.querySelector<HTMLButtonElement>('.dev-load-more');
@@ -242,7 +264,7 @@ const { limit = 3, paginate = false } = Astro.props;
         );
 
         grid!.replaceChildren(
-          ...matching.slice(0, visible).map(makeCard)
+          ...matching.slice(0, visible).map(grid!.classList.contains('article-list') ? makeEntry : makeCard)
         );
 
         if (loadMore) {

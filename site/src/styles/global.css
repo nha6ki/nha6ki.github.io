@@ -461,60 +461,24 @@ h2 {
   }
 }
 
-/* Home: compact horizontally scrollable articles */
-.home-articles .article-grid {
+/* Home: latest articles */
+.article-list a {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 260px;
-  grid-template-columns: none;
-  gap: 16px;
-
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 2px;
-
-  padding: 2px 2px 14px;
-  margin-top: 20px;
-
-  -webkit-overflow-scrolling: touch;
+  grid-template-columns: 116px 1fr 20px;
+  gap: 14px;
+  align-items: center;
+  padding: 15px 0;
+  border-top: 1px solid #dedfe6;
+  line-height: 1.45;
 }
-
-.home-articles .article-card {
-  scroll-snap-align: start;
+.article-list time { font: .8125rem Menlo, monospace; color: #465366; }
+.article-list strong { grid-column: 2; overflow-wrap: anywhere; }
+.article-list a:hover strong { text-decoration: underline; }
+@media (max-width: 760px) {
+  .article-list a { grid-template-columns: 1fr 18px; gap: 6px; }
+  .article-list time { grid-column: 1 / -1; }
+  .article-list strong { grid-column: 1; }
 }
-
-.home-articles .article-content {
-  padding: 16px;
-  gap: 8px;
-}
-
-.home-articles .article-card-title {
-  font-size: .96rem;
-}
-
-.home-articles .article-description {
-  font-size: .84rem;
-  -webkit-line-clamp: 2;
-}
-
-.home-articles .article-tags span {
-  font-size: .72rem;
-}
-
-@media (max-width: 640px) {
-  .home-articles .article-grid {
-    grid-auto-columns: min(78vw, 260px);
-    gap: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-articles .article-grid {
-    scroll-snap-type: none;
-  }
-}
-
 
 /* Project detail: compact screenshots and readable Markdown */
 .project-body {
@@ -737,10 +701,6 @@ h2 {
 :is(.dev-articles, .project-categories) .category-button:hover:not([aria-pressed="true"]) {
   border-color: var(--article-accent, #94a3b8);
   filter: brightness(.97);
-}
-.home-articles .article-category-badge {
-  font-size: .7rem;
-  padding: 4px 7px;
 }
 /* BLOG_CATEGORY_V3_END */
 

@@ -66,7 +66,7 @@ const navigation = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
-  <body>
+  <body class:list={{ home: currentPath === '/' }}>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">Haruki Niwa</a>
