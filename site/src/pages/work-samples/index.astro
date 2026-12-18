@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SampleCategoryIcon from '../../components/SampleCategoryIcon.astro';
+import { categoryIcons } from '../../lib/categories';
 import { sampleGroups, workSamples } from '../../lib/work-samples';
 
 const description = 'Explore Japanese market research, financial analysis, an e-commerce dashboard, local LLM performance, audio search evaluation, software QA reports and invoice workflows.';
@@ -23,45 +24,111 @@ const sections = sampleGroups.map(title => ({
     <h1>Work Samples</h1>
     <p class="lead">{description}</p>
 
-    <nav class="project-categories sample-contents" aria-label="Work sample categories">
+    <div class="project-categories sample-contents" role="group" aria-label="Filter work samples by category" hidden>
+      <button type="button" class="category-button" data-category="all" aria-controls="sample-results" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          aria-hidden="true" set:html={categoryIcons.all} />
+        All ({workSamples.length})
+      </button>
       {sections.map(({ title, id, samples, color, path }) => (
-        <a class="category-button" href={`#${id}`} style={{ '--accent': color }}>
+        <button type="button" class="category-button" data-category={id} style={{ '--accent': color }}
+          aria-controls="sample-results" aria-pressed="false">
           <SampleCategoryIcon path={path} compact />
           {title} ({samples.length})
-        </a>
+        </button>
       ))}
-    </nav>
+    </div>
+    <span class="sample-status" role="status" aria-atomic="true"></span>
 
-    {sections.map(({ title, id, samples, color, path }) => (
-      <section class="sample-group">
-        <h2 id={id} tabindex="-1" style={{ '--accent': color }}>
-          <SampleCategoryIcon path={path} />{title}
-        </h2>
-        <div class="sample-list">
-          {samples.map((sample) => (
-            <article class:list={['sample', { 'with-preview': sample.preview }]} id={sample.id} aria-labelledby={`${sample.id}-title`}>
-              <h3 id={`${sample.id}-title`}>{sample.title}</h3>
-              <p>{sample.description}</p>
-              {sample.preview && (
-                <a class="sample-preview" href={sample.preview.url} aria-label={`Open full-size preview: ${sample.preview.alt}`}>
-                  <img src={sample.preview.url} alt={sample.preview.alt} width={sample.preview.width} height={sample.preview.height} />
-                </a>
-              )}
-              <div class="sample-links">
-                <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
-                {sample.source && <a class="text-link" href={sample.source.url} download={sample.source.downloadFilename}>{sample.source.label}</a>}
-                <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
+    <div id="sample-results">
+      {sections.map(({ title, id, samples, color, path }) => (
+        <section class="sample-group" data-group={id}>
+          <h2 id={id} tabindex="-1" style={{ '--accent': color }}>
+            <SampleCategoryIcon path={path} />{title}
+          </h2>
+          <div class="sample-list">
+            {samples.map((sample) => (
+              <article class:list={['sample', { 'with-preview': sample.preview }]} id={sample.id} aria-labelledby={`${sample.id}-title`}>
+                <h3 id={`${sample.id}-title`}>{sample.title}</h3>
+                <p>{sample.description}</p>
+                {sample.preview && (
+                  <a class="sample-preview" href={sample.preview.url} aria-label={`Open full-size preview: ${sample.preview.alt}`}>
+                    <img src={sample.preview.url} alt={sample.preview.alt} width={sample.preview.width} height={sample.preview.height} />
+                  </a>
+                )}
+                <div class="sample-links">
+                  <a class="primary-link" href={sample.artifactUrl} download={sample.downloadFilename}>{sample.artifactLabel}</a>
+                  {sample.source && <a class="text-link" href={sample.source.url} download={sample.source.downloadFilename}>{sample.source.label}</a>}
+                  <a class="text-link" href={sample.projectUrl} aria-label={`About this project: ${sample.title}`}>About this project</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   </div>
 </BaseLayout>
 
+<script>
+  import { revealCategory } from '../../lib/revealCategory';
+
+  const filters = document.querySelector<HTMLElement>('.sample-contents')!;
+  const buttons = Array.from(filters.querySelectorAll<HTMLButtonElement>('button'));
+  const groups = document.querySelectorAll<HTMLElement>('#sample-results .sample-group');
+  const status = document.querySelector<HTMLElement>('.sample-status')!;
+
+  function showCategory(button: HTMLButtonElement) {
+    const category = button.dataset.category;
+    for (const group of groups) {
+      group.hidden = category !== 'all' && group.dataset.group !== category;
+    }
+    for (const option of buttons) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    revealCategory(button);
+    status.textContent = `Showing work samples: ${button.textContent?.trim()}`;
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const category = button.dataset.category!;
+      const url = new URL(location.href);
+      url.hash = '';
+      if (category === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', category);
+      history.replaceState(history.state, '', url);
+      showCategory(button);
+      try { sessionStorage.setItem('work-sample-category', category); } catch { /* Storage is optional. */ }
+    });
+  }
+
+  function restoreCategory() {
+    const target = document.getElementById(location.hash.slice(1));
+    const group = target?.closest<HTMLElement>('.sample-group');
+    let category = group?.dataset.group ?? new URL(location.href).searchParams.get('category');
+    if (!category) {
+      try { category = sessionStorage.getItem('work-sample-category'); } catch { /* Default to All. */ }
+    }
+    showCategory(buttons.find(button => button.dataset.category === category) ?? buttons[0]);
+    if (group) target?.scrollIntoView({ behavior: 'instant' });
+  }
+
+  filters.hidden = false;
+  restoreCategory();
+  window.addEventListener('hashchange', restoreCategory);
+</script>
+
 <style>
-  .sample-contents .category-button {
+  .sample-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sample-contents .category-button:not([data-category="all"]) {
     --article-accent: var(--accent);
     --article-accent-ink: var(--accent);
     --article-accent-bg: color-mix(in srgb, var(--accent) 9%, white);
