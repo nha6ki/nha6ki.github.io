@@ -15,7 +15,8 @@ technologies:
   - Google Cloud Run
 order: 3
 featured: true
-image: "/images/projects/scene-to-art.webp"
+image: "/images/projects/scene-to-art-en.webp"
+imageAlt: "Six photographs with dollar amount fields in the English version of Scene → Art Recommender."
 links:
   - label: "Try the Live Application"
     url: "https://zoe-scene.cloud.run/"

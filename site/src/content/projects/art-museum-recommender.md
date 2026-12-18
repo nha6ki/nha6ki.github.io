@@ -15,7 +15,8 @@ technologies:
   - Google Cloud Run
 order: 1
 featured: true
-image: "/images/projects/art-museum-recommender.jpg"
+image: "/images/projects/art-museum-recommender-en.webp"
+imageAlt: "Six paintings with dollar amount fields in the English version of Art & Museum Recommender."
 links:
   - label: "Try the Live Application"
     url: "https://zoe-art.cloud.run/"
