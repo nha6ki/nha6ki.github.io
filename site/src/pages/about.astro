@@ -193,29 +193,32 @@ const profileSchema = {
       machine learning, neuroscience research, and software engineering.
     </p>
 
+    <h2 class="intro-title">At Hiroshima University</h2>
     <p class="about-intro">
-      At Hiroshima University, I work on neuroscience data analysis and the
-      development and evaluation of machine learning models, including
-      EEG–fMRI modeling and aesthetic preference prediction. I also develop
-      research software and web applications, build and document analysis
-      pipelines for collaborators, and maintain research computing infrastructure.
-      My projects include <a href="/projects/art-museum-recommender/">Art &amp; Museum Recommender</a>,{' '}
-      which recommends artworks based on individual preferences, and{' '}
-      <a href="/projects/lab-document-rag/">Local RAG for Lab Notes and Slides on AMD and NVIDIA DGX Spark</a>,{' '}
-      which helps researchers search lab materials and trace answers to their sources.
+      I analyze neuroscience data and develop and evaluate machine learning
+      models for EEG–fMRI research and aesthetic preference prediction.
+      I also develop research software and web applications, build and document
+      analysis pipelines for collaborators, and maintain research computing infrastructure.
     </p>
+    <ul class="project-links" aria-label="University projects">
+      <li><a href="/projects/art-museum-recommender/">Art &amp; Museum Recommender</a></li>
+      <li><a href="/projects/lab-document-rag/">Local RAG for Lab Notes and Slides on AMD and NVIDIA DGX Spark</a></li>
+    </ul>
 
+    <h2 class="intro-title">Outside of work</h2>
     <p class="about-intro">
-      Outside of work, I create projects as a hobby.{' '}
-      <a href="/projects/meowatlas/">MeowAtlas</a>,{' '}
-      <a href="/projects/lyrimelotrace/">LyriMeloTrace</a>, and{' '}
-      <a href="/projects/storychroma/">StoryChroma</a> explore sound, music,
-      and text through listening and visualization.{' '}
-      <a href="/projects/company-disclosure-monitor/">Company Disclosure Monitor</a>{' '}
-      helps readers trace company disclosures to their sources, while{' '}
-      <a href="/projects/web-regression/">Web Regression Testing</a> checks
-      workflows across web applications.
+      As a hobby, I build interactive applications that let people explore sound,
+      music, and text through listening and visualization. I also create tools
+      for tracing company disclosures to their sources and testing workflows
+      across web applications.
     </p>
+    <ul class="project-links" aria-label="Personal projects">
+      <li><a href="/projects/meowatlas/">MeowAtlas</a></li>
+      <li><a href="/projects/lyrimelotrace/">LyriMeloTrace</a></li>
+      <li><a href="/projects/storychroma/">StoryChroma</a></li>
+      <li><a href="/projects/company-disclosure-monitor/">Company Disclosure Monitor</a></li>
+      <li><a href="/projects/web-regression/">Web Regression Testing</a></li>
+    </ul>
 
     <section>
       <h2>Experience</h2>
@@ -238,10 +241,21 @@ const profileSchema = {
     <section>
       <h2>Education</h2>
 
-      <div class="education-item">
-        <strong>Aichi Prefectural University</strong>
-        <p>Graduate School of Information Science and Technology · 2020–2022</p>
-        <p>Undergraduate School of Information Science and Technology · 2016–2020</p>
+      <div class="experience-list">
+        <div class="experience-item">
+          <div class="experience-period">2020–2022</div>
+          <div class="experience-content">
+            <h3>Graduate School of Information Science and Technology</h3>
+            <span>Aichi Prefectural University</span>
+          </div>
+        </div>
+        <div class="experience-item">
+          <div class="experience-period">2016–2020</div>
+          <div class="experience-content">
+            <h3>Undergraduate School of Information Science and Technology</h3>
+            <span>Aichi Prefectural University</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -273,10 +287,10 @@ const profileSchema = {
         {certifications.map((item) => (
           <div class="certification-item">
             <h3>{item.name}</h3>
-            <p>{item.organization} · {item.issued}</p>
-            <a href={item.url} target="_blank" rel="noopener noreferrer">
-              Certification Details
+            <a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`Details for ${item.name}`}>
+              Details
             </a>
+            <p>{item.organization} · {item.issued}</p>
           </div>
         ))}
       </div>
@@ -355,185 +369,178 @@ const profileSchema = {
     font-weight: 400;
   }
 
+  .about-page {
+    margin-inline: auto;
+  }
+
+  .intro-title {
+    margin: 24px 0 6px;
+    font: 650 1.125rem/1.4 system-ui, sans-serif;
+    letter-spacing: -.015em;
+  }
+
   .about-intro {
     color: var(--site-muted);
-    font-size: 1rem;
-    line-height: 1.75;
-    margin-top: 14px;
+    line-height: 1.7;
+    margin: 0 0 10px;
   }
 
-  .about-intro a {
-    color: var(--site-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .project-links,
+  .interests-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .experience-list {
+  .project-links,
+  .interest-links,
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .project-links {
+    font-size: .92rem;
+    font-weight: 550;
+  }
+
+  section > h2 {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 18px;
+  }
+
+  section > h2::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--site-rule);
+  }
+
+  .experience-list,
+  .certification-list,
+  .skill-groups,
+  .interests-list {
     display: grid;
-    gap: 24px;
+    gap: 20px;
   }
 
-  .experience-item {
+  .experience-item,
+  .skill-group,
+  .interests-list li {
     display: grid;
     grid-template-columns: 175px minmax(0, 1fr);
     gap: 18px;
+    align-items: baseline;
   }
 
   .experience-period {
     font-variant-numeric: tabular-nums;
-    color: #64748b;
-    font-size: .85rem;
-    padding-top: 3px;
+    color: #526070;
+    font-size: .875rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.5;
   }
 
   .experience-content h3 {
-    font-size: 1rem;
-    font-weight: 650;
-    margin: 0 0 5px;
+    margin-bottom: 4px;
   }
 
+  .experience-content span,
   .experience-content a,
   .interest-links a {
     color: var(--site-muted);
-    transition: color 160ms ease;
   }
 
-  .experience-content a:hover,
-  .interest-links a:hover {
+  .project-links a,
+  .certification-item a {
     color: var(--site-accent);
   }
 
-  .education-item p {
-    margin: 7px 0;
-    color: var(--site-muted);
-    font-size: .94rem;
-  }
-
-  .certification-list {
-    display: grid;
-    gap: 22px;
-  }
-
-  .certification-item h3 {
-    margin: 0 0 4px;
-    font-size: 1rem;
-    font-weight: 650;
-  }
-
-  .certification-item p {
-    margin: 0;
-    color: #64748b;
-    font-size: .9rem;
-  }
-
-  .certification-item a {
-    display: inline-block;
-    margin-top: 3px;
-    color: var(--site-muted);
-    font-size: .88rem;
+  .about-page a:not(.social-chip) {
     text-decoration: underline;
     text-decoration-color: #cbd5e1;
-    text-underline-offset: 3px;
+    text-underline-offset: 4px;
   }
 
-  .certification-item a:hover {
+  .about-page a:not(.social-chip):hover {
     color: var(--site-accent);
-  }
-
-  .interests-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .interests-list li {
-    display: grid;
-    grid-template-columns: 100px minmax(0, 1fr);
-    gap: 16px;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--site-rule);
-  }
-
-  .interest-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 15px;
-    overflow-wrap: anywhere;
-  }
-
-  .brand-icon {
-    align-items: center;
-    justify-content: center;
-  }
-
-  @media (max-width: 640px) {
-    .experience-item {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
-
-    .interests-list li {
-      grid-template-columns: 1fr;
-      gap: 5px;
-    }
-  }
-
-  .skill-groups {
-    display: grid;
-  }
-
-  .skill-group {
-    display: grid;
-    grid-template-columns: 175px minmax(0, 1fr);
-    gap: 18px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--site-rule);
+    text-decoration-color: currentColor;
   }
 
   .skill-group h3 {
-    margin: 7px 0 0;
     font-size: .94rem;
     font-weight: 600;
-  }
-
-  .skill-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 
   .skill-item {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 11px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 7px;
-    font-size: .86rem;
+    gap: 6px;
+    font-size: .9rem;
   }
 
   .skill-item :global(.brand-icon) {
-    width: 18px;
-    height: 18px;
+    color: #000;
+    width: 16px;
+    height: 16px;
+  }
+
+  .certification-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-items: baseline;
+  }
+
+  .certification-item a {
+    font-size: .9rem;
+  }
+
+  .certification-item p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--site-muted);
+    font-size: .9rem;
+  }
+
+  .social-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .social-chip {
+    padding: 10px 14px;
+    font-size: .94rem;
   }
 
   .linkedin-icon {
     fill: currentColor;
   }
 
-  .experience-content a,
-  .interest-links a {
-    text-decoration: underline;
-    text-decoration-color: #cbd5e1;
-    text-underline-offset: 3px;
-  }
-
   @media (max-width: 640px) {
-    .skill-group {
-      grid-template-columns: 1fr;
+    .experience-item,
+    .skill-group,
+    .interests-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .social-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .social-chip {
       gap: 8px;
+      padding: 10px 8px;
     }
   }
-
 </style>
