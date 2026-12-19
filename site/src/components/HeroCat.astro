@@ -11,9 +11,6 @@
     overflow: hidden;
   }
   canvas { display: block; height: 100%; width: auto; }
-  @media (prefers-reduced-motion: reduce) {
-    .cat-track { display: none; }
-  }
 </style>
 
 <script>
@@ -122,11 +119,12 @@
     const groomEnd=1.28+3*groomCycle+.52;
     const revisitDelayMs=9000;
     let sprinting=false;
-    function draw(t:number,width:number,scale:number) {
+    function draw(t:number,width:number,scale:number,still=false) {
       const walkSpeed=Math.min(150,Math.max(74,width/10));
       const start=width+58*scale, stop=width*.70;
       const arrive=(start-stop)/walkSpeed;
-      const local=t-arrive;
+      // Hold the seated pose after settling and before lifting a paw.
+      const local=still ? .75 : t-arrive;
       // Rise, walk a few steps to the left, then lengthen the stride.
       const depart=groomEnd+.76, stroll=1.12, rise=.28, ramp=.55;
       const moving=Math.max(0,local-depart);
@@ -140,7 +138,7 @@
       const end=arrive+depart+stroll+ramp/2+(stop+82*scale-headStart)/runSpeed;
       sprinting=running>0 && t<=end;
       if(t>end) return end;
-      const x=Math.max(stop,start-walkSpeed*t)-distance;
+      const x=still ? stop : Math.max(stop,start-walkSpeed*t)-distance;
       const afterGroom=local-groomEnd;
       const sit=ease(local/.65)*(1-ease((afterGroom-.16)/.65));
       const look=-1+.48*ease((afterGroom+.18)/.32)*(1-ease((afterGroom-.19)/.45));
@@ -324,7 +322,14 @@
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       last=0;
-      if(!visible || document.hidden || reduced.matches || !scale) return;
+      if(!visible || document.hidden || !scale) return;
+      if(reduced.matches) {
+        elapsed=0;
+        nextVisit=0;
+        draw(0,width,scale,true);
+        canvas.style.visibility='visible';
+        return;
+      }
       const remaining=nextVisit-performance.now();
       if(remaining>0) timer=window.setTimeout(resume,remaining);
       else frame=requestAnimationFrame(tick);

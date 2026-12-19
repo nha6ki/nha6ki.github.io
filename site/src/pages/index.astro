@@ -118,7 +118,8 @@ const groups = [
     max-width: none;
     position: relative;
     isolation: isolate;
-    padding: 44px 0;
+    --cat-height: clamp(58px, 7vw, 78px);
+    padding: 44px 0 calc(var(--cat-height) * .88);
   }
   .hero-gradient {
     overflow: hidden;
@@ -132,10 +133,6 @@ const groups = [
       linear-gradient(135deg, #ece1fc, #ffebdf 52%, #dfc7ec);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .hero {
-      --cat-height: clamp(58px, 7vw, 78px);
-      padding-bottom: calc(var(--cat-height) * .88);
-    }
     .hero-gradient {
       background: linear-gradient(135deg, #ece1fc, #ffebdf 52%, #dfc7ec);
     }
@@ -200,7 +197,6 @@ const groups = [
   .text-link { white-space: nowrap; }
   @media (max-width: 760px) {
     .hero { padding-top: 30px; }
-    @media (prefers-reduced-motion: reduce) { .hero { padding-bottom: 30px; } }
     .hero .lead { font-size: 1rem; }
   }
 
