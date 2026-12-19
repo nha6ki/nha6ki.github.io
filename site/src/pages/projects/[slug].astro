@@ -24,6 +24,7 @@ const { project } = Astro.props as {
 };
 
 const { Content } = await render(project);
+const summary = project.data.detailSummary ?? project.data.summary;
 const isEvo = project.id === 'deepseek-evo-x5-pro';
 const isWebRegression = project.id === 'web-regression';
 // This project introduces its two systems before showing their cover illustration.
@@ -59,20 +60,20 @@ if (project.id === 'invoiceflow') {
 
 <BaseLayout
   title={`${project.data.title} | Haruki Niwa`}
-  description={project.data.summary}
+  description={summary}
 >
   <article class="content-page" data-project={project.id}>
-    {isEvo ? (
-      <EvoHeader page="overview" title={project.data.title} lead={project.data.summary}
-        cover={project.data.image} alt={project.data.imageAlt} />
-    ) : (
-    <>
     <ProjectContext translation={translation}>
       {formattedDate && <time class="project-date" datetime={project.data.date}>{formattedDate}</time>}
     </ProjectContext>
 
+    {isEvo ? (
+      <EvoHeader page="overview" title={project.data.title} lead={summary}
+        cover={project.data.image} alt={project.data.imageAlt} />
+    ) : (
+    <>
     <h1 class:list={{ 'long-title': project.data.title.length >= 36 }}>{titlePrefix && <span class="title-unit">{titlePrefix}</span>}{project.data.title.slice(titlePrefix.length)}</h1>
-    {!hasInlineIntroduction && <p class="lead">{project.data.summary}</p>}
+    {!hasInlineIntroduction && <p class="lead">{summary}</p>}
     {translation && formattedDate && (
       <time class="project-date" datetime={project.data.date}>{formattedDate}</time>
     )}
@@ -106,10 +107,10 @@ if (project.id === 'invoiceflow') {
       <Content />
     </div>
 
-    {!isEvo && <section>
-      <h2>Tools & Technologies</h2>
+    <section>
+      <h2 id={isEvo ? 'tools' : undefined}>Tools & Technologies</h2>
       <ProjectTechnologies items={project.data.technologies} />
-    </section>}
+    </section>
   </article>
 </BaseLayout>
 

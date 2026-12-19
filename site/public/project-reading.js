@@ -59,8 +59,11 @@ if (typeof dialog.showModal === 'function') {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       enlarged.alt = image.alt;
-      enlarged.src = link.href;
-      enlarged.style.width = Math.max(900, image.clientWidth * 1.6, Math.min(image.naturalWidth, 1600)) + 'px';
+      // Keep the layout selected by <picture> when a narrow screen uses a vertical diagram.
+      const source = image.currentSrc || image.src;
+      const vertical = source !== image.src && image.naturalHeight > image.naturalWidth;
+      enlarged.src = source;
+      enlarged.style.width = Math.max(vertical ? 580 : 900, image.clientWidth * 1.6, Math.min(image.naturalWidth, 1600)) + 'px';
       setFit(false);
       document.body.append(dialog);
       dialog.showModal();

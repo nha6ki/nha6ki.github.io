@@ -13,18 +13,22 @@ const pages = [
   ['serving', 'Shared use', 'serving/', 'llm-serving'],
   ['documents', 'Paper review', 'document-evaluation/', 'llm-document-understanding'],
 ];
-const back = page === 'overview' ? '/projects/' : '/work-samples/#' + pages.find(p => p[0] === page)![3];
+const sample = pages.find(p => p[0] === page)![3];
 ---
-<header class="evo-header">
-  <div class="context">
-    <a href={back}>← {page === 'overview' ? 'All projects' : 'Work samples'}</a>
-    <span>EVO-X5 Pro <span aria-hidden="true"> / </span> December 2026</span>
-  </div>
-  <nav aria-label="DeepSeek on the EVO-X5 Pro">
-    {pages.map(([id,label,path])=>
-      <a href={'/projects/deepseek-evo-x5-pro/'+path} aria-current={id===page?'page':undefined}>{label}</a>
-    )}
-  </nav>
+<header class:list={["evo-header", { overview: page === 'overview' }]}>
+  {page !== 'overview' && (
+    <>
+      <div class="context">
+        <a href={'/work-samples/#' + sample}>← Work samples</a>
+        <span>EVO-X5 Pro <span aria-hidden="true"> / </span> December 2026</span>
+      </div>
+      <nav aria-label="DeepSeek on the EVO-X5 Pro">
+        {pages.map(([id,label,path])=>
+          <a href={'/projects/deepseek-evo-x5-pro/'+path} aria-current={id===page?'page':undefined}>{label}</a>
+        )}
+      </nav>
+    </>
+  )}
   <div class:list={['headline',{illustrated:cover}]}>
     <div>
       <h1>{title}</h1>
@@ -45,14 +49,26 @@ const back = page === 'overview' ? '/projects/' : '/work-samples/#' + pages.find
   .headline {margin-top:1.9rem}
   h1 {font-size:clamp(1.95rem,4.5vw,2.68rem);letter-spacing:-.032em;line-height:1.13;text-wrap:balance;margin:0 0 .85rem}
   p {font-size:clamp(1.02rem,2vw,1.14rem);color:#334d61;line-height:1.56;max-width:72ch;margin:0}
-  .illustrated {display:grid;gap:1.2rem;grid-template-columns:1.12fr 1fr;align-items:center}
-  .illustrated h1 {font-size:clamp(1.95rem,4.2vw,2.42rem)}
-  .illustrated p {font-size:1.04rem}
+  .overview { margin: 0; }
+  .illustrated {
+    display: grid;
+    grid-template-columns: 1.14fr 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  :global(#main-content) .illustrated h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    color: #172238;
+  }
+  .illustrated p { font-size: 1rem; line-height: 1.65; color: var(--site-muted); }
   img {display:block;width:100%;height:auto}
   @media(max-width:720px){
-    .illustrated {grid-template-columns:1fr;gap:1rem}
-    .illustrated a {max-width:420px;justify-self:center}
     .headline {margin-top:1.35rem}
+    .illustrated { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    .illustrated a { width: 100%; max-width: 360px; justify-self: center; }
+    :global(#main-content) .illustrated h1 { font-size: clamp(1.75rem, 7.5vw, 2rem); line-height: 1.18; }
     nav a {font-size:.86rem;padding:.32rem}
   }
   @media(max-width:540px){
