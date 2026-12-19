@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import { socials, linkedinIcon } from '../data/socials';
 import * as icons from 'simple-icons';
+import { skillIcons } from '../data/skill-icons';
 
 const experiences = [
   {
@@ -31,60 +32,57 @@ const experiences = [
   },
 ];
 
-const iconFor = (key: string) =>
-  (icons as unknown as Record<string, { svg: string } | undefined>)[key] ?? null;
-
 const skillGroups = [
   {
     category: 'Machine Learning & Data Science',
     items: [
-      { name: 'Python', icon: iconFor('siPython') },
-      { name: 'PyTorch', icon: iconFor('siPytorch') },
-      { name: 'TensorFlow', icon: iconFor('siTensorflow') },
-      { name: 'scikit-learn', icon: iconFor('siScikitlearn') },
-      { name: 'NumPy', icon: iconFor('siNumpy') },
-      { name: 'SciPy', icon: iconFor('siScipy') },
-      { name: 'MATLAB', icon: null },
-      { name: 'pandas', icon: iconFor('siPandas') },
-      { name: 'UMAP', icon: null },
-      { name: 'Hugging Face Transformers', icon: iconFor('siHuggingface') },
-      { name: 'Ollama', icon: iconFor('siOllama') },
+      { name: 'Python', icon: icons.siPython },
+      { name: 'PyTorch', icon: icons.siPytorch },
+      { name: 'TensorFlow', icon: icons.siTensorflow },
+      { name: 'scikit-learn', icon: icons.siScikitlearn },
+      { name: 'NumPy', icon: icons.siNumpy },
+      { name: 'SciPy', icon: icons.siScipy },
+      { name: 'MATLAB', icon: skillIcons.matlab },
+      { name: 'pandas', icon: icons.siPandas },
+      { name: 'UMAP', icon: skillIcons.umap },
+      { name: 'Hugging Face Transformers', icon: icons.siHuggingface },
+      { name: 'Ollama', icon: icons.siOllama },
     ],
   },
   {
     category: 'Neuroimaging & Robotics',
     items: [
-      { name: 'EEG', icon: null },
-      { name: 'fMRI', icon: null },
-      { name: 'FSL', icon: null },
-      { name: 'ANTs', icon: null },
-      { name: 'ROS', icon: iconFor('siRos') },
+      { name: 'EEG', icon: skillIcons.eeg },
+      { name: 'fMRI', icon: skillIcons.fmri },
+      { name: 'FSL', icon: skillIcons.fsl },
+      { name: 'ANTs', icon: skillIcons.ants },
+      { name: 'ROS', icon: icons.siRos },
     ],
   },
   {
     category: 'Infrastructure & Cloud',
     items: [
-      { name: 'Linux', icon: iconFor('siLinux') },
-      { name: 'Docker', icon: iconFor('siDocker') },
-      { name: 'HTCondor', icon: null },
-      { name: 'Prometheus', icon: iconFor('siPrometheus') },
-      { name: 'Grafana', icon: iconFor('siGrafana') },
-      { name: 'Google Cloud Run', icon: iconFor('siGooglecloud') },
+      { name: 'Linux', icon: icons.siLinux },
+      { name: 'Docker', icon: icons.siDocker },
+      { name: 'HTCondor', icon: skillIcons.htcondor },
+      { name: 'Prometheus', icon: icons.siPrometheus },
+      { name: 'Grafana', icon: icons.siGrafana },
+      { name: 'Google Cloud Run', icon: icons.siGooglecloud },
     ],
   },
   {
     category: 'Web & Software Development',
     items: [
-      { name: 'FastAPI', icon: iconFor('siFastapi') },
-      { name: 'JavaScript', icon: iconFor('siJavascript') },
-      { name: 'TypeScript', icon: iconFor('siTypescript') },
-      { name: 'React', icon: iconFor('siReact') },
-      { name: 'Astro', icon: iconFor('siAstro') },
-      { name: 'Scrapy', icon: iconFor('siScrapy') },
-      { name: 'SQLite', icon: iconFor('siSqlite') },
-      { name: 'Playwright', icon: iconFor('siPlaywright') },
-      { name: 'GitHub Actions', icon: iconFor('siGithubactions') },
-      { name: 'n8n', icon: iconFor('siN8n') },
+      { name: 'FastAPI', icon: icons.siFastapi },
+      { name: 'JavaScript', icon: icons.siJavascript },
+      { name: 'TypeScript', icon: icons.siTypescript },
+      { name: 'React', icon: icons.siReact },
+      { name: 'Astro', icon: icons.siAstro },
+      { name: 'Scrapy', icon: icons.siScrapy },
+      { name: 'SQLite', icon: icons.siSqlite },
+      { name: 'Playwright', icon: skillIcons.playwright },
+      { name: 'GitHub Actions', icon: icons.siGithubactions },
+      { name: 'n8n', icon: icons.siN8n },
     ],
   },
 ];
@@ -271,7 +269,7 @@ const profileSchema = {
             <div class="skill-items">
               {group.items.map((skill) => (
                 <span class="skill-item">
-                  {skill.icon && <BrandIcon icon={skill.icon} />}
+                  <BrandIcon icon={skill.icon} />
                   <span>{skill.name}</span>
                 </span>
               ))}
