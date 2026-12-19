@@ -9,9 +9,6 @@ export const skillIcons = {
   matlab: pictogram(
     '<path d="M1 14l6-3 4-5 1 6-5 5zm7 4 6-6-2-6 5-5 6 19-6-4-5 7z"/>',
   ),
-  umap: pictogram(
-    '<circle cx="4" cy="7" r="2.6"/><circle cx="10" cy="4" r="2.3"/><circle cx="9" cy="10" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="8" cy="21" r="1.6"/><circle cx="15" cy="16" r="2.5"/><circle cx="20" cy="12" r="2.2"/><circle cx="20" cy="20" r="2.8"/>',
-  ),
   eeg: pictogram(
     '<path d="M1 13h4l2-5 3 13 4-18 3 13 2-6 1 3h3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>',
   ),
