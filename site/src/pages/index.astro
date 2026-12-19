@@ -1,6 +1,7 @@
 ---
 import ArtCover from '../components/ArtCover.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroCat from '../components/HeroCat.astro';
 import HomeSocialLinks from '../components/HomeSocialLinks.astro';
 import DevArticles from '../components/DevArticles.astro';
 import { getCollection } from 'astro:content';
@@ -33,6 +34,12 @@ const groups = [
   description="Haruki Niwa (丹羽開紀) works on neuroscience data analysis, machine learning, research software, and computing infrastructure, and builds Android apps and interactive web applications."
 >
   <section class="hero">
+    <div class="hero-gradient" aria-hidden="true">
+      <span class="lavender"></span>
+      <span class="apricot"></span>
+      <span class="rose"></span>
+      <span class="blue"></span>
+    </div>
     <h1>Haruki Niwa</h1>
 
     <p class="lead">
@@ -46,6 +53,7 @@ const groups = [
     </p>
 
     <HomeSocialLinks />
+    <HeroCat />
   </section>
 
   <section class="section" aria-labelledby="articles-heading">
@@ -88,6 +96,19 @@ const groups = [
       </section>
     ))}
   </section>
+
+  <script>
+    const gradient = document.querySelector('.hero-gradient');
+    if (gradient && 'IntersectionObserver' in window) {
+      let inView = true;
+      const update = () => gradient.classList.toggle('paused', !inView || document.hidden);
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        update();
+      }).observe(gradient);
+      document.addEventListener('visibilitychange', update);
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -99,8 +120,8 @@ const groups = [
     isolation: isolate;
     padding: 44px 0;
   }
-  .hero::before {
-    content: "";
+  .hero-gradient {
+    overflow: hidden;
     position: absolute;
     inset: 0 calc(50% - 50vw);
     z-index: -1;
@@ -109,6 +130,55 @@ const groups = [
       radial-gradient(ellipse 60% 110% at 66% 100%, #f7b0c3, transparent 85%),
       radial-gradient(ellipse 72% 100% at 0 100%, #ffdbab, transparent 86%),
       linear-gradient(135deg, #ece1fc, #ffebdf 52%, #dfc7ec);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      --cat-height: clamp(58px, 7vw, 78px);
+      padding-bottom: calc(var(--cat-height) * .88);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #ece1fc, #ffebdf 52%, #dfc7ec);
+    }
+    .hero-gradient span {
+      position: absolute;
+      background: radial-gradient(ellipse closest-side, var(--tint), transparent 99%);
+      animation: float-color 24s ease-in-out infinite;
+    }
+    .hero-gradient.paused span { animation-play-state: paused; }
+    .lavender {
+      --tint: #c6b2fa;
+      left: -32vw; top: -80%; width: 94vw; height: 166%;
+      --quarter: translate(28vw, 10%) scale(1.18);
+      --half: translate(52vw, 0%) scale(1);
+      --three-quarters: translate(10vw, 16%) scale(1.1);
+    }
+    .apricot {
+      --tint: #ffda9f;
+      left: -60vw; top: 7%; width: 120vw; height: 176%;
+      --quarter: translate(36vw, -6%) scale(1);
+      --half: translate(9vw, -36%) scale(.94);
+      --three-quarters: translate(15vw, -8%) scale(1.19);
+    }
+    .rose {
+      --tint: #f7aaca;
+      left: 13.5vw; top: 4%; width: 105vw; height: 192%;
+      --quarter: translate(-33vw, -29%) scale(1.1);
+      --half: translate(19vw, -4%) scale(1.15);
+      --three-quarters: translate(4vw, -47%) scale(.93);
+    }
+    .blue {
+      --tint: #a4afea;
+      left: 43vw; top: -113%; width: 102vw; height: 232%;
+      --quarter: translate(-21vw, 24%) scale(.96);
+      --half: translate(-49vw, 1%) scale(.9);
+      --three-quarters: translate(-2vw, 29%) scale(1.05);
+    }
+  }
+  @keyframes float-color {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: var(--quarter); }
+    50% { transform: var(--half); }
+    75% { transform: var(--three-quarters); }
   }
   .hero h1 {
     font: normal clamp(3rem, 7vw, 5.25rem)/1.1 var(--site-serif);
@@ -129,7 +199,8 @@ const groups = [
   .section-heading h2 { margin: 0; }
   .text-link { white-space: nowrap; }
   @media (max-width: 760px) {
-    .hero { padding: 30px 0; }
+    .hero { padding-top: 30px; }
+    @media (prefers-reduced-motion: reduce) { .hero { padding-bottom: 30px; } }
     .hero .lead { font-size: 1rem; }
   }
 

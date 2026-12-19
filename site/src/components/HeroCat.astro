@@ -1,0 +1,344 @@
+<div class="cat-track" aria-hidden="true">
+  <canvas width="320" height="200"></canvas>
+</div>
+
+<style>
+  .cat-track {
+    position: absolute;
+    inset: auto calc(50% - 50vw) 0;
+    height: var(--cat-height);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  canvas { display: block; height: 100%; width: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .cat-track { display: none; }
+  }
+</style>
+
+<script>
+  const cat = document.querySelector<HTMLCanvasElement>('.cat-track canvas');
+  const context = cat?.getContext('2d');
+  if (cat && context) animateCat(cat, context);
+
+  function animateCat(canvas: HTMLCanvasElement, c: CanvasRenderingContext2D) {
+    const track = canvas.parentElement!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    // Cream tabby with a white blaze, bib and socks.
+    const coat='#f5e6d1', white='#fffefa', stripe='#d0af8e', edge='#a38573';
+    const shade='#e4d4c2', dark='#392e30';
+    const tau=2*Math.PI;
+    const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+    function ease(t:number) {
+      const x=Math.max(0,Math.min(1,t));
+      return x*x*(3-2*x);
+    }
+    function oval(x:number,y:number,w:number,h:number,color:string,angle=0) {
+      c.fillStyle=color;
+      c.beginPath();
+      c.ellipse(x,y,w,h,angle,0,tau);
+      c.fill();
+    }
+    function line(path:string,width:number,color:string) {
+      c.lineWidth=width;
+      c.strokeStyle=color;
+      c.stroke(new Path2D(path));
+    }
+    function fill(path:string,color:string) {
+      c.fillStyle=color;
+      c.fill(new Path2D(path));
+    }
+
+    function face(x:number,y:number,look:number,tilt:number,blink:boolean,nod:number,fold:number) {
+      c.save();
+      c.translate(x,y);
+      c.rotate(tilt);
+      // Small upright ears and a broad, round cheek line.
+      // The near ear yields under the paw and springs back as it passes.
+      const earX=18-4*fold, earY=-23+6*fold;
+      const outline=`M-18 -5 Q-21 -24 -18 -23 L-7 -16 Q0 -18 7 -16 L${earX} ${earY} Q${21-3*fold} ${earY-1} 18 -5 C30 10 14 19 0 19 C-14 19 -30 10 -18 -5Z`;
+      line(outline,2.1,edge);
+      fill(outline,coat);
+      fill(`M-17 -9 L-18 -20 L-10 -14 Q-15 -12 -17 -9 M17 -9 L${earX} ${earY+3} L10 -14 Q15 -12 17 -9`,'#efb4af');
+      c.save();
+      c.clip(new Path2D(outline));
+      // Keep the roots between the ears. Only the tips follow the brow.
+      const brow=look*2.8;
+      fill(`M-7 -17 Q-7 -13 ${brow-4.5} -10 Q${brow-1.5} -13 -4 -18
+            M-2 -18 Q-2 -13 ${brow} -8.7 Q0 -12 1.5 -18
+            M4 -18 Q${brow+3.6} -12 ${brow+4.5} -10 Q5 -13 7 -17`,stripe);
+      // Anchor the cheek stripes at the outer contour, even in profile.
+      for(const side of [-1,1]) {
+        const inner=13.1+look*4.6*side;
+        c.save();
+        c.scale(side,1);
+        fill(`M24 -4 Q19 -1 ${inner} 1.5 Q19 2 24 -1
+              M24 2 Q20 3 ${inner+.1} 4.5 Q20 5.3 24 5`,stripe);
+        c.restore();
+      }
+      c.translate(look*5,0);
+      fill('M0 -8 C-3 -3 -2 4 -10 7 Q-17 9 -29 8 L-29 21 H29 L29 8 Q16 10 10 7 C2 4 3 -3 0 -8',white);
+      // A faint cream marking just below the nose, on the viewer's left.
+      const marking=c.createRadialGradient(-2.8,8.4,0.44,-2.8,8.4,1.4);
+      marking.addColorStop(0,'#f0dabd');
+      marking.addColorStop(1,'#f5e6d100');
+      c.fillStyle=marking;
+      c.fillRect(-8,5,8,8);
+      for(const side of [-1,1]) {
+        const ex=side*7.7;
+        if(blink) line(`M${ex-3.3} 0 q3.3 3.2 6.6 0`,1.9,dark);
+        else {
+          oval(ex,.2,4.3,4.8,dark);
+          oval(ex,.6,3.65,4,'#d7ac50');
+          oval(ex+look*.6,.2,2.45,3.7,'#302529');
+          oval(ex-.95,-1.5,1.12,1.12,white);
+        }
+      }
+      fill('M-2.9 6 Q0 4.7 2.9 6 Q0 11 -2.9 6','#de8589');
+      line('M0 8 v1.4 m-3.4 .35 Q-1.8 11.6 0 9.4 Q1.8 11.6 3.4 9.75',.95,'#80544b');
+      c.restore();
+      c.translate(look*5,0);
+      line('M-10 7l-13 -1.5 M-10 9l-12 2 M10 7l13 -1.5 M10 9l12 2',.9,'#997b68');
+      if(nod>.15) oval(-2,15+nod,2.65,4*nod,'#ec838a');
+      c.restore();
+    }
+
+    // The first part of each stride is planted. Blend foot positions as
+    // the pairs of paws shift from a walking gait into a bounding run.
+    function stride(phase:number, stance:number, length:number) {
+      const p=phase%1;
+      const lift=Math.max(0,(p-stance)/(1-stance));
+      const step=p<stance ? p-stance/2 : stance*(.5-ease(lift));
+      return { dx:step*length, up:Math.sin(lift*Math.PI) };
+    }
+
+    // Distance at unit speed with a smooth acceleration from rest.
+    function rampDistance(seconds:number, ramp:number) {
+      const u=Math.min(1,seconds/ramp);
+      return ramp*u*u*u*(1-u/2)+Math.max(0,seconds-ramp);
+    }
+
+    const groomCycle=2.28;
+    const groomEnd=1.28+3*groomCycle+.52;
+    const revisitDelayMs=9000;
+    let sprinting=false;
+    function draw(t:number,width:number,scale:number) {
+      const walkSpeed=Math.min(150,Math.max(74,width/10));
+      const start=width+58*scale, stop=width*.70;
+      const arrive=(start-stop)/walkSpeed;
+      const local=t-arrive;
+      // Rise, walk a few steps to the left, then lengthen the stride.
+      const depart=groomEnd+.76, stroll=1.12, rise=.28, ramp=.55;
+      const moving=Math.max(0,local-depart);
+      const running=Math.max(0,moving-stroll);
+      const runSpeed=Math.min(530,Math.max(330,width*.39))*scale;
+      const run=ease(running/ramp);
+      const walkingDistance=walkSpeed*rampDistance(moving,rise);
+      const extra=(runSpeed-walkSpeed)*rampDistance(running,ramp);
+      const distance=walkingDistance+extra;
+      const headStart=walkSpeed*(stroll-rise/2+ramp/2);
+      const end=arrive+depart+stroll+ramp/2+(stop+82*scale-headStart)/runSpeed;
+      sprinting=running>0 && t<=end;
+      if(t>end) return end;
+      const x=Math.max(stop,start-walkSpeed*t)-distance;
+      const afterGroom=local-groomEnd;
+      const sit=ease(local/.65)*(1-ease((afterGroom-.16)/.65));
+      const look=-1+.48*ease((afterGroom+.18)/.32)*(1-ease((afterGroom-.19)/.45));
+      const groom=ease((local-.87)/.48)*ease((groomEnd-local)/.5);
+      const cycle=Math.max(0,(local-1.28)/groomCycle)%1;
+      const lick=groom*ease(cycle/.09)*ease((.56-cycle)/.1);
+      const nod=lick*(.5-.5*Math.cos(cycle*tau*4));
+      // Lift outside the cheek, cup the ear and sweep down to the muzzle.
+      // The outbound and return paths are different halves of a loop.
+      const lift=ease((cycle-.46)/.2);
+      const sweep=ease((cycle-.66)/.32);
+      const wash=groom*lift*(1-sweep);
+      const lean=groom*ease((cycle-.44)/.21)*ease((.94-cycle)/.22);
+      const fold=groom*ease((cycle-.625)/.07)*ease((.815-cycle)/.09);
+      const tilt=-.29*groom-.12*nod+.04*Math.sin(t*3)+.65*lean;
+      const move=1-ease((local+.26)/.26)+ease(moving/rise);
+      const walkPhase=(local<0?start-x:walkingDistance)/(78*scale);
+      const runPhase=(running*walkSpeed+extra)/(128*scale);
+      const wave=Math.cos((runPhase-.1)*tau);
+      const bounce=Math.cos(walkPhase*2*tau)*1.5*move*(1-run);
+      const gather=4*Math.sin(Math.PI*run);
+      const hipX=mix(18,10,sit)-4*run*wave;
+      const hipY=mix(-34+bounce,-20,sit)+gather+run*(5*wave-2);
+      const shoulder=-(mix(16,9,sit)-4*run*wave);
+      const sy=mix(-35-bounce,-37,sit)+gather+run*(4*Math.cos((runPhase-.45)*tau)+2);
+      const headX=look*mix(18,13,sit)+shoulder*.8-3*groom-4*run-1.5*lean;
+      const headY=mix(-48-bounce,-57,sit)+8*groom+4*nod+5*lean+gather+run*(5+4*Math.cos((runPhase-.45)*tau));
+      canvas.style.transform=`translate3d(${x-80*scale}px,0,0)`;
+      c.setTransform(2,0,0,2,160,200);
+      c.clearRect(-80,-100,160,100);
+      c.lineCap=c.lineJoin='round';
+      oval(0,-1.6,34,2.9,'#57394b30');
+
+      // Lower the tail during grooming and stream it out behind the run.
+      const sway=Math.sin(t*3.1);
+      const tipX=mix(mix(55+6*sway,64+4*sway,sit),69,run);
+      const tipY=mix(mix(-66+5*Math.cos(t*3),-16-6*sway,sit),-36+8*wave,run);
+      const tail=`M${hipX} ${hipY} C${mix(53,28,sit)} ${mix(mix(-29,-6,sit),-38,run)} ${mix(mix(34,54,sit),58,run)} ${mix(mix(-81,-5,sit),-44+7*wave,run)} ${tipX} ${tipY}`;
+      line(tail,15.5,edge);
+      line(tail,13,coat);
+      c.save();
+      c.setLineDash([5,10]);
+      c.lineCap='butt';
+      line(tail,13,'#e0c4a4');
+      c.restore();
+
+      const spread=7.5;
+      // Leave the top of each contour open and soften it into the coat.
+      function limb(path:string,fur:string,top:number,base:number,marking?:string) {
+        const shape=new Path2D(path);
+        c.fillStyle=fur;
+        c.fill(shape);
+        if(marking) {
+          c.save();
+          c.clip(shape);
+          fill(marking,white);
+          c.restore();
+        }
+        const contour=c.createLinearGradient(0,top,0,base);
+        contour.addColorStop(0,edge+'00');
+        contour.addColorStop(1,edge);
+        c.strokeStyle=contour;
+        c.lineWidth=1.15;
+        c.stroke(shape);
+      }
+      function leg(root:number,y:number,hind:boolean,back:boolean) {
+        const sock=back?'#eee6dc':white;
+        const walk=stride(walkPhase + (hind ? 0 : .27) + (back ? .5 : 0), .54, 78);
+        const bound=stride(runPhase + (hind ? .89 : .53) + (back ? .11 : 0), .31, 128);
+        const dx=mix(walk.dx,bound.dx,run)*move;
+        const up=mix(walk.up,bound.up,run)*move;
+        const foot=root+dx-2*move-(hind?4*sit:0);
+        const bottom=-.6-up*(9+5*run);
+        const wrist=bottom-9;
+        const toes=`C${foot-10} ${bottom-7} ${foot-11} ${bottom} ${foot-5} ${bottom}
+          L${foot+2} ${bottom} Q${foot+7} ${bottom} ${foot+6} ${wrist}`;
+        if(!hind) {
+          const elbow=root+dx*.35+3*move;
+          const ey=mix(y+3,wrist,.48);
+          limb(`M${root-10} ${y+1}
+            C${elbow-9} ${ey} ${foot-5} ${wrist-6} ${foot-6} ${wrist}
+            ${toes}
+            C${foot+7} ${wrist-6} ${elbow+11} ${ey} ${root+7} ${y+1}`,
+            sock,y+4,Math.min(wrist,y+17));
+          return;
+        }
+        // Fold the hock under a rounded haunch as the cat sits.
+        const knee=root-10+.46*dx-2*sit;
+        const hock=mix(root,foot,.8)+6+9*sit;
+        const ky=mix(y,wrist,.46);
+        const hy=mix(ky,wrist,.7);
+        const sockLine=`M${foot-17} ${wrist-1} Q${foot} ${wrist-6} ${foot+17} ${wrist} v15 h-34Z`;
+        limb(`M${root-4} ${y-11}
+          C${knee-8} ${ky-9} ${knee-5} ${hy-4} ${foot-6} ${wrist}
+          C${foot-11} ${bottom-6} ${foot-11} ${bottom} ${foot-5} ${bottom}
+          L${foot+1+6*sit} ${bottom}
+          C${hock+1} ${bottom} ${hock+1} ${hy+3} ${hock+4} ${hy-1}
+          S${root+21+.32*dx} ${ky-1} ${root+17} ${y-6}`,
+          back?shade:coat,y-6,ky+3,back?undefined:sockLine);
+      }
+      leg(hipX+1,hipY,true,true);
+      leg(shoulder-spread,sy,false,true);
+      const midY=mix(-35,-30,sit)+gather-run*wave*4;
+      const spine=`M${hipX} ${hipY} Q0 ${midY} ${shoulder} ${sy}`;
+      line(spine,42,edge);
+      line(spine,39.6,coat);
+      oval(hipX,hipY,19.8,19.8,coat);
+      leg(hipX,hipY,true,false);
+      // Curve the white nape into the bib, following the slope of the back.
+      c.save();
+      c.translate(shoulder,sy);
+      const angle=Math.atan2(hipY-sy,hipX-shoulder);
+      c.rotate(angle);
+      c.clip(new Path2D('M-16 -32 H3 Q13 -16 12 -8 Q11 1 15 9 L0 13 H-16 Z'));
+      c.rotate(-angle);
+      c.translate(-shoulder,-sy);
+      line(spine,39.6,white);
+      c.restore();
+      line(`M${shoulder} ${sy} L${headX} ${headY}`,31,white);
+      oval(shoulder-2,sy+5,16,18,white);
+      // Keep the upper arm behind the cheek. As the paw rises, the
+      // elbow moves forward and up, and only the forearm crosses the face.
+      const arm=shoulder+spread;
+      const outward=Math.sin(Math.PI*lift)*groom;
+      const inward=Math.sin(Math.PI*sweep)*groom;
+      const px=mix(arm-1,-24,groom)-3*Math.sin(groom*Math.PI)
+        +25*wash+10*outward+1.8*inward-4*fold;
+      const py=mix(-5,-26,groom)-25*wash+3*outward+1.6*inward;
+      const ex=arm-5*groom+5*wash+3*outward;
+      const ey=-15-3*groom-13*wash-2*inward;
+      if(groom===0) leg(arm,sy,false,false);
+      else {
+        limb(`M${arm+6} ${sy+1}
+          C${arm+9} ${sy+12} ${ex+7} ${ey+4+5*wash} ${ex+1} ${ey+6+3*wash}
+          Q${ex-6} ${ey+8} ${ex-8} ${ey}
+          L${arm-10} ${sy+1}`, white,sy+4,ey+4);
+      }
+      face(headX,headY,look,tilt,t%3.15>2.97||groom>.18,nod,fold);
+      if(groom>0) {
+        const forearm=`M${ex} ${ey} Q${mix(ex,px,.5)-2*groom+6*wash} ${mix(ey,py,.5)+2*groom} ${px} ${py}`;
+        const rim=c.createLinearGradient(ex,ey,px,py);
+        rim.addColorStop(0,edge+'00');
+        rim.addColorStop(.38,edge);
+        c.strokeStyle=rim;
+        c.lineWidth=14;
+        c.stroke(new Path2D(forearm));
+        const wrist=-.75*wash;
+        oval(px,py,7.7,5+2*groom,edge,wrist);
+        line(forearm,11.8,white);
+        oval(ex,ey,6.5,5.75,white);
+        oval(px,py,6.6,4+2*groom,white,wrist);
+        c.save();
+        c.translate(px,py);
+        c.rotate(wrist);
+        c.globalAlpha=groom;
+        line('M-2 -4v2 M1 -4v2',.95,'#c4a695');
+        c.restore();
+      }
+      return end;
+    }
+
+    let width=0,scale=0,visible=false,elapsed=0,last=0,frame=0,timer=0,nextVisit=0;
+    function tick(now:number) {
+      if(!last || now-last>=1000/(sprinting ? 61 : 32)) {
+        if(last) elapsed+=Math.min(.1,(now-last)/1000);
+        last=now;
+        const end=draw(elapsed,width,scale);
+        if(elapsed>end) {
+          canvas.style.visibility='hidden';
+          elapsed=0;
+          last=0;
+          nextVisit=performance.now()+revisitDelayMs;
+          timer=window.setTimeout(resume,revisitDelayMs);
+          return;
+        }
+        canvas.style.visibility='visible';
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function resume() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      last=0;
+      if(!visible || document.hidden || reduced.matches || !scale) return;
+      const remaining=nextVisit-performance.now();
+      if(remaining>0) timer=window.setTimeout(resume,remaining);
+      else frame=requestAnimationFrame(tick);
+    }
+    new ResizeObserver(([entry])=>{
+      width=entry.contentRect.width;
+      scale=entry.contentRect.height/100;
+      resume();
+    }).observe(track);
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      resume();
+    }).observe(track);
+    reduced.addEventListener('change',resume);
+    document.addEventListener('visibilitychange',resume);
+  }
+</script>
