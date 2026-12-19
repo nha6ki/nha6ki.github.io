@@ -421,11 +421,16 @@ const profileSchema = {
   }
 
   .experience-list,
-  .certification-list,
-  .skill-groups,
-  .interests-list {
+  .certification-list {
     display: grid;
     gap: 20px;
+  }
+
+  .skill-group:not(:last-child),
+  .interests-list li:not(:last-child) {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--site-rule);
+    margin-bottom: 12px;
   }
 
   .experience-item,
