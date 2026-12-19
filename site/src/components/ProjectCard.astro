@@ -6,6 +6,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const { cardImage } = project.data;
 ---
 
 <a class="project-card" data-categories={project.data.categories.join(' ')} href={`/projects/${project.id}/`}>
@@ -13,15 +14,15 @@ const { project } = Astro.props;
     class:list={[
       'project-card-media',
       {
-        'project-card-media-empty': !project.data.image,
+        'project-card-media-empty': !cardImage,
         'project-card-media-cover-top': project.id === 'japan-fiscal-atlas',
       },
     ]}
   >
-    {project.data.image ? (
+    {cardImage ? (
       <img
-        src={project.data.image}
-        alt={project.data.imageAlt ?? `Preview of ${project.data.title}`}
+        src={cardImage.src}
+        alt={cardImage.alt ?? `Preview of ${project.data.title}`}
         loading="lazy"
         decoding="async"
       />

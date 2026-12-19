@@ -22,6 +22,10 @@ const projects = defineCollection({
     date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
+    cardImage: z.object({
+      src: z.string().min(1),
+      alt: z.string().min(1),
+    }).optional(),
 
     links: z.array(
       z.object({
@@ -32,6 +36,7 @@ const projects = defineCollection({
     ).default([]),
   }).transform(data => ({
     ...data,
+    cardImage: data.cardImage ?? (data.image ? { src: data.image, alt: data.imageAlt } : undefined),
     categories: data.categories ?? [data.category],
   })),
 });

@@ -16,6 +16,9 @@ technologies:
 order: 0
 featured: true
 image: "/images/projects/company-disclosure-monitor.webp"
+cardImage:
+  src: "/images/projects/company-disclosure-monitor-card.webp"
+  alt: "Quarterly earnings table comparing seven US companies, with revenue trends and SEC filing checks."
 imageAlt: "English dashboard showing filing checks across the Magnificent Seven and the latest earnings for each company."
 links:
   - label: "Open the Monitor"
