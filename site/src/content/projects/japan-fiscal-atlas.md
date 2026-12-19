@@ -17,6 +17,7 @@ links:
     url: "https://nha6ki.github.io/japan-fiscal-atlas/en/"
   - label: "日本語版を開く"
     url: "https://nha6ki.github.io/japan-fiscal-atlas/"
+    icon: globe
   - label: "GitHub repository"
     url: "https://github.com/nha6ki/japan-fiscal-atlas"
 ---

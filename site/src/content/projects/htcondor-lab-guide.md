@@ -12,8 +12,10 @@ imageAlt: "English guide homepage showing a server connected to two workstations
 links:
   - label: "Read the Guide (English)"
     url: "https://nha6ki.github.io/htcondor-lab-guide/en/"
+    icon: book
   - label: "Read the Guide (Japanese)"
     url: "https://nha6ki.github.io/htcondor-lab-guide/"
+    icon: book
   - label: "GitHub"
     url: "https://github.com/nha6ki/htcondor-lab-guide"
 ---

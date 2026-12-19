@@ -18,6 +18,7 @@ links:
     url: "https://2017.robocup.org/file/symposium/soccer_std_plf/CamelliaDragonsTDP2017final.pdf"
   - label: "Team Facebook Page"
     url: "https://www.facebook.com/Camellia.Dragons/"
+    icon: globe
 ---
 
 *Cover photo: [RoboCup 2016 Leipzig — B-Human vs. UT Austin](https://commons.wikimedia.org/wiki/File:RoboCup_2016_Leipzig_-_Standard_Platform_League_(39).jpg), by ubahnverleih (CC0 1.0). This is an illustrative image, not a photo of Camellia Dragons.*

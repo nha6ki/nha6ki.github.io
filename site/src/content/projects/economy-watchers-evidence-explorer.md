@@ -17,6 +17,7 @@ imageAlt: "English demo homepage showing the October 2026 survey overview and a 
 links:
   - label: "Open the English demo"
     url: "https://nha6ki.github.io/economy-watchers-explorer/"
+    icon: globe
   - label: "Open the Japanese demo"
     url: "https://nha6ki.github.io/economy-watchers-explorer/ja.html"
   - label: "GitHub repository"

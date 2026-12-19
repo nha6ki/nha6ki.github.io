@@ -16,6 +16,7 @@ links:
     url: "https://github.com/nha6ki/web-regression"
   - label: "CI results"
     url: "https://github.com/nha6ki/web-regression/actions/runs/45287442348"
+    icon: check
 ---
 
 This project uses Playwright to check how ten web applications handle changes to business records. The tests combine actions in Chromium with requests to each application's API. For example, after submitting a Gitea issue in Japanese, the test takes the issue number from the browser URL, retrieves that issue through the API, and compares its saved title and description with the text entered in the form.

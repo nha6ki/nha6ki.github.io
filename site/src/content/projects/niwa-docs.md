@@ -15,6 +15,7 @@ image: "/images/projects/niwa-docs.png"
 links:
   - label: "View Documentation"
     url: "https://nha6ki.github.io/niwa-docs/"
+    icon: book
   - label: "GitHub Repository"
     url: "https://github.com/nha6ki/niwa-docs"
 ---

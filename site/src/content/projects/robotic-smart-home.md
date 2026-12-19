@@ -14,6 +14,7 @@ featured: false
 links:
   - label: "Robotic Smart Home — Fujita Health University"
     url: "https://rehab-en.med.fujita-hu.ac.jp/research_activities/research_activities_12/"
+    icon: globe
   - label: "ASEAN Delegation Visit — Official Report"
     url: "https://www.fujita-hu.ac.jp/dosokai/activity/magazine_PDFdata/ake40.pdf#page=9"
 image: "/images/projects/robotic-smart-home-cover.webp"

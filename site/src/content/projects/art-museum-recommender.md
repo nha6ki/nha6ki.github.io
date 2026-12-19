@@ -23,6 +23,7 @@ links:
     url: "https://zoe-art.cloud.run/"
   - label: "Research Lab Announcement"
     url: "https://zoelabo.com/archives/735"
+    icon: doc
 ---
 
 ## Overview

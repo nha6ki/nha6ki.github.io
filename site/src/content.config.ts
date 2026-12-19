@@ -27,6 +27,7 @@ const projects = defineCollection({
       z.object({
         label: z.string(),
         url: z.url(),
+        icon: z.enum(['app', 'audio', 'chart', 'check', 'phone', 'book', 'doc', 'globe', 'play', 'github']).optional(),
       })
     ).default([]),
   }).transform(data => ({

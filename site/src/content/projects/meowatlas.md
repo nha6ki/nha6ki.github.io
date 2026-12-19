@@ -20,8 +20,10 @@ imageAlt: "MeowAtlas Experience: a dark two-dimensional sound map with 440 point
 links:
   - label: "Experience"
     url: "https://nha6ki.github.io/MeowAtlas/"
+    icon: audio
   - label: "Analysis"
     url: "https://nha6ki.github.io/MeowAtlas/analysis.html"
+    icon: chart
   - label: "GitHub"
     url: "https://github.com/nha6ki/MeowAtlas"
 ---

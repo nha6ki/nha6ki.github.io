@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectResources from '../../../components/ProjectResources.astro';
 ---
 
 <BaseLayout lang="ja" title="マグニフィセント・セブンの決算開示モニター | Haruki Niwa" description="米国主要7社の決算数値をSEC提出書類と照合し、開示要点を原文までたどれるモニターの開発記録。">
@@ -10,10 +11,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     <div class="project-body">
 
 <p>米国主要7社の決算と開示情報を追う日英対応のモニターです。四半期の数値を米国証券取引委員会（SEC）の提出書類までたどり、Excelで差異を調べ、開示要点を根拠段落とともに読むことができます。</p>
-<p><a
-href="https://nha6ki.github.io/CompanyDisclosureMonitor/?lang=ja">決算開示モニターを開く</a>
-／ <a
-href="https://github.com/nha6ki/CompanyDisclosureMonitor">GitHub</a></p>
+<ProjectResources label="プロジェクトのリンク" links={[
+  { label: '決算開示モニターを開く', url: 'https://nha6ki.github.io/CompanyDisclosureMonitor/?lang=ja' },
+  { label: 'GitHub', url: 'https://github.com/nha6ki/CompanyDisclosureMonitor' },
+]} />
 <figure><img alt="英語版の公開画面。7社の照合状況と最新決算を表示。" src="/images/projects/company-disclosure-monitor.webp"></figure>
 
 <h2

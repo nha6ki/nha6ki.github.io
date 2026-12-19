@@ -12,10 +12,13 @@ technologies:
 links:
   - label: "Try the store in English"
     url: "https://nha6ki.github.io/pouch-and-shelf/?lang=en"
+    icon: globe
   - label: "日本語でストアを試す"
     url: "https://nha6ki.github.io/pouch-and-shelf/?lang=ja"
+    icon: globe
   - label: "Read the case study"
     url: "https://nha6ki.github.io/pouch-and-shelf/project.html"
+    icon: doc
   - label: "View the source on GitHub"
     url: "https://github.com/nha6ki/pouch-and-shelf"
 order: 14

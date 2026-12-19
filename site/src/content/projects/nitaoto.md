@@ -19,6 +19,7 @@ imageAlt: "Three Nitaoto Android screens showing the recording button, a listeni
 links:
   - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
+    icon: phone
   - label: "Try the Web App"
     url: "https://nha6ki.github.io/Nitaoto/"
 ---

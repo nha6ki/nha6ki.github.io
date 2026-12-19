@@ -13,6 +13,7 @@ featured: false
 links:
   - label: "Official Program Website"
     url: "https://www.pref.aichi.jp/soshiki/kankyo/sustaina-ken.html"
+    icon: globe
   - label: "2017 Project Report"
     url: "https://www.pref.aichi.jp/uploaded/attachment/380659.pdf"
   - label: "Final Presentation Recording"
