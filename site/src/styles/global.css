@@ -528,8 +528,37 @@ article.content-page > .lead {
 .project-body:lang(ja) p { margin-bottom: 1.35em; }
 table { font-variant-numeric: tabular-nums; }
 
-.project-body h2 {
-  margin: 32px 0 14px;
+/* Shared by project articles, translations and technical reports. */
+.project-detail article h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 40px 0 14px;
+  font: 400 1.75rem/1.25 var(--site-serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.project-detail article h2:lang(ja) {
+  font-family: inherit;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+.project-detail article h2::after {
+  content: '';
+  flex: 1 0 24px;
+  height: 1px;
+  background: var(--site-rule);
+}
+
+@media (max-width: 760px) {
+  .project-detail article h2 {
+    font-size: 1.5rem;
+    gap: 12px;
+  }
 }
 
 .project-body p,
@@ -798,7 +827,6 @@ table { font-variant-numeric: tabular-nums; }
   }
 
   .evo-index a:hover { text-decoration: underline; }
-  h2 { margin-top: 40px; line-height: 1.25; }
   h3 { margin: 26px 0 10px; line-height: 1.35; }
   li + li { margin-top: 12px; }
   ol, ul { padding-left: 1.4em; }
