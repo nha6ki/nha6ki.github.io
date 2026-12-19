@@ -24,6 +24,7 @@ import { Content as ReportContent } from '../../../reports/art-museum-recommende
       <p class="lead">Prediction models and retrospective evaluation under matched six-artwork inputs.</p>
     </header>
 
+    <div data-project-contents></div>
     <div class="project-body">
       <ReportContent />
     </div>
@@ -37,11 +38,12 @@ import { Content as ReportContent } from '../../../reports/art-museum-recommende
   .report-heading { margin-top: 18px; }
   .report-heading .muted { margin: 0; font-size: 0.9rem; }
   .report-heading .lead { margin-bottom: 0; }
+  :global(.art2art-technical-evaluation figure) { margin: 22px 0; }
   :global(.art2art-technical-evaluation .project-body img) {
     display: block;
     max-width: 100%;
     height: auto;
-    margin: 22px auto;
+    margin: 0 auto;
   }
   :global(.art2art-technical-evaluation .project-body table) {
     display: block;

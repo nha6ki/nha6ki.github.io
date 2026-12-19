@@ -1,0 +1,39 @@
+---
+interface Props { items: string[] }
+const { items } = Astro.props;
+---
+
+<ul class="technologies" role="list">
+  {items.map(item => <li>{item}</li>)}
+</ul>
+
+<style>
+  ul.technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+    color: var(--site-muted);
+    line-height: 1.65;
+  }
+  .technologies li {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    flex: none;
+    align-self: center;
+    background: #9588b8;
+    border-radius: 50%;
+  }
+</style>

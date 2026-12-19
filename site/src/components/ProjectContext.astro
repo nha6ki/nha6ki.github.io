@@ -1,0 +1,39 @@
+---
+interface Props {
+  japanese?: boolean;
+  translation?: string;
+}
+const { japanese, translation } = Astro.props;
+const language = japanese ? 'en' : 'ja';
+---
+
+<div class="project-context">
+  <a class="text-link" href="/projects/">{japanese ? '← Projects一覧' : '← All Projects'}</a>
+  {translation ? (
+    <a class="text-link" href={translation} lang={language} hreflang={language}>
+      {japanese ? 'Read in English' : '日本語で読む'}
+    </a>
+  ) : <slot />}
+</div>
+
+<style>
+  .project-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: .875rem;
+    line-height: 1.5;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    color: var(--site-accent);
+    min-height: 32px;
+  }
+  @media (max-width: 640px) {
+    .project-context { margin-top: -6px; }
+    a { min-height: 40px; }
+  }
+</style>

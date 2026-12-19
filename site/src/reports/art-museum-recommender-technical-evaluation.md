@@ -130,9 +130,10 @@ Here <i>x</i><sub>i</sub> is a standardized six-rating reference vector. For non
 
 ## 4. Evaluation protocol
 
-![Figure 1. Outer participant holdout with training-only Utility Top200 selection.](/images/projects/art-museum-recommender/validation_design.svg)
-
-**Figure 1. Participant-held-out evaluation with nested input selection.** One outer fold is shown. All 400 ratings exist for the held-out participant, but only six are revealed to the predictor in each repetition. The remaining 394 are used for scoring. The 36 training participants determine the PCA representation and the Hybrid-specific Top200 input pool. All six predictors receive the same sampled inputs. The figure describes the archived research evaluation, with fixed parameters and an input policy matched to the application.
+<figure>
+  <a href="/images/projects/art-museum-recommender/validation_design.svg"><img src="/images/projects/art-museum-recommender/validation_design.svg" alt="Figure 1. Outer participant holdout with training-only Utility Top200 selection." /></a>
+  <figcaption><strong>Figure 1. Participant-held-out evaluation with nested input selection.</strong> One outer fold is shown. All 400 ratings exist for the held-out participant, but only six are revealed to the predictor in each repetition. The remaining 394 are used for scoring. The 36 training participants determine the PCA representation and the Hybrid-specific Top200 input pool. All six predictors receive the same sampled inputs. The figure describes the archived research evaluation, with fixed parameters and an input policy matched to the application.</figcaption>
+</figure>
 
 ### 4.1 Constructing a Top200 pool without the test participant
 
@@ -180,9 +181,10 @@ For model differences, **10,000 paired participant-bootstrap resamples** are dra
 | Ridge-Inferred Latent Cosine Similarity (12 PCs) | 0.468560 | +0.027992 |
 | **Fixed Hybrid (12 PCs; β = 0.5)** | **0.469641** | **+0.029073** |
 
-![Figure 2. Mean Spearman correlation for the six matched-input prediction conditions.](/images/projects/art-museum-recommender/six_model_spearman.svg)
-
-**Figure 2. Six-model Spearman comparison.** Points show participant-mean correlations; the diamond marks Reference Mean and the square marks the fixed Hybrid. The horizontal axis does not begin at zero, so small differences are visually expanded. The figure shows means only, not uncertainty intervals. Paired intervals are reported below. The latent-cosine condition includes Ridge inference of the latent coordinates.
+<figure>
+  <a href="/images/projects/art-museum-recommender/six_model_spearman.svg"><img src="/images/projects/art-museum-recommender/six_model_spearman.svg" alt="Figure 2. Mean Spearman correlation for the six matched-input prediction conditions." /></a>
+  <figcaption><strong>Figure 2. Six-model Spearman comparison.</strong> Points show participant-mean correlations; the diamond marks Reference Mean and the square marks the fixed Hybrid. The horizontal axis does not begin at zero, so small differences are visually expanded. The figure shows means only, not uncertainty intervals. Paired intervals are reported below. The latent-cosine condition includes Ridge inference of the latent coordinates.</figcaption>
+</figure>
 
 The fixed Hybrid has the highest observed mean Spearman in this comparison. The closest condition is Ridge-Inferred Latent Cosine Similarity; the paired comparisons below quantify the size and uncertainty of that difference.
 

@@ -18,6 +18,7 @@ const {
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+const projectDetail = currentPath.startsWith('/projects/') && currentPath !== '/projects/';
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const socialImageURL = new URL('/og-default.png?v=lavender', Astro.site);
 
@@ -64,6 +65,10 @@ const navigation = [
     )}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {projectDetail && <>
+      <link rel="stylesheet" href="/project-reading.css" media="screen" />
+      <script is:inline type="module" src="/project-reading.js"></script>
+    </>}
     <title>{title}</title>
   </head>
   <body class:list={{ home: currentPath === '/' }}>
@@ -89,7 +94,7 @@ const navigation = [
     </header>
 
     <main id="main-content" class:list={['container', {
-      'project-detail': currentPath.startsWith('/projects/') && currentPath !== '/projects/',
+      'project-detail': projectDetail,
     }]}>
       <slot />
     </main>

@@ -1,4 +1,9 @@
 ---
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
+import ProjectContext from '../../components/ProjectContext.astro';
+import ProjectTechnologies from '../../components/ProjectTechnologies.astro';
 import EvoHeader from '../../components/EvoHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
@@ -23,6 +28,13 @@ const isEvo = project.id === 'deepseek-evo-x5-pro';
 const isWebRegression = project.id === 'web-regression';
 // This project introduces its two systems before showing their cover illustration.
 const hasInlineIntroduction = project.id === 'lab-document-rag';
+
+const translation = project.id === 'company-disclosure-monitor' || hasInlineIntroduction
+  ? `/projects/${project.id}/ja/` : undefined;
+const cover = !isEvo && !hasInlineIntroduction && project.data.image;
+const dimensions = cover && cover.startsWith('/')
+  ? await imageMetadata(await readFile(join('public', cover)), cover)
+  : undefined;
 
 const formattedDate = project.data.date
   ? new Intl.DateTimeFormat('en-US', {
@@ -55,36 +67,31 @@ if (project.id === 'invoiceflow') {
         cover={project.data.image} alt={project.data.imageAlt} />
     ) : (
     <>
-    <a class="text-link" href="/projects/">
-      ← All Projects
-    </a>
+    <ProjectContext translation={translation}>
+      {formattedDate && <time class="project-date" datetime={project.data.date}>{formattedDate}</time>}
+    </ProjectContext>
 
-    <h1>{titlePrefix && <span class="title-unit">{titlePrefix}</span>}{project.data.title.slice(titlePrefix.length)}</h1>
-    {project.id === 'company-disclosure-monitor' && (
-      <a class="text-link" href="/projects/company-disclosure-monitor/ja/" lang="ja" hreflang="ja">日本語で読む</a>
-    )}
-
+    <h1 class:list={{ 'long-title': project.data.title.length >= 36 }}>{titlePrefix && <span class="title-unit">{titlePrefix}</span>}{project.data.title.slice(titlePrefix.length)}</h1>
     {!hasInlineIntroduction && <p class="lead">{project.data.summary}</p>}
-
-    {formattedDate && (
-      <time class="project-date" datetime={project.data.date}>
-        {formattedDate}
-      </time>
+    {translation && formattedDate && (
+      <time class="project-date" datetime={project.data.date}>{formattedDate}</time>
     )}
 
     {resourceLinks.length > 0 && <ProjectResources links={resourceLinks} />}
 
-    {!hasInlineIntroduction && project.data.image && (
+    {cover && (
       <a
-        class:list={["project-cover-link", { "project-cover-wide": isWebRegression }]}
-        href={project.data.image}
+        class:list={["project-cover-link", { "project-cover-wide": dimensions && dimensions.width / dimensions.height > 1.48 }]}
+        href={cover}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`View full-size image of ${project.data.title}`}
       >
         <img
           class="project-cover"
-          src={project.data.image}
+          src={cover}
+          width={dimensions?.width}
+          height={dimensions?.height}
           alt={project.data.imageAlt ?? `Screenshot of ${project.data.title}`}
           loading="lazy"
           decoding="async"
@@ -94,36 +101,27 @@ if (project.id === 'invoiceflow') {
 
     </>
     )}
+    {project.id === 'company-disclosure-monitor' && <div data-project-contents></div>}
     <div class="project-body">
       <Content />
     </div>
 
     {!isEvo && <section>
       <h2>Tools & Technologies</h2>
-      <p class="technologies">
-        {project.data.technologies.join(' · ')}
-      </p>
+      <ProjectTechnologies items={project.data.technologies} />
     </section>}
   </article>
 </BaseLayout>
 
 <style>
-  .project-date {
-    font-variant-numeric: tabular-nums;
-    display: block;
-    margin: 12px 0 24px;
-    color: #64748b;
-    font-size: .9rem;
-  }
-
   .project-cover-link {
     display: block;
     width: min(100%, 520px);
-    margin: 30px auto 16px;
+    margin: 24px auto 16px;
     border-radius: 10px;
   }
 
-  .project-cover-wide { width: 100%; }
+  .project-cover-wide { width: min(100%, 640px); }
 
   .project-cover {
     display: block;

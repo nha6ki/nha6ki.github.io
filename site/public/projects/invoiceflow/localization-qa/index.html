@@ -16,12 +16,15 @@ th,td{border-bottom:1px solid #d9e5df;text-align:left;padding:.32rem .48rem;vert
 </style>
 <link rel="stylesheet" href="/report-tables.css" media="screen and (max-width: 760px)">
 <script type="module" src="/report-tables.js"></script>
+<link rel="stylesheet" href="/project-reading.css" media="screen">
+<script type="module" src="/project-reading.js"></script>
 <main>
 <p class="eyebrow">InvoiceFlow · Self-directed QA sample · 1 December 2026 · Production verification: Chrome and Firefox</p>
 <h1>Japanese Localization QA Report</h1>
 <p>Source review, correction, confirmation and CSV export for a Japanese yen invoice.</p>
 <div class="lead"><strong>Outcome:</strong> Two feedback defects were reproduced on the public demo. Both fixes passed local retesting and were then released on the public review demo without changing validation, amount handling or audit rules. The corrected CSV matched all three invoiced lines and the JPY 2,640,000 total.</div>
 <p class="small downloads"><a href="./japanese-localization-qa.pdf" download>Download report (PDF)</a> · <a href="./invoiceflow-japanese-qa-evidence.zip" download>Download evidence (ZIP)</a></p>
+<div data-project-contents></div>
 <h2>Test data and scope</h2>
 <p>I opened <a href="https://nha6ki.github.io/projects/invoiceflow/review/">InvoiceFlow’s Japanese review demo</a>, chose <code>20250125-001</code> (NI57721) and visually compared it with the <a href="https://nha6ki.github.io/projects/invoiceflow/review/sample-10.png">original Japanese invoice image</a>, an <a href="https://github.com/NI57721/typst-invoice-ja/tree/5d5e3dc19effadafe651f84f3497241f244ec779">MIT-licensed template sample</a>. This is not a client invoice or a live transaction.</p>
 <p>The <a href="https://github.com/nha6ki/nha6ki.github.io/blob/0b56a7d73622d61331c92129fddf1e5595a41506/site/scripts/check-invoice-review-browser.py">existing browser check</a> opens this source and covers CSV export on Big Corp and a missing-price draft on another sample. The added cases follow the Japanese invoice through grouped-yen input, Japanese review notes, confirmation and exported values.</p>

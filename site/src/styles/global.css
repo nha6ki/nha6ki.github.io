@@ -163,11 +163,6 @@ article h2 {
   gap: 20px;
 }
 
-.technologies {
-  font-size: .85rem;
-  color: #64748b;
-}
-
 .content-page {
   max-width: 760px;
 }
@@ -545,6 +540,32 @@ table { font-variant-numeric: tabular-nums; }
 
 .project-detail .title-unit { display: contents; }
 
+.project-detail > article.content-page { margin-inline: auto; }
+
+#main-content.project-detail article.content-page h1 { margin-block: 14px; }
+.project-detail article.content-page > .lead { margin-top: 14px; }
+.project-detail .project-date {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: .875rem;
+  color: #526277;
+}
+.project-detail article > .project-date { margin-block: 12px 24px; }
+
+@media (max-width: 640px) {
+  #main-content.project-detail h1.long-title {
+    font-size: clamp(1.75rem, 7.5vw, 2rem);
+    line-height: 1.18;
+  }
+  .project-detail article.content-page > .lead { margin-block: 12px; }
+  .project-detail .project-body :is(ul, ol):not([class]) {
+    padding-inline-start: 22px;
+  }
+  .project-detail .project-body :is(ul, ol):not([class]) > li + li {
+    margin-top: 10px;
+  }
+}
+
 /* Shared by project articles, translations and technical reports. */
 .project-detail article h2 {
   display: flex;
@@ -626,14 +647,6 @@ table { font-variant-numeric: tabular-nums; }
   margin: 0;
   border: 1px solid var(--site-rule);
   border-radius: 10px;
-}
-
-.project-result-figure figcaption {
-  margin-top: 10px;
-  color: #64748b;
-  font-size: .82rem;
-  line-height: 1.6;
-  text-align: center;
 }
 
 /* Classic DEV.to cards with category accents: 2026-11 */
@@ -866,7 +879,6 @@ table { font-variant-numeric: tabular-nums; }
   code { font-size: .91em; background: #edf3f6; border-radius: 4px; padding: .12em .25em; }
   .evo-figure {width:100%;max-width:760px;margin:26px auto}
   > p, > ol, > ul {max-width:79ch}
-  figcaption { text-align: left; color: #47596e; font-size: .9rem; }
   .evo-findings {border-block:1px solid #cfdee2;margin-block:1.4rem}
   .evo-findings a {display:grid;grid-template-columns:12.5rem 1fr;gap:.45rem 1.2rem;padding:1.25rem .25rem;color:#24374a;text-decoration:none}
   .evo-findings a+a {border-top:1px solid #d5e3ea}
