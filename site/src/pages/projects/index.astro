@@ -68,7 +68,7 @@ const filters = [
 </BaseLayout>
 
 <script>
-  import { revealCategory } from '../../lib/revealCategory';
+  import { revealCategory, watchCategories } from '../../lib/revealCategory';
 
   const filters = document.querySelector<HTMLElement>('.project-categories');
   const cards = document.querySelectorAll<HTMLAnchorElement>('#projects-grid .project-card');
@@ -100,6 +100,7 @@ const filters = [
     const selected = new URL(location.href).searchParams.get('category') ?? sessionStorage.getItem('project-category');
     const initial = Array.from(buttons).find(button => button.dataset.category === selected);
     filters.hidden = false;
+    watchCategories(filters);
     if (initial) initial.click();
   }
 </script>

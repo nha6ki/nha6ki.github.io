@@ -215,7 +215,7 @@ article.content-page > .lead {
 @media (max-width: 640px) {
   .container { width: min(100% - 32px, 960px); }
   .header-inner { min-height: 64px; }
-  .nav-list { gap: 14px; font-size: .85rem; }
+  .nav-list { gap: 0 14px; font-size: .875rem; }
   .project-grid { grid-template-columns: 1fr; }
   .footer-inner { flex-wrap: wrap; }
 }
@@ -269,13 +269,19 @@ article.content-page > .lead {
   .header-inner {
     flex-wrap: wrap;
     justify-content: flex-start;
-    padding-block: 12px;
-    gap: 8px;
+    padding-block: 12px 4px;
+    gap: 1px;
   }
 
   .brand {
     flex-shrink: 0;
     white-space: nowrap;
+  }
+
+  .nav-list a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
   }
 
   .header-inner nav {
@@ -446,12 +452,21 @@ article.content-page > .lead {
     margin: 16px -6px 14px;
     padding: 6px;
     scrollbar-width: thin;
+    mask-image: linear-gradient(to right,
+      transparent, black var(--fade-left, 0px),
+      black calc(100% - var(--fade-right, 0px)), transparent);
   }
 
-  .category-button {
+  [data-more-left] { --fade-left: 14px; }
+  [data-more-right] { --fade-right: 14px; }
+
+  :is(.article-categories, .project-categories) .category-button {
     flex: none;
-    white-space: nowrap;
-    padding-inline: 11px;
+    max-width: calc(100% - 16px);
+    padding: 6px 10px;
+    justify-content: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -528,6 +543,8 @@ article.content-page > .lead {
 .project-body:lang(ja) p { margin-bottom: 1.35em; }
 table { font-variant-numeric: tabular-nums; }
 
+.project-detail .title-unit { display: contents; }
+
 /* Shared by project articles, translations and technical reports. */
 .project-detail article h2 {
   display: flex;
@@ -557,7 +574,22 @@ table { font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
   .project-detail article h2 {
     font-size: 1.5rem;
-    gap: 12px;
+    gap: 0;
+  }
+
+  /* Only draw a rule in space left over by a single-line heading. */
+  .project-detail article h2::after {
+    flex: 1 1 0;
+    background: linear-gradient(to right, transparent 12px, var(--site-rule) 12px);
+  }
+
+  #main-content h1.ja-project-title:lang(ja) {
+    font-size: clamp(1.5rem, 7.5vw, 1.75rem);
+  }
+
+  .project-detail .title-unit {
+    display: inline-block;
+    max-width: 100%;
   }
 }
 

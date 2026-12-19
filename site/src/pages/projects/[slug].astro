@@ -34,6 +34,9 @@ const formattedDate = project.data.date
     }).format(new Date(`${project.data.date}-01T00:00:00Z`))
   : null;
 
+// Keep a project name and its separator together on narrow screens.
+const titlePrefix = project.data.title.match(/^.+? [·—→](?= )/)?.[0] ?? '';
+
 function linkInfo(url: string) {
   const parsedUrl = new URL(url);
   const hostname = parsedUrl.hostname.toLowerCase();
@@ -75,7 +78,7 @@ const resourceLinks = project.data.links.filter((link) => link !== demoLink).map
       ← All Projects
     </a>
 
-    <h1>{project.data.title}</h1>
+    <h1>{titlePrefix && <span class="title-unit">{titlePrefix}</span>}{project.data.title.slice(titlePrefix.length)}</h1>
     {project.id === 'company-disclosure-monitor' && (
       <a class="text-link" href="/projects/company-disclosure-monitor/ja/" lang="ja" hreflang="ja">日本語で読む</a>
     )}
@@ -323,6 +326,25 @@ const resourceLinks = project.data.links.filter((link) => link !== demoLink).map
   @media (max-width: 640px) {
     .project-resources {
       grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+
+    .project-resource {
+      min-height: 48px;
+      padding: 10px 13px;
+      gap: 10px;
+    }
+
+    .resource-text { gap: 1px; }
+    .resource-icon svg { width: 20px; height: 20px; }
+
+    .project-resources:has(a:nth-child(3)) .project-resource:not(:first-child) {
+      padding-block: 6px;
+    }
+
+    .project-resources:has(a:nth-child(3)) .project-resource:not(:first-child) .resource-detail {
+      display: none;
     }
   }
 

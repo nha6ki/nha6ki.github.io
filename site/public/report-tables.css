@@ -1,0 +1,13 @@
+@media screen and (max-width: 760px) {
+  .table-hint {
+    color: #465366;
+    font: 500 .875rem/1.5 system-ui, sans-serif;
+    text-align: end;
+    margin-block: 12px 4px;
+  }
+
+  .table-hint:not([hidden]) + :is(.table-scroll, table) { margin-top: 0; }
+  .art2art-technical-evaluation table th { min-width: 7.25rem; }
+  .art2art-technical-evaluation table th:first-child { min-width: 8.25rem; }
+  .table table:has(th:nth-child(5)) { min-width: 29rem; }
+}

@@ -530,6 +530,17 @@ const profileSchema = {
   }
 
   @media (max-width: 640px) {
+    .project-links, .interest-links {
+      row-gap: 0;
+    }
+
+    :is(.project-links, .experience-content, .certification-item, .interest-links) a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      max-width: 100%;
+    }
+
     .experience-item,
     .skill-group,
     .interests-list li {
