@@ -18,7 +18,7 @@ technologies:
 order: 13
 featured: true
 image: "/images/projects/nitaoto-rainfall.png"
-imageAlt: "Rainfall in the Android catalog, followed by spectrograms comparing it with Rain on a pond (rank 1, 91.3/100) and Bamboo forest (rank 2, 87.9/100)."
+imageAlt: "Home with the recording button, Listen comparing Rainfall and Bamboo forest (87.9/100) using spectrograms, and Catalog with Rainfall at the top of the list."
 links:
   - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
@@ -27,13 +27,13 @@ links:
     url: "https://nha6ki.github.io/Nitaoto/"
 ---
 
-*Rainfall and its two closest matches in Nitaoto v1.1.0 for Android.*
+*Home, Listen and Catalog in Nitaoto v1.1.0 for Android.*
 
 ## What sounds like rain?
 
 Open [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) in **Catalog** and select **Find similar sounds**. *Rain on a pond* ranks first (91.3/100) and *Bamboo forest* second (87.9/100). Play each match and compare its spectrogram with the original.
 
-**Listen** hides the second sound’s name so you can guess it. Both Listen and Catalog work without a microphone and exclude clips of the same type or with the same recordist credit as the starting clip.
+The center screenshot shows **Listen** pairing *Rainfall* with *Bamboo forest*. You can guess the second sound before tapping **Reveal B**. Both Listen and Catalog work without a microphone and exclude clips of the same type or with the same recordist credit as the starting clip.
 
 ## How Nitaoto finds similar sounds
 
