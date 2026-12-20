@@ -16,13 +16,11 @@ const matches = [
       <a href="/projects/nitaoto/evaluation/">Audio Similarity Search Evaluation</a>
     </nav>
     <h1>{title}</h1>
-    <p>Imagine recording a door closing. You tap Record a few seconds early, and the door shuts in less than a second. How can the app find that sound when most of the recording is room noise?</p>
-    <p>I built Nitaoto to search <strong>2,594 clips across 1,530 sound types</strong> on your device. It searches the full recording first. If the door stands out, you can run a second search using just that part.</p>
-
+    <p>You start recording a few seconds before a door slams. How does Nitaoto find a match when most of the clip is quiet?</p>
     <div data-project-contents></div>
     <section>
       <h2 id="selection">Which part of the recording counts?</h2>
-      <p>Nitaoto measures signal power every 25 milliseconds. It estimates the background level from the quieter frames and groups nearby bursts of sound. The group with the most energy above the background wins.</p>
+      <p>Nitaoto searches the full recording first. If a sound stands out above the background, you can try a second search using just the suggested excerpt.</p>
       <figure>
         <strong>Finding a short sound in five seconds</strong>
         <div class="timeline" aria-hidden="true">
@@ -37,30 +35,21 @@ const matches = [
           <input type="range" id="start" min="0" max="44" value="32" step="1" />
         </label>
       </figure>
-      <p>In this example, a steady tone surrounded by silence occupies 12% of the recording. In the suggested one-second excerpt, the tone occupies 60%. Near either end, the app shifts the excerpt to keep the full second within the recording.</p>
-      <details>
-        <summary>How the app sets the boundaries</summary>
-        <p>For recordings of at least 1.5 seconds, Nitaoto calculates the variance of the 16-bit samples in each 25 ms frame. It sorts these values and takes the value at one fifth of the frame count, rounded down and indexed from zero, as the background level.</p>
-        <p>A frame counts as active if its variance reaches both 1,024 and five times the background level. A run of 20 inactive frames separates two groups. The app sums the energy above the estimated background in each group’s active frames and favors the earlier group in a tie.</p>
-        <p>It adds up to 75 ms on each side, extends the excerpt to at least one second and offers it only if it leaves out at least half a second of audio.</p>
-      </details>
-      <p>A passing car can drown out the door. That is why the app lets you decide whether to use the excerpt. On Android, tap <strong>Search this excerpt</strong> to try it or <strong>Back to full recording</strong> to restore the first results.</p>
+      <p>In this example, a single tone fills <strong>12% of the recording</strong> and <strong>60% of the excerpt</strong>. Move it toward either end to see how the one-second excerpt shifts.</p>
+      <p>In a real recording, a passing car could drown out the door slam. <a href="/projects/nitaoto/#how-the-experiments-shaped-the-app">See why I made excerpt search optional</a>.</p>
     </section>
 
     <section>
-      <h2 id="search">How one recording becomes five suggestions</h2>
-      <p>I use YAMNet, a pretrained audio model, to describe a sound with a list of 1,024 numbers called an embedding. I changed the model’s output to expose these features and kept its trained weights intact.</p>
+      <h2 id="search">How Nitaoto ranks matches</h2>
       <ol>
-        <li><strong>Prepare the audio.</strong> The app converts the 32 kHz mono signal to 16 kHz with a low-pass filter, subtracts the mean and adjusts the level. Playback volume has no effect on the search.</li>
-        <li><strong>Cover the whole recording.</strong> Each window contains 15,600 samples (0.975 seconds). Windows start 0.48 seconds apart. If the last one misses the end, the app adds a window that ends on the final sample. Shorter recordings get zeros on the right.</li>
-        <li><strong>Combine the windows.</strong> A five-second recording produces ten vectors. The app shifts the model’s signed byte values up by 128, adds the vectors and scales the largest component to 255. Each component then fits in one byte.</li>
-        <li><strong>Rank the clips.</strong> Cosine similarity measures how closely two vectors point in the same direction. Home keeps the best match of each type and returns up to five types. The app sorts before rounding and breaks exact ties by clip ID.</li>
+        <li><strong>Describe the sound.</strong> YAMNet, a pretrained audio model, turns overlapping segments into feature vectors. Nitaoto combines them into one vector of 1,024 numbers.</li>
+        <li><strong>Compare the vectors.</strong> Nitaoto compares your vector with a stored vector for each of the 2,594 catalog clips. The closer their directions, the higher the cosine similarity.</li>
+        <li><strong>Rank the matches.</strong> Home keeps the best match for each sound type and shows up to five types. The app rounds scores only after ranking.</li>
       </ol>
-      <p>I precomputed a single index from the original clips. It takes <strong>2.53 MiB</strong> (2,594 × 1,024 bytes). Only the microphone recording needs a new model run. <a href="/projects/nitaoto/evaluation/">See how YAMNet compared with two simpler methods</a>.</p>
     </section>
     <section>
       <h2 id="scores">What does a score of 87.9 mean?</h2>
-      <p>Open <a href="https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918">Rainfall</a> in Catalog and choose <strong>Find similar sounds</strong>. Catalog and Listen exclude clips of the same type as A and clips with the same credited name. Home can return the same type because it starts with an unlabeled recording.</p>
+      <p>Open <a href="https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918">Rainfall</a> in Catalog and choose <strong>Find similar sounds</strong>. Catalog and Listen exclude clips of the same type as the starting clip and those credited to the same name.</p>
       <figure>
         <strong>Top three matches for Rainfall</strong>
         {matches.map(({ name, score }, index) => (
@@ -69,19 +58,12 @@ const matches = [
             <div class="measure" aria-hidden="true"><i style={{width: score + '%'}}></i></div>
           </div>
         ))}
-        <figcaption>Rainfall and Bamboo forest have a cosine similarity of about 0.87851. Multiplying by 100 and rounding to one decimal place gives 87.9.</figcaption>
+        <figcaption>Rainfall and Bamboo forest have a cosine similarity of about 0.87851. Multiply by 100 and round to one decimal place to get 87.9.</figcaption>
       </figure>
-      <p>All three screens use that calculation. The score measures similarity between feature vectors. It cannot tell you the probability that the two recordings share a source.</p>
-      <p>The charts let you investigate what you hear. In the spectrogram, time runs from left to right, higher frequencies appear near the top and brighter colors indicate stronger signals. The band chart splits energy at 250 Hz and 2 kHz. These displays use the original audio and contribute no points to the score.</p>
-    </section>
-    <section>
-      <h2 id="runtime">One catalog on Android and the web</h2>
-      <p><strong>Android.</strong> I built the interface in Kotlin with Jetpack Compose. AudioRecord captures the signal, and LiteRT runs YAMNet in a separate process. The app waits up to six seconds for the service to respond. If it fails, you can replay your recording, retry the search or discard it. The APK includes everything needed for offline search.</p>
-      <p><strong>Web.</strong> A Web Worker runs LiteRT.js with WebAssembly so the interface can respond during analysis. The browser downloads the assets it needs. I checked the web build against the signed Android v1.1.0 APK, including all eight matches for each of the 2,594 clips.</p>
-      <p>Both versions keep microphone audio in memory. Clearing the recording, recording again or leaving Home discards it. Neither version uploads microphone audio or its features.</p>
+      <p>All three screens use this scale. A high score means the sounds have similar features. It cannot tell you whether they came from the same source.</p>
     </section>
     <nav aria-label="Explore Nitaoto">
-      <a href="/projects/nitaoto/">Back to the project</a>
+      <a href="https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md">Implementation details on GitHub</a>
       <a href="https://nha6ki.github.io/Nitaoto/">Try Nitaoto in your browser →</a>
     </nav>
   </article>
@@ -113,7 +95,7 @@ const matches = [
   h1 { font-size:clamp(2rem,5vw,2.85rem); }
   section { margin:2.25rem 0; }
   p,li { margin:.7rem 0; color:#39485b; }
-  strong,summary { color:#182d37; }
+  strong { color:#182d37; }
   figure { margin:1.4rem 0; padding:clamp(14px,3vw,24px); border:1px solid #dce3ea; border-radius:12px; }
   .timeline { position:relative; height:56px; margin:1rem 0 .3rem; background:repeating-linear-gradient(to right,#d7e0ea 0 1px,#f1f5f9 1px 20%); }
   .selection { position:absolute; left:var(--left,60%); width:20%; height:100%; background:#cfe1fb; outline:2px solid #3667ad; outline-offset:-2px; }
@@ -125,7 +107,6 @@ const matches = [
   figcaption .frame { background:#cfe1fb; border:1px solid #3667ad; }
   label:not([hidden]) { display:block; }
   input { width:100%; display:block; margin:0; height:36px; accent-color:#087567; cursor:pointer; }
-  summary { font-weight:600; cursor:pointer; }
   .match { border-bottom:1px solid #dce3ea; padding:1rem 0; }
   .row b { color:#08675d; }
   .measure,.measure i { display:block; background:#edf1f5; border-radius:3px; height:10px; }

@@ -43,13 +43,11 @@ const [yamnet, mfcc, mel] = results;
       <a href="/projects/nitaoto/">Nitaoto for Android</a>
     </nav>
     <h1>{title}</h1>
-    <p>Could Nitaoto find another recording of the same kind of sound among its first five suggestions?
-      I compared three ways to rank recordings. <strong>YAMNet had the highest average hit rate at {pct(yamnet.macro)}</strong>
-      across 139 sound types, followed by MFCC at {pct(mfcc.macro)} and LogMel at {pct(mel.macro)}.</p>
+    <p>I chose <strong>YAMNet</strong> for Nitaoto because it ranked the original sound type in the top five more often than MFCC or LogMel did. Its hit rate was <strong>{pct(yamnet.macro)}</strong> when each of the 139 sound types counted equally.</p>
     <div data-project-contents></div>
     <section>
       <h2 id="chart-heading">What counts as a hit?</h2>
-      <p>Suppose the input is a recording of rain. I removed every clip credited to the same name, then kept the highest-scoring clip of each sound type. If rain appeared in the first five types, I counted a hit. A different label, such as rustling leaves, could sound similar and still count as a miss.</p>
+      <p>For a query such as rain, I excluded the recording itself and every other clip with the same recordist credit. I then kept the best match for each type. If rain appeared in the top five types, I counted a hit.</p>
       <figure aria-labelledby="chart-heading">
         <div class="toolbar">
           <strong>Top-five hit rate</strong>
@@ -70,49 +68,33 @@ const [yamnet, mfcc, mel] = results;
         </ul>
         <figcaption id="explain">Each of the 139 types contributes equally, regardless of how many recordings it has.</figcaption>
       </figure>
-      <p>YAMNet found the correct type for {yamnet.hits} of 1,080 recordings ({pct(yamnet.micro)}).
-        Types with more recordings contribute more to that figure. I used the average across types ({pct(yamnet.macro)}) as the main measure so a few common sounds would carry less weight.</p>
+      <p>YAMNet found the original type for <strong>{yamnet.hits} of 1,080 recordings ({pct(yamnet.micro)})</strong>. Common sounds contribute more to that figure. Averaging by type gives rare sounds equal weight.</p>
     </section>
     <section>
       <h2>Why I chose YAMNet</h2>
-      <p>I used an earlier catalog of 2,698 clips and 1,260 types. Only 208 types had recordings under more than one name.
-        I used 69 types to select a method and the other 139 to evaluate it. All three methods searched the same catalog using cosine similarity and the original audio.</p>
-      <table class="selection">
+      <p>I tested all three methods on an earlier catalog of 2,698 clips. Each method ranked clips by cosine similarity. I used 69 sound types to select a method and 139 others to evaluate it. Each type had recordings credited to at least two different names. YAMNet led on both sets.</p>
+      <table>
         <caption>Average top-five hit rate by sound type</caption>
-        <thead><tr><th scope="col">Method</th><th scope="col">Selection<span>69 types</span></th><th scope="col">Evaluation<span>139 types</span></th><th scope="col">Evaluation hits<span>1,080 recordings</span></th></tr></thead>
+        <thead><tr><th scope="col">Method</th><th scope="col">Selection<span>69 types</span></th><th scope="col">Evaluation<span>139 types</span></th></tr></thead>
         <tbody>
-          {results.map(({name,macro,hits},i) => (
-            <tr><th scope="row">{name}</th><td data-name="Selection">{pct(selection[i].macro)}</td>
-              <td data-name="Evaluation"><strong>{pct(macro)}</strong></td><td data-name="Evaluation hits">{hits} / 1,080</td></tr>
+          {results.map(({name,macro},i) => (
+            <tr><th scope="row">{name}</th><td>{pct(selection[i].macro)}</td><td><strong>{pct(macro)}</strong></td></tr>
           ))}
         </tbody>
       </table>
-      <p>YAMNet led on both sets. On the evaluation set, its average hit rate exceeded MFCC’s by <strong>{(yamnet.macro-mfcc.macro).toFixed(2)} percentage points</strong> and LogMel’s by <strong>{(yamnet.macro-mel.macro).toFixed(2)} points</strong>. I calculated the differences before rounding.</p>
       <details>
-        <summary>How the three methods represent a sound</summary>
-        <p>Each method starts from the same 64-band log-mel spectrogram inside YAMNet. I kept all 96 frames per window, including overlap and padding.</p>
-        <p><strong>LogMel</strong> uses the mean and standard deviation of each band over time, giving 128 values. <strong>MFCC</strong> applies a cosine transform to each frame and summarizes coefficients 1 through 20 the same way, giving 40 values. I standardized each dimension across the catalog for both methods.</p>
-        <p><strong>YAMNet</strong> uses learned features. I added the window vectors and stored the 1,024 components as bytes. The comparison covers the complete methods, including how they summarize the windows.</p>
+        <summary>How large was YAMNet’s lead?</summary>
+        <p>On the evaluation set, YAMNet outperformed MFCC by <strong>{(yamnet.macro-mfcc.macro).toFixed(2)} percentage points</strong> (95% confidence interval 23.68 to 33.99) and LogMel by <strong>{(yamnet.macro-mel.macro).toFixed(2)} points</strong> (95% confidence interval 26.69 to 37.24).</p>
+        <p>I calculated differences before rounding. For each of 10,000 bootstrap samples, I drew 139 sound types with replacement and used the same draw for all three methods. The intervals are separate, with no adjustment for multiple comparisons.</p>
       </details>
-      <details>
-        <summary>How much did the differences vary across sound types?</summary>
-        <p>I resampled 139 types with replacement 10,000 times, using the same sampled types for each method. The middle 95% of the differences ranged from +23.68 to +33.99 percentage points for YAMNet versus MFCC and +26.69 to +37.24 for YAMNet versus LogMel.</p>
-        <p>These are separate percentile bootstrap intervals (seed 624), with no adjustment for multiple comparisons. The queries had appeared in earlier experiments. Different credited names may also refer to the same person. This test cannot establish performance on new phone recordings or how similar the results sound to listeners.</p>
-      </details>
+      <p>This test measures agreement with catalog labels. A bamboo forest can sound like rain and still count as a miss. The recordings had appeared in earlier experiments, so these results cannot establish performance on new phone recordings.</p>
     </section>
     <section>
-      <h2>Should the app choose a short excerpt automatically?</h2>
-      <p>I checked this separately on the release catalog of 2,594 clips. Of these, 1,245 recordings across 183 types had a same-type match credited to another name. For each query, I excluded the query itself and every other clip credited to the same recordist name. Clips of the same type under other names remained eligible. When you search with a microphone, the app searches the full catalog.</p>
-      <p>Searching the full recordings produced 612 hits. Using the suggested excerpt in all 756 cases where one was available gained 50 hits but lost 55, leaving 607. The average across types moved from 35.74% to 36.04%. The difference before rounding was +0.29 percentage points, with a 95% bootstrap interval from −1.42 to +2.00.</p>
-      <p>There was no clear overall gain. <strong>Nitaoto searches the full recording first</strong> and lets you try the excerpt. I have not measured how well people choose excerpts themselves.</p>
-      <p class="note">The two evaluations share 797 queries. I report them separately because the catalogs and the questions differ.</p>
-    </section>
-    <section>
-      <h2>Check the numbers</h2>
-      <p>The CSV contains the first matching rank for each method on 562 selection queries and 1,080 evaluation queries. A rank from 1 to 5 counts as a hit. Group the rows by split first, since type and query IDs restart in each split.</p>
+      <h2 id="project-section-4">Check the numbers</h2>
+      <p>The CSV lists the first matching rank for each method across 562 selection queries and 1,080 evaluation queries. Group by <code>split</code> first because the IDs restart in each set.</p>
       <nav aria-label="Data and implementation">
         <a href="/projects/nitaoto/evaluation-clean.csv" download="nitaoto-evaluation-clean.csv">Download ranks (CSV)</a>
-        <a href="https://github.com/nha6ki/Nitaoto/blob/main/EVALUATION.md">Recalculate the rates in Python</a>
+        <a href="https://github.com/nha6ki/Nitaoto/blob/main/EVALUATION.md">Methods and Python code</a>
         <a href="/projects/nitaoto/technical/">How the search works →</a>
       </nav>
     </section>
@@ -158,14 +140,13 @@ const [yamnet, mfcc, mel] = results;
   .mfcc i { background: #7956a9; }
   .chosen { font-weight: 700; color: #08675d; }
   .chosen i { background: #087567; }
-  figcaption, .note, th span { color: #526070; font-size: .9rem; line-height: 1.5; }
+  figcaption, th span { color: #526070; font-size: .9rem; line-height: 1.5; }
   table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; font-size: .94rem; }
   caption { text-align: left; font-weight: 650; margin-bottom: .6rem; }
   td, th { text-align: right; border-bottom: 1px solid #dce3ea; padding: .75rem; }
   thead { background: #f3f6f9; }
-  th:first-child { text-align: left; width: 45%; }
+  th:first-child { text-align: left; }
   tbody th { font-weight: 500; }
-  .selection th:first-child { width: auto; }
   th span { display: block; white-space: nowrap; }
   details { border-bottom: 1px solid #dce3ea; }
   details:first-of-type { border-top: 1px solid #dce3ea; margin-top: 1.2rem; }
@@ -176,13 +157,8 @@ const [yamnet, mfcc, mel] = results;
     li { grid-template-columns: 1fr auto; gap: .32rem .5rem; }
     .track { grid-column: 1 / -1; grid-row: 2; }
     .track, i { height: 9px; }
-    table, tbody, caption { display: block; }
-    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-    tr { display: grid; grid-template-columns: 1fr 1fr; }
-    th:first-child { grid-column: 1 / -1; width: 100%; background: #f3f6f9; font-weight: 650; }
-    td, th { text-align: left; border: 0; padding: .5rem; }
-    td::before { content: attr(data-name); display: block; font-size: .83rem; color: #526070; }
-    td:last-child { grid-column: 1 / -1; padding-bottom: 1rem; }
-    th span { display: inline; }
+    table { font-size: .85rem; }
+    td, th { padding: .6rem .2rem; }
+    th span { font-size: .78rem; }
   }
 </style>
