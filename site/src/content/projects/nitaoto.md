@@ -31,17 +31,17 @@ links:
 
 ## What sounds like rain?
 
-For [this recording of rainfall](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918), the closest match in Catalog is rain on a pond. The second is a bamboo forest, with a similarity score of **87.9 out of 100**. You can listen to both clips and compare their spectrograms.
+For [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918), **Catalog** ranks rain on a pond first and a bamboo forest second. Play both matches and compare their spectrograms.
 
-On **Home**, you can record for half a second to five seconds. Nitaoto suggests up to five matches, one per sound type. **Listen** turns a pair of clips into a guessing game. Both Listen and Catalog work without microphone access.
+**Listen** hides the second sound’s name so you can guess it. Both Listen and Catalog work without a microphone and exclude clips of the same type or with the same recordist credit as the starting clip.
 
-## Fitting the search index into 2.53 MiB
+## How Nitaoto finds similar sounds
 
-I used **YAMNet**, a pretrained audio model, to analyze the catalog once, before packaging the app. For each clip, I combined features from overlapping windows into one 1,024-dimensional vector.
+Record 0.5 to 5 seconds on **Home**. Nitaoto combines features from overlapping segments into one 1,024-dimensional vector using **YAMNet**, a pretrained audio model. It ranks clips by cosine similarity, keeps the best match per sound type and shows up to five types.
 
-I quantized each component to eight bits. The vectors for all 2,594 clips occupy **2.53 MiB**, 75% less space than the same vectors stored as 32-bit floats. I bundled the index, audio and model in the APK. At search time, only your recording passes through YAMNet.
+I precomputed the vectors for all 2,594 clips and quantized each component to eight bits. The index occupies **2.53 MiB**, 75% less space than 32-bit floats would require. I bundled it with the model and audio in the APK so only your recording needs a new model run.
 
-All three screens calculate scores by multiplying cosine similarity by 100. For easier listening, I normalized playback to a target of −24 LUFS. This adjustment leaves the search vectors and rankings unchanged. [See how the search works](/projects/nitaoto/technical/).
+All three screens multiply cosine similarity by 100 and round after ranking. For rain and the bamboo forest, 0.87851 becomes **87.9 out of 100**. A high score alone cannot tell you whether the sounds share a source. Playback normalization targets −24 LUFS and leaves rankings unchanged. [See the technical notes](https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md).
 
 ## Recovering from a failed search
 
@@ -57,9 +57,11 @@ I averaged the hit rates across 139 sound types so that common sounds carried no
 
 This test measures agreement with catalog labels. A listener might find the bamboo forest a good match for rain even though the labels differ.
 
-**Deciding when to trim a recording.** I used the quieter 25 ms frames to estimate the background level and locate brief sounds. In a separate test on the release catalog, I excluded all clips credited to the same name as the query, including the query itself. Switching to the suggested excerpt turned 50 misses into hits but 55 hits into misses. With no clear overall gain, I made the full recording the default and added **Search this excerpt** as an option.
-
 [Explore the results, confidence intervals and underlying data](/projects/nitaoto/evaluation/).
+
+**Choosing a recording excerpt.** Nitaoto uses quieter 25 ms frames to estimate the background level. If you record a door slam, a louder passing car may dominate the suggested excerpt.
+
+In a separate test on the release catalog, I excluded each query and all clips with the same recordist credit. Using every suggested excerpt turned 50 misses into hits but 55 hits into misses. Nitaoto therefore searches the full recording first and offers **Search this excerpt** as an option.
 
 ## Testing and release
 
