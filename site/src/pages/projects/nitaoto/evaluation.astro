@@ -102,7 +102,7 @@ const [yamnet, mfcc, mel] = results;
     </section>
     <section>
       <h2>Should the app choose a short excerpt automatically?</h2>
-      <p>I checked this separately on the release catalog of 2,594 clips. Of these, 1,245 recordings across 183 types had a same-type match credited to another name. I allowed same-type matches to simulate a microphone search.</p>
+      <p>I checked this separately on the release catalog of 2,594 clips. Of these, 1,245 recordings across 183 types had a same-type match credited to another name. For each query, I excluded the query itself and every other clip credited to the same recordist name. Clips of the same type under other names remained eligible. When you search with a microphone, the app searches the full catalog.</p>
       <p>Searching the full recordings produced 612 hits. Using the suggested excerpt in all 756 cases where one was available gained 50 hits but lost 55, leaving 607. The average across types moved from 35.74% to 36.04%. The difference before rounding was +0.29 percentage points, with a 95% bootstrap interval from −1.42 to +2.00.</p>
       <p>There was no clear overall gain. <strong>Nitaoto searches the full recording first</strong> and lets you try the excerpt. I have not measured how well people choose excerpts themselves.</p>
       <p class="note">The two evaluations share 797 queries. I report them separately because the catalogs and the questions differ.</p>
