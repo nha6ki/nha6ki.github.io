@@ -3,6 +3,7 @@ title: "Nitaoto for Android"
 categories: ["android", "ai", "web", "analysis"]
 cardSummary: "Match a recording to similar sounds in an offline library of 2,594 clips."
 summary: "I built and released a native Android app with Kotlin and Jetpack Compose. It runs a neural network on your phone to find similar sounds in an offline library of 2,594 clips across 1,530 sound types."
+detailSummary: "I built and released a native Android app with Kotlin and Jetpack Compose. Nitaoto matches your recording against 2,594 clips across 1,530 sound types, entirely offline."
 date: "2026-12"
 technologies:
   - Kotlin
@@ -14,11 +15,12 @@ technologies:
   - Robolectric
   - Python
   - NumPy
+  - JavaScript
   - WebAssembly
 order: 13
 featured: true
 image: "/images/projects/nitaoto-rainfall.png"
-imageAlt: "Home with the recording button, Listen comparing Rainfall and Bamboo forest (87.9/100) using spectrograms, and Catalog with Rainfall at the top of the list."
+imageAlt: "Home shows the recording button. Listen compares the spectrograms of Rainfall and Bamboo forest (87.9/100). Catalog lists Rainfall first."
 links:
   - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
@@ -31,38 +33,38 @@ links:
 
 ## What sounds like rain?
 
-Open [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) in **Catalog** and select **Find similar sounds**. *Rain on a pond* ranks first (91.3/100) and *Bamboo forest* second (87.9/100). Play each match and compare its spectrogram with the original.
+Open [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) in **Catalog** and select **Find similar sounds**. *Rain on a pond* ranks first (91.3/100). The second match is *Bamboo forest* (87.9/100).
 
-The center screenshot shows **Listen** pairing *Rainfall* with *Bamboo forest*. You can guess the second sound before tapping **Reveal B**. Both Listen and Catalog work without a microphone and exclude clips of the same type or with the same recordist credit as the starting clip.
+The center screenshot shows *Rainfall* and *Bamboo forest* in **Listen**, where you can guess the second sound before revealing its name. I used a short-time Fourier transform to generate spectrograms on a shared scale so you can compare the two sounds visually.
 
 ## How Nitaoto finds similar sounds
 
-Record 0.5 to 5 seconds on **Home**. Nitaoto combines features from overlapping segments into one 1,024-dimensional vector using **YAMNet**, a pretrained audio model. It ranks clips by cosine similarity, keeps the best match per sound type and shows up to five types.
+I adapted **YAMNet**, a pretrained audio classifier, to output a 1,024-dimensional feature vector without changing its learned weights. That lets the app compare sounds even when their labels differ.
 
-I precomputed the vectors for all 2,594 clips and quantized each component to eight bits. The index occupies **2.53 MiB**, 75% less space than 32-bit floats would require. I bundled it with the model and audio in the APK so only your recording needs a new model run.
+1. **Build the index.** I used Python and NumPy to precompute a vector for each clip. With eight bits per component, the index takes up **2.53 MiB**, 75% less space than with 32-bit floats. I bundled the index, model and audio in the APK.
+2. **Process the recording.** On **Home**, the app uses Android’s `AudioRecord` API to capture 0.5 to 5 seconds of audio. It resamples the audio to 16 kHz and combines features from overlapping segments into one vector. Only the new recording goes through YAMNet.
+3. **Rank the matches.** The app compares the recording with every indexed clip using cosine similarity. It returns up to five sound types, keeping only the best match for each.
 
-All three screens multiply cosine similarity by 100 and round after ranking. For rain and the bamboo forest, 0.87851 becomes **87.9 out of 100**. A high score alone cannot tell you whether the sounds share a source. Playback normalization targets −24 LUFS and leaves rankings unchanged.
+All three screens multiply cosine similarity by 100. The **87.9** for rain and bamboo describes the similarity of their features. It does not tell you how likely they are to share a source.
 
-## Recovering from a failed search
+## Retrying without losing the recording
 
-An early build crashed on a test phone when recording stopped, whether I tapped Stop or let the timer run out. I moved **LiteRT inference into a separate process**. The main app captures the audio with Android’s `AudioRecord` API and keeps it in memory.
+An early build crashed on a test phone when recording stopped. I moved **LiteRT inference into a separate Android process**. The main process keeps the recording in memory and sends a copy to the service, which returns the feature vector.
 
-If the inference service exits or fails to respond within six seconds, you can replay the recording and retry the search. The app discards the audio when you clear it, record again or leave Home.
+If the service exits or fails to respond within six seconds, you can replay the recording and retry. The recording stays in memory until you clear it, record again or leave Home. The app never uploads it or saves it to a file.
 
-## How the experiments shaped the app
+## How testing shaped the search
 
-**Choosing a search method.** I tested three methods on 1,080 recordings from an earlier catalog. For each query, I excluded clips with the same recordist credit and counted a hit if the original sound type appeared in the top five.
+**Model choice.** I tested whether the top five results included the original sound type for 1,080 recordings from an earlier catalog. With each of the 139 types weighted equally, YAMNet had a higher hit rate than MFCC or log-mel features.
 
-I averaged the hit rates across 139 sound types so that common sounds carried no more weight than rare ones. **YAMNet led at 43.17%**, followed by MFCC at 14.44% and LogMel at 11.30%.
+**Excerpt selection.** I used quieter 25 ms frames to estimate the background level and isolate prominent sounds. In a separate test of 756 clips, searching the suggested excerpt turned 50 misses into hits but 55 hits into misses. Home therefore searches the full recording first and offers **Search this excerpt** as an option.
 
-This test measures agreement with catalog labels. A listener might find the bamboo forest a good match for rain even though the labels differ.
+## Keeping Android and web results consistent
 
-**Choosing a recording excerpt.** Nitaoto uses quieter 25 ms frames to estimate the background level. If you record a door slam, a louder passing car may dominate the suggested excerpt.
+I built the [web version](https://nha6ki.github.io/Nitaoto/) in JavaScript. It runs the same model locally with LiteRT.js and WebAssembly in a Web Worker, keeping inference off the browser’s main thread.
 
-In a separate test on the release catalog, I excluded each query and all clips with the same recordist credit. Using every suggested excerpt turned 50 misses into hits but 55 hits into misses. Nitaoto therefore searches the full recording first and offers **Search this excerpt** as an option.
+I verified that the model and index matched byte for byte across both versions. I independently recalculated the eight closest matches for each catalog clip, excluding clips of the same type or with the same recordist credit. All **20,752 matches** appeared in the expected order on both platforms.
 
-## Testing and release
+## Android release
 
-All 23 automated Android tests passed, including Robolectric and Compose UI tests covering recording, retries and navigation. I tested the signed v1.1.0 build on a phone and [published the APK on GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). The app supports Android 9 and later and automatically uses Japanese or English based on the device’s language preferences.
-
-I also built a [web version](https://nha6ki.github.io/Nitaoto/) using JavaScript and WebAssembly. The model and search index matched the Android files byte for byte. I checked each clip’s audio and charts, then independently recalculated its eight closest eligible matches. Both versions returned all **20,752 suggestions** in the expected order.
+All 23 automated Android tests passed, including Compose UI tests for manual and automatic recording stops and for retries after a failed search. I tested the signed build on a phone and [released v1.1.0 on GitHub](https://github.com/nha6ki/Nitaoto-Android/releases/tag/v1.1.0). Nitaoto supports Android 9 and later and automatically uses Japanese or English based on device preferences.
