@@ -57,7 +57,7 @@ I averaged the hit rates across 139 sound types so that common sounds carried no
 
 This test measures agreement with catalog labels. A listener might find the bamboo forest a good match for rain even though the labels differ.
 
-**Deciding when to trim a recording.** I used the quieter 25 ms frames to estimate the background level and locate brief sounds. In a separate test on the release catalog, switching to the suggested excerpt turned 50 misses into hits but 55 hits into misses. With no clear overall gain, I made the full recording the default and added **Search this excerpt** as an option.
+**Deciding when to trim a recording.** I used the quieter 25 ms frames to estimate the background level and locate brief sounds. In a separate test on the release catalog, I excluded all clips credited to the same name as the query, including the query itself. Switching to the suggested excerpt turned 50 misses into hits but 55 hits into misses. With no clear overall gain, I made the full recording the default and added **Search this excerpt** as an option.
 
 [Explore the results, confidence intervals and underlying data](/projects/nitaoto/evaluation/).
 
