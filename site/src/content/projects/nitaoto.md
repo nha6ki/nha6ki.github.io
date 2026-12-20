@@ -41,7 +41,7 @@ Record 0.5 to 5 seconds on **Home**. Nitaoto combines features from overlapping 
 
 I precomputed the vectors for all 2,594 clips and quantized each component to eight bits. The index occupies **2.53 MiB**, 75% less space than 32-bit floats would require. I bundled it with the model and audio in the APK so only your recording needs a new model run.
 
-All three screens multiply cosine similarity by 100 and round after ranking. For rain and the bamboo forest, 0.87851 becomes **87.9 out of 100**. A high score alone cannot tell you whether the sounds share a source. Playback normalization targets −24 LUFS and leaves rankings unchanged. [See the technical notes](https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md).
+All three screens multiply cosine similarity by 100 and round after ranking. For rain and the bamboo forest, 0.87851 becomes **87.9 out of 100**. A high score alone cannot tell you whether the sounds share a source. Playback normalization targets −24 LUFS and leaves rankings unchanged.
 
 ## Recovering from a failed search
 
