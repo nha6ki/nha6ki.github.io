@@ -18,7 +18,7 @@ technologies:
 order: 13
 featured: true
 image: "/images/projects/nitaoto.png"
-imageAlt: "Three screens from an earlier Android build of Nitaoto showing the recording button, a listening game with two spectrograms, and the sound catalog."
+imageAlt: "Nitaoto v1.1.0 for Android showing the recording screen, two spectrograms with a similarity score of 91.0 out of 100, and the illustrated sound catalog."
 links:
   - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
@@ -27,7 +27,7 @@ links:
     url: "https://nha6ki.github.io/Nitaoto/"
 ---
 
-*Home, Listen and Catalog in an earlier Android build.*
+*Home, Listen and Catalog in Nitaoto v1.1.0 for Android.*
 
 ## What sounds like rain?
 
