@@ -17,8 +17,8 @@ technologies:
   - WebAssembly
 order: 13
 featured: true
-image: "/images/projects/nitaoto.png"
-imageAlt: "Nitaoto v1.1.0 for Android showing the recording screen, two spectrograms with a similarity score of 91.0 out of 100, and the illustrated sound catalog."
+image: "/images/projects/nitaoto-rainfall.png"
+imageAlt: "Rainfall in the Android catalog, followed by spectrograms comparing it with Rain on a pond (rank 1, 91.3/100) and Bamboo forest (rank 2, 87.9/100)."
 links:
   - label: "Android APK & Setup"
     url: "https://github.com/nha6ki/Nitaoto-Android"
@@ -27,11 +27,11 @@ links:
     url: "https://nha6ki.github.io/Nitaoto/"
 ---
 
-*Home, Listen and Catalog in Nitaoto v1.1.0 for Android.*
+*Rainfall and its two closest matches in Nitaoto v1.1.0 for Android.*
 
 ## What sounds like rain?
 
-For [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918), **Catalog** ranks rain on a pond first and a bamboo forest second. Play both matches and compare their spectrograms.
+Open [this rainfall recording](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) in **Catalog** and select **Find similar sounds**. *Rain on a pond* ranks first (91.3/100) and *Bamboo forest* second (87.9/100). Play each match and compare its spectrogram with the original.
 
 **Listen** hides the second sound’s name so you can guess it. Both Listen and Catalog work without a microphone and exclude clips of the same type or with the same recordist credit as the starting clip.
 
