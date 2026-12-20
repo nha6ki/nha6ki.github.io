@@ -57,8 +57,6 @@ I averaged the hit rates across 139 sound types so that common sounds carried no
 
 This test measures agreement with catalog labels. A listener might find the bamboo forest a good match for rain even though the labels differ.
 
-[Explore the results, confidence intervals and underlying data](/projects/nitaoto/evaluation/).
-
 **Choosing a recording excerpt.** Nitaoto uses quieter 25 ms frames to estimate the background level. If you record a door slam, a louder passing car may dominate the suggested excerpt.
 
 In a separate test on the release catalog, I excluded each query and all clips with the same recordist credit. Using every suggested excerpt turned 50 misses into hits but 55 hits into misses. Nitaoto therefore searches the full recording first and offers **Search this excerpt** as an option.
