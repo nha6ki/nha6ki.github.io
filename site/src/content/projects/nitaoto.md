@@ -26,39 +26,34 @@ links:
 
 ## What sounds like rain?
 
-For [this recording of rain](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918), Nitaoto’s second suggestion is the sound of bamboo rustling in a forest. You can listen to the clips in turn and compare their spectrograms to see which frequencies they share.
+Open [Rainfall](https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918) in **Catalog** and choose **Find similar sounds**. The first match is rain on a pond. The second is a bamboo forest. Play the two recordings in turn and compare their spectrograms to see how the sound changes over time.
 
-On **Home**, record up to five seconds of audio. Nitaoto searches **1,530 sound types** and suggests up to five matches, one per type. Tap A to hear your recording or the selected excerpt, then B to hear a match.
+I built **Nitaoto for Android** so you can try the same idea with sounds around you. On **Home**, record for half a second to five seconds. The app searches 1,530 sound types offline and suggests up to five, with one clip per type. It searches the full recording first. If a brief sound stands out, tap **Search this excerpt** to focus on it.
 
-The other two screens work without microphone access. In **Listen**, try to identify sound B before revealing its name. In **Catalog**, search by name or browse by category.
-
-Nitaoto automatically uses Japanese if it’s first in your device’s language preferences. Otherwise, it uses English.
-
-## How Nitaoto finds matches
-
-For recording searches, I used **YAMNet**, a pretrained audio model. It converts overlapping segments of audio into 1,024-dimensional feature vectors. The app combines these into a single vector and ranks catalog clips by cosine similarity.
-For brief sounds, the app can focus on the most prominent part of the recording. You can switch back to the full recording if it selects the wrong moment.
-
-The score on Home normally reflects how closely the YAMNet features match. Listen uses a different score based on how the clips distribute energy across frequencies and how often they reach different volume levels. Neither score tells you the probability that the two sounds came from the same source.
+**Listen** turns the comparison into a guessing game. Play A and B, then reveal B’s name. **Shuffle B only** keeps A and draws from the eight closest eligible sound types. Both Listen and Catalog work without microphone access.
 
 ## Building a reliable offline app
 
-I packaged the model, search index, and clips in the APK so the app can run offline. I used Android’s `AudioRecord` API for mono recording and Kotlin coroutines to cancel capture when you switch apps.
+I built the interface with Jetpack Compose and used Android’s `AudioRecord` API to capture mono audio. The APK includes the recordings, model and search index. Microphone audio stays in memory until you clear it, record again or leave Home.
 
-Your recording stays in memory. Nitaoto never uploads it or saves it to a file. Clearing the recording, recording again, or switching tabs discards the audio.
+An early build crashed on a test phone when recording stopped, whether I tapped Stop or let the timer run out. I moved LiteRT inference into a separate Android process. If the service exits or times out, the app keeps the recording available for playback and another search. If an excerpt search fails, the full recording’s results stay on screen.
 
-An early build crashed on a test phone when recording ended, whether I stopped it manually or let the timer run out. I moved **LiteRT** inference into a service that runs in a separate process. If the service exits or times out, Nitaoto switches to a simpler comparison of frequency and loudness distributions and explains the change on screen.
+I used Robolectric and Compose UI tests to exercise cancellation, repeated recordings and service failures. I also tested the signed v1.1.0 build on an Android phone.
 
-I used Robolectric and Compose UI tests to check cancellation, early stops, and repeat recordings. I also simulated service failures and timeouts, then verified recording on an Android device.
+## One score across all three screens
+
+I used YAMNet, a pretrained audio model, to turn overlapping windows of sound into a single 1,024-dimensional vector per clip. I computed the catalog vectors in advance, so the phone only needs to run the model on your recording.
+
+Home, Listen and Catalog all use cosine similarity multiplied by 100. Rainfall and Bamboo forest score **87.9 out of 100**. This measures how closely their features match. It cannot tell you how likely they are to have the same source. [See how the app selects an excerpt and ranks matches](/projects/nitaoto/technical/).
 
 ## Why I chose YAMNet
 
-I compared nine methods on an earlier catalog. I chose YAMNet using 69 sound types, then tested all nine methods on 1,080 recordings spanning 139 other types. For each recording, I excluded clips with the same recordist credit and checked whether the original sound type appeared in the top five.
+I compared three methods on an earlier catalog. For each query, I excluded recordings with the same credited name and checked whether the same sound type appeared in the top five. Across 139 evaluation types, the average hit rate was **43.17% for YAMNet**, 14.44% for MFCC and 11.30% for LogMel.
 
-The average top-five hit rate was **31.06%** for YAMNet and **8.44%** for the frequency and loudness baseline. Combining the scores (90% YAMNet, 10% baseline) yielded **30.96%**. Each sound type and each of the five test conditions carried equal weight. The extra calculation offered no clear improvement.
-
-These results measure agreement with catalog labels. They do not establish how similar the matches sound to listeners or how well the current app performs on new phone recordings. [Compare all nine methods and explore the test data](/projects/nitaoto/evaluation/).
+This test measured how often the search recovered a catalog label. A listener might still find the bamboo forest a good match for rain, even though the labels differ. [Explore the comparison and the limits of the test](/projects/nitaoto/evaluation/).
 
 ## Android and web versions
 
-I distribute the signed APK for Android 9 and later through [GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). You can also [try Nitaoto in your browser](https://nha6ki.github.io/Nitaoto/). The [web build script](https://github.com/nha6ki/Nitaoto/blob/main/build_search.py) verifies the APK and extracts the same recordings, model, and search index. [See how Nitaoto selects audio, ranks matches and calculates scores](/projects/nitaoto/technical/).
+[Download the signed APK](https://github.com/nha6ki/Nitaoto-Android/releases/latest) for Android 9 or later. The app automatically uses Japanese if it comes first in your device’s language preferences. Otherwise, it uses English.
+
+You can also [try Nitaoto in a browser](https://nha6ki.github.io/Nitaoto/). I verified that the web build and Android v1.1.0 share the same 2,594 clips, model, search index, charts and suggested matches.

@@ -195,15 +195,15 @@ export const workSamples: readonly WorkSample[] = [
     group: 'AI evaluation & performance testing',
     id: 'audio-similarity-search',
     title: 'Audio Similarity Search Evaluation',
-    description: 'Compare nine search methods and see how noise affected Nitaoto’s top-five hit rate.',
+    description: 'Compare three ways to find similar sounds and see how the hit rate changes when each sound type gets equal weight.',
     preview: {
       url: '/images/work-samples/audio-similarity-search.svg',
-      alt: 'Average top-five hit rates across five test conditions. YAMNet achieved 31.06%, the 90/10 blend achieved 30.96%, and the frequency and loudness baseline achieved 8.44%.',
+      alt: 'Top-five hit rates averaged over 139 sound types. YAMNet scored 43.17%, MFCC 14.44% and LogMel 11.30%.',
       width: 760, height: 428,
     },
     artifactLabel: 'Compare methods',
     artifactUrl: '/projects/nitaoto/evaluation/',
-    source: { label: 'Results (CSV)', url: '/projects/nitaoto/evaluation.csv', downloadFilename: 'nitaoto-evaluation.csv' },
+    source: { label: 'Results (CSV)', url: '/projects/nitaoto/evaluation-clean.csv', downloadFilename: 'nitaoto-evaluation-clean.csv' },
     projectUrl: '/projects/nitaoto/',
   },
   {
