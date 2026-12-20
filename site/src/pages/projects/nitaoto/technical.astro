@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const title = 'How Nitaoto Finds Similar Sounds';
+const description = 'Follow a recording through Nitaoto’s on-device search, from selecting a brief sound to ranking matches and comparing their frequency and loudness profiles.';
+const matches = [
+  { name: 'Rain on a pond', frequency: 38, loudness: 54 },
+  { name: 'Bamboo forest', frequency: 58, loudness: 96 },
+  { name: 'Wind chime', frequency: 79, loudness: 86 },
+];
+---
+<BaseLayout title={title + ' | Haruki Niwa'} description={description}>
+  <article>
+    <nav aria-label="Related pages">
+      <a href="/projects/nitaoto/">← Nitaoto for Android</a>
+      <a href="/projects/nitaoto/evaluation/">Audio Similarity Search Evaluation</a>
+    </nav>
+    <h1>{title}</h1>
+    <p>Imagine recording a door closing. You tap Record a few seconds early, and the door shuts in less than a second. How can the app find that sound when most of the recording is room noise?</p>
+    <p>I built Nitaoto to do the entire search on your device. It picks a section of your recording, extracts its acoustic features and compares them with <strong>2,594 clips across 1,530 sound types</strong>.</p>
+
+    <div data-project-contents></div>
+    <section>
+      <h2 id="selection">Which part of the recording counts?</h2>
+      <p>Nitaoto measures signal power every 25 milliseconds. It estimates the background level from the quieter frames and groups nearby bursts of sound. The group with the most energy above the background wins.</p>
+      <figure>
+        <strong>Finding a short sound in five seconds</strong>
+        <div class="timeline" aria-hidden="true">
+          <div class="selection"><div></div></div>
+        </div>
+        <div class="scale" aria-hidden="true">{[0,1,2,3,4,5].map(t => <span>{t} s</span>)}</div>
+        <figcaption>
+          <div><i></i>Test tone <b id="tone">3.2–3.8 s</b></div>
+          <div><i class="frame"></i>Selected interval <b id="interval">3.0–4.0 s</b></div>
+        </figcaption>
+        <label hidden for="start">Move the 0.6-second tone
+          <input type="range" id="start" min="0" max="44" value="32" step="1" />
+        </label>
+      </figure>
+      <p>In this example, a steady tone surrounded by silence occupies 12% of the recording. The app keeps a one-second excerpt, so the tone occupies 60% of the audio used for search. Near either end, the app shifts the excerpt to keep the full second within the recording.</p>
+      <details>
+        <summary>How the app sets the boundaries</summary>
+        <p>For recordings at least 1.5 seconds long, the app estimates background power near the 20th percentile. It keeps the full recording if the peak is less than six times the background.</p>
+        <p>The threshold is the largest of five times background power, 0.3% of peak power and 1,024 in squared 16-bit sample units. A gap of at least 0.8 seconds below that threshold separates groups. The app adds up to 75 milliseconds at each end, extends the selection to at least one second and skips trimming if it would remove less than half a second.</p>
+      </details>
+      <p>A passing car can drown out the door. If the app picks the wrong sound, choose <strong>Use full recording</strong> to search again without recording a second time.</p>
+    </section>
+
+    <section>
+      <h2 id="search">How one recording becomes five suggestions</h2>
+      <p>I use YAMNet, a pretrained audio model, to describe a sound with a list of 1,024 numbers called an embedding. I changed the model’s output to expose these features and kept its trained weights intact.</p>
+      <ol>
+        <li><strong>Prepare the audio.</strong> The app converts the selected 32 kHz mono signal to 16 kHz, removes the average offset and adjusts the level to avoid clipping.</li>
+        <li><strong>Extract features.</strong> YAMNet processes 0.975 seconds at a time, advancing by 0.48 seconds. The app combines the overlapping windows into one vector and stores each component as a single byte.</li>
+        <li><strong>Rank the clips.</strong> Cosine similarity measures how closely two vectors point in the same direction. The app keeps the highest-scoring clip of each type and shows up to five distinct types.</li>
+      </ol>
+      <p>I computed the catalog vectors in advance. Each index takes just <strong>2.53 MiB</strong> (2,594 × 1,024 bytes), so only your recording needs to pass through YAMNet during a search.</p>
+      <h3>What changes in a noisy room?</h3>
+      <p>With <strong>Account for background noise</strong> enabled, each clip gets two chances to match. A second index holds features extracted from copies mixed with pink noise at an 8 dB signal-to-noise ratio. Nitaoto keeps the higher of the two similarities for each clip. Your recording stays unchanged.</p>
+      <p>This helped on noisy test inputs but slightly reduced the hit rate on unmodified clips. I left the option on by default and made it possible to turn it off. <a href="/projects/nitaoto/evaluation/">Explore the test conditions and results</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="scores">Why can the third match score highest?</h2>
+      <p>Open <a href="https://nha6ki.github.io/Nitaoto/sounds.html#clip-fs270918">Rainfall</a> in Catalog and select <strong>Find similar sounds</strong>. YAMNet determines the order of these three suggestions. When you compare a pair, the app shows how much their frequency and loudness profiles overlap.</p>
+      <figure>
+        <strong>Three matches for Rainfall in catalog order</strong>
+        {matches.map(({ name, frequency, loudness }, index) => (
+          <div class="match">
+            <div class="row"><strong>{index + 1}. {name}</strong><b>{Math.round((frequency + loudness) / 2)} / 100</b></div>
+            {([['Frequency', frequency], ['Loudness', loudness]] as const).map(([key, value]) => (
+              <div class="measure">{key}<span aria-hidden="true"><i style={{width: value + '%'}}></i></span><b>{value}%</b></div>
+            ))}
+          </div>
+        ))}
+        <figcaption>The wind chime overlaps with rainfall by 79% in frequency and 86% in loudness. Their average is 82.5, which rounds to 83.</figcaption>
+      </figure>
+      <p>The frequency profile divides energy among 25 bands. The loudness profile counts how often the sound reaches each of 12 levels relative to its own peak. For each profile, the app takes the smaller share in each corresponding bin, adds those shares and rounds the total to a whole percentage.</p>
+      <p>These profiles lose the order of events. Switch to <strong>Spectrogram</strong> to see when each frequency appears. Time runs from left to right, higher frequencies sit near the top, and brighter colors indicate stronger signals.</p>
+      <p>On Home, the normal microphone score is cosine similarity multiplied by 100 and rounded. Neither score estimates the probability that two sounds share a source.</p>
+    </section>
+
+    <section>
+      <h2 id="runtime">One catalog on Android and the web</h2>
+      <p><strong>Android.</strong> I built the interface in Kotlin with Jetpack Compose. AudioRecord captures the signal, and LiteRT runs YAMNet in a separate process. If inference fails or times out, the app can still rank clips by frequency and loudness overlap. The APK includes everything needed for offline search.</p>
+      <p><strong>Web.</strong> The build verifies the Android release and extracts its recordings, model and indexes. A Web Worker runs LiteRT.js with WebAssembly so the browser can handle input while it analyzes the audio. The browser downloads assets as needed.</p>
+      <p>Both versions keep microphone audio in memory. Neither uploads the recording or its features. Clearing the recording, recording again or leaving Home discards the audio.</p>
+    </section>
+    <nav aria-label="Explore Nitaoto">
+      <a href="/projects/nitaoto/">Back to the project</a>
+      <a href="https://nha6ki.github.io/Nitaoto/">Try Nitaoto in your browser →</a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const start = document.querySelector<HTMLInputElement>('#start')!;
+  const track = document.querySelector<HTMLElement>('.timeline')!;
+  const draw = () => {
+    const t = start.valueAsNumber;
+    const left = Math.max(0, Math.min(40, t - 2));
+    const seconds = (n: number) => (n / 10).toFixed(1);
+    track.style.setProperty('--left', left * 2 + '%');
+    track.style.setProperty('--offset', (t - left) * 10 + '%');
+    document.getElementById('tone')!.textContent = seconds(t) + '–' + seconds(t + 6) + ' s';
+    document.getElementById('interval')!.textContent = seconds(left) + '–' + seconds(left + 10) + ' s';
+    start.setAttribute('aria-valuetext', 'Tone starts at ' + seconds(t) + ' seconds. Selection starts at ' + seconds(left) + ' seconds.');
+  };
+  start.addEventListener('input', draw);
+  start.closest('label')!.hidden = false;
+  draw();
+</script>
+
+<style>
+  article { max-width:850px; margin:auto; }
+  nav,.row,figcaption { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.4rem; }
+  nav { margin:1.2rem 0; font-size:.94rem; }
+  a { color:#1d4ed8; text-decoration:underline; text-underline-offset:.18em; }
+  h1 { font-size:clamp(2rem,5vw,2.85rem); }
+  section { margin:2.25rem 0; }
+  p,li { margin:.7rem 0; color:#39485b; }
+  strong,summary { color:#182d37; }
+  figure { margin:1.4rem 0; padding:clamp(14px,3vw,24px); border:1px solid #dce3ea; border-radius:12px; }
+  .timeline { position:relative; height:56px; margin:1rem 0 .3rem; background:repeating-linear-gradient(to right,#d7e0ea 0 1px,#f1f5f9 1px 20%); }
+  .selection { position:absolute; left:var(--left,60%); width:20%; height:100%; background:#cfe1fb; outline:2px solid #3667ad; outline-offset:-2px; }
+  .selection div { position:relative; left:var(--offset,20%); top:20%; width:60%; height:60%; background:#087567; }
+  .row,.scale { display:flex; justify-content:space-between; }
+  .scale,label,figcaption,.measure { color:#475569; font-size:.9rem; font-variant-numeric:tabular-nums; }
+  figcaption,label { margin-top:1rem; }
+  figcaption i { display:inline-block; width:.85rem; height:.85rem; margin-right:.4rem; background:#087567; }
+  figcaption .frame { background:#cfe1fb; border:1px solid #3667ad; }
+  label:not([hidden]) { display:block; }
+  input { width:100%; display:block; margin:0; height:36px; accent-color:#087567; cursor:pointer; }
+  summary { font-weight:600; cursor:pointer; }
+  .match { border-bottom:1px solid #dce3ea; padding:1rem 0; }
+  .row b { color:#08675d; }
+  .measure { display:grid; grid-template-columns:5rem 1fr 3rem; gap:.5rem; align-items:center; text-align:left; }
+  .measure b { text-align:right; }
+  .measure span,.measure i { display:block; background:#edf1f5; border-radius:3px; height:10px; }
+  .measure i { background:#3667ad; }
+  .measure:last-child i { background:#087567; }
+</style>

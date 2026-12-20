@@ -61,4 +61,4 @@ These results measure agreement with catalog labels. They do not establish how s
 
 ## Android and web versions
 
-I distribute the signed APK for Android 9 and later through [GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). You can also [try Nitaoto in your browser](https://nha6ki.github.io/Nitaoto/). The [web build script](https://github.com/nha6ki/Nitaoto/blob/main/build_search.py) verifies the APK and extracts the same recordings, model, and search index. See the [technical notes in Japanese](https://github.com/nha6ki/Nitaoto/blob/main/TECHNICAL.md) for implementation details.
+I distribute the signed APK for Android 9 and later through [GitHub Releases](https://github.com/nha6ki/Nitaoto-Android/releases/latest). You can also [try Nitaoto in your browser](https://nha6ki.github.io/Nitaoto/). The [web build script](https://github.com/nha6ki/Nitaoto/blob/main/build_search.py) verifies the APK and extracts the same recordings, model, and search index. [See how Nitaoto selects audio, ranks matches and calculates scores](/projects/nitaoto/technical/).
