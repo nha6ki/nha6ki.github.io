@@ -64,7 +64,10 @@ const navigation = [
       <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     )}
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico?v=kibi" sizes="16x16 32x32" />
+    <link rel="icon" href="/favicon.svg?v=kibi" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
     {projectDetail && <>
       <link rel="stylesheet" href="/project-reading.css" media="screen" />
       <script is:inline type="module" src="/project-reading.js"></script>
