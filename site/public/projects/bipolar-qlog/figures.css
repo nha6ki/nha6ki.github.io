@@ -1,0 +1,90 @@
+/* Figures for the Bipolar Q-Log project article. */
+.qlog {
+  --plum: #493579;
+  --mist: #f3f0fb;
+  --sea: #115e5b;
+  --foam: #eaf6f3;
+  margin: 24px 0;
+  line-height: 1.45;
+  break-inside: avoid;
+  text-align: center;
+}
+.qlog svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.ql-pair {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: center;
+  gap: 5%;
+  padding: clamp(14px, 3vw, 26px);
+  border-radius: 14px;
+  background: linear-gradient(115deg, #f9f2f2, #eeebf8);
+}
+.ql-pair img { display: block; width: 100%; height: auto; }
+.ql-choice img { margin: 16px 0; border-radius: 9%; }
+.ql-choice span { font-size: .9rem; color: var(--site-muted); }
+.ql-choice b { display: block; color: var(--plum); font-size: 1.25rem; }
+.ql-pair a { display: block; position: relative; box-shadow: 0 3px 16px #1d17421a; }
+.ql-pair a:hover { outline: 2px solid var(--site-accent); }
+.ql-pair a.project-zoom::before { position: absolute; right: -8px; top: -10px; }
+.ql-layer {
+  color: var(--plum);
+  background: var(--mist);
+  border-radius: 14px;
+  padding: 14px 10px 16px;
+}
+.ql-native { color: var(--sea); background: var(--foam); }
+.ql-layer strong { display: block; font-size: 1.18rem; }
+.ql-layer small { font-size: .9rem; }
+.ql-trio {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  font-size: .94rem;
+  font-weight: 600;
+  margin-top: 16px;
+}
+.ql-trio span { padding: 0 4px; }
+.ql-trio span + span { border-left: 1px solid #52507533; }
+.ql-trio svg { width: 26px; height: 26px; display: block; margin: 0 auto 7px; }
+.ql-channel { display: flex; align-items: center; justify-content: center; gap: 10px; font: .9rem/1.4 ui-monospace, monospace; color: var(--site-muted); }
+.ql-channel svg { width: 22px; height: 40px; margin-block: 4px; }
+.ql-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  gap: 8px;
+  color: var(--site-muted);
+  font-size: .93rem;
+}
+.ql-week b {
+  display: grid;
+  place-items: center;
+  margin-top: 6px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--plum);
+  color: white;
+  font-size: 1.35rem;
+}
+.ql-week .ql-missed b { background: white; color: var(--plum); border: 1.5px dashed var(--plum); }
+.ql-week .ql-extra b { background: var(--foam); color: var(--sea); }
+.ql-week .ql-off b { background: #f1f3f7; color: var(--site-muted); }
+.ql-week strong, .ql-week em { border-top: 2px solid; padding-top: 6px; font-style: normal; }
+.ql-week strong { grid-column: span 5; color: var(--plum); }
+.ql-week em { grid-column: span 2; color: var(--sea); }
+@media (max-width: 580px) {
+  .ql-pair { grid-template-columns: 1fr; gap: 20px; }
+  .ql-choice { width: min(100%,300px); margin: auto; }
+  .ql-choice img { margin-block: 12px; }
+  .ql-choice b { display: inline; font-size: .95rem; margin-left: 2px; }
+  .ql-choice b::before { content: "= "; font-weight: 400; }
+  .ql-week { font-size: .8rem; gap: 4px; }
+  .ql-week b { height: 40px; margin-block: 6px; }
+  .ql-trio { font-size: .82rem; }
+  .ql-layer small { font-size: .82rem; }
+  .ql-layer { padding-inline: 4px; }
+}
