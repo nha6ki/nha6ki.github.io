@@ -11,7 +11,7 @@ technologies:
   - Python
   - GitHub Pages
 order: 2
-featured: false
+featured: true
 image: "/images/projects/nekologia.png"
 imageAlt: "Nekologia’s English homepage with a search button and a featured article asking whether an owner’s scent comforts a cat."
 links:
