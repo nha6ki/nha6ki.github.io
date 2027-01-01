@@ -2,7 +2,7 @@ import {season,climate} from './season.mjs'
 import {entryGain,shape,bar} from './handoff.mjs'
 import {offerSeeds} from './patterns.mjs'
 import {english,t as translate,setLanguage,songTitle,stageName,moodName,groupName,songCount} from './locale.mjs'
-import {seedInfo} from './score.mjs'
+import {seedInfo,seedCount} from './score.mjs'
 import {garden} from './flower.mjs'
 import {landscape} from './landscape.mjs'
 import {names,length,rate,tail} from './music.mjs'
@@ -407,17 +407,23 @@ function nextPair(){
  pair=offerSeeds(compositionContext(),offered,randomSeed())
  seedScreen()
 }
-function sourceInfo(s){
- if(!s?.url)return ''
+function sourceInfo(id){
+ const s=seedInfo(id)
+ const summary=translate('出典・編曲','Source &amp; arrangement')
+ const wrap=body=>'<details class="origin"><summary>'+summary+'</summary><div>'+body+'</div></details>'
+ if(!s)return wrap(escape(songTitle(id))+' · '+translate('MotifBloomオリジナル旋律。雰囲気に応じて伴奏を生成。','Original MotifBloom melody with accompaniment generated for this mood.'))
  const shift=s.shift===0?translate('移調なし','Original key'):(s.shift>0?'+':'')+s.shift+translate('半音',Math.abs(s.shift)===1?' semitone':' semitones')
- if(english){
-  const creator=({'文部省唱歌':'Japanese Ministry of Education','邦楽全集':'Hōgaku Zenshū'})[s.creator]||s.creator
-  const method=s.method==='MIDI'?'MIDI':'Transcribed from a preview'
-  const details=escape(s.detail)+'<br>'+escape(s.credit)
-  const notes=/[ぁ-ヿ一-龯]/.test(s.original+details)?'<details><summary>Original source notes (Japanese)</summary><div lang="ja">'+escape(s.original)+'<br>'+details+'</div></details>':details
-  return '<details class="origin"><summary>Source &amp; arrangement</summary><div>'+escape(songTitle(s.id))+' · '+escape(creator)+'<br>'+method+' · '+shift+' · Adapted to four bars<br>'+notes+'<br><a target="_blank" rel="noopener noreferrer" href="'+escape(s.url)+'">Original source</a> · <a target="_blank" rel="noopener noreferrer" href="https://nha6ki.github.io/notable-musical-patterns/">Notable Musical Patterns</a></div></details>'
- }
- return '<details class="origin"><summary>出典・編曲</summary><div>'+escape(s.original)+' · '+escape(s.creator)+'<br>'+escape(s.method)+' · '+shift+' · 4小節に調整<br>'+escape(s.detail)+'<br>'+escape(s.credit)+'<br><a target="_blank" rel="noopener noreferrer" href="'+escape(s.url)+'">原資料</a> · <a target="_blank" rel="noopener noreferrer" href="https://nha6ki.github.io/notable-musical-patterns/">Notable Musical Patterns</a></div></details>'
+ const creator=english?({'文部省唱歌':'Japanese Ministry of Education','邦楽全集':'Hōgaku Zenshū'})[s.creator]||s.creator:s.creator
+ const method=s.method==='MIDI'?'MIDI':translate('試聴音から推定','Estimated from a synthesized preview')
+ const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(url)+'">'+text+'</a>'
+ const credits=[s.edition,s.ref,s.detail,s.credit].filter(Boolean).map(escape).join('<br>')
+ const notes=english&&/[ぁ-ヿ一-龯]/.test(s.original+credits)?'<details><summary>Original source notes (Japanese)</summary><div lang="ja">'+escape(s.original)+'<br>'+credits+'</div></details>':credits
+ const terms=s.credit.startsWith('CC0')?'CC0 1.0':s.edition?'Public Domain':translate('原譜の利用条件','Source terms')
+ return wrap(escape(english?songTitle(s.id):s.original)+' · '+escape(creator)+'<br>'+method+' · '+shift+'<br>'+
+  translate('4小節に調整し、伴奏を生成。','Adapted to four bars with generated accompaniment.')+'<br>'+notes+'<br>'+
+  link(s.url,translate('原資料','Original source'))+' · '+link(s.terms,terms)+'<br>'+
+  link('https://nha6ki.github.io/notable-musical-patterns/','Notable Musical Patterns')+' · Haruki Niwa · '+
+  link('https://creativecommons.org/licenses/by/4.0/',translate('解説 CC BY 4.0','Catalogue text CC BY 4.0')))
 }
 function seedScreen(auto=true){
  endMini();moodSession=null
@@ -603,23 +609,23 @@ function guide(){
  const step=(glyph,title,body)=>'<li><i>'+icon(glyph)+'</i><div><h3>'+title+'</h3><p>'+body+'</p></div></li>'
  const detail=(title,body)=>'<details><summary>'+title+'</summary><p>'+body+'</p></details>'
  if(english)return '<section class="guide"><ol>'+
-  step('seed','Choose a seed','Listen to A and B, then pick your favorite melody.')+
+  step('seed','Choose a seed','Listen to two of '+seedCount.toLocaleString('en-US')+' melodies and choose your favorite.')+
   step('sliders','Choose a mood','Preview four arrangements. Select More moods to hear four more.')+
   step('flower','Listen as it grows','Your song grows from seed to bloom in about 2½ minutes.')+
   '</ol>'+
   detail('Replay a favorite part','Drag along the waveform to skip ahead or go back. Select a stage to play from its beginning. Use '+icon('repeat')+' to repeat it.')+
   detail('Change the mood or revisit a song','Change mood offers 64 arrangements. The original stays in My songs. Select any song to play it from the beginning.'+(persistent?' Songs are saved in this browser.':''))+
   detail('Show the menu again','Tap the screen or move your pointer to bring the menu back.')+
-  (firstSeed()?'':sourceInfo(seedInfo(branch.theme)))+'</section>'
+  (firstSeed()?'':sourceInfo(branch.theme))+'</section>'
  return '<section class="guide"><ol>'+
-  step('seed','種を選ぶ','AとBを聴き比べて、好きな旋律を選びます。')+
+  step('seed','種を選ぶ',seedCount.toLocaleString('ja-JP')+'種類から選ばれた2つの旋律を聴き比べ、好きな方を選びます。')+
   step('sliders','雰囲気を選ぶ','4つを聴き比べます。「ほかの雰囲気」で別の4つも試せます。')+
   step('flower','曲を聴く','種から開花まで、約2分半の曲に育ちます。')+
   '</ol>'+
   detail('好きなところを聴き返す','波形をなぞると再生位置が変わります。段階名を押すと、その段階の最初から再生します。リピートボタン '+icon('repeat')+' で同じ段階を繰り返せます。')+
   detail('雰囲気を変える・過去の曲を開く','「雰囲気を変える」で64種類から選べます。元の曲も「育てた曲」に残ります。曲を押すと最初から再生します。'+(persistent?'曲はこのブラウザーに保存されます。':''))+
   detail('上のメニューが消えたら','画面をタップするか、マウスを動かすと戻ります。')+
-  (firstSeed()?'':sourceInfo(seedInfo(branch.theme)))+'</section>'
+  (firstSeed()?'':sourceInfo(branch.theme))+'</section>'
 }
 $('contents').addEventListener('toggle',e=>{
  if(e.target.open)e.target.scrollIntoView({block:'nearest'})
@@ -629,7 +635,7 @@ function show(type){
  $('message').textContent=persistent?'':translate('このタブを閉じると新しい記録は消えます。','New songs will be lost when you close this tab.')
  if(type==='grow'){
   $('modalTitle').innerHTML=icon('sliders')+translate('雰囲気を選ぶ','Choose a mood')
-  $('contents').innerHTML=moodGrid()+sourceInfo(seedInfo(selectedSeed))
+  $('contents').innerHTML=moodGrid()+sourceInfo(selectedSeed)
  }else if(type==='remood'){
   $('modalTitle').innerHTML=icon('sliders')+translate('雰囲気を変える','Change mood')
   $('contents').innerHTML=moodGrid()

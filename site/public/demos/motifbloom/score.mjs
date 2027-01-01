@@ -5,6 +5,7 @@ export const seedPairs=[['ab','mn'],['eq','cd']]
 const titles=new Map([['ab','星のしずく'],['mn','月の舟'],['eq','朝の光'],['cd','風の道']])
 export const themeKey=id=>titles.has(id)?id:'ab'
 const catalogue=new Map(notable.map(s=>[s.id,s]))
+export const seedCount=catalogue.size+titles.size
 export const seedName=id=>catalogue.get(id)?.title??titles.get(themeKey(id))
 export const seedCells=id=>catalogue.get(id)?.cells??[...themeKey(id)]
 export const seedInfo=id=>catalogue.get(id)

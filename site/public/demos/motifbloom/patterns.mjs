@@ -1,7 +1,8 @@
 // Fit a small conditional rhythm model to all NMP extracts. Keep no borrowed
 // pitches in a song's backing: only eighth-note positions and direction.
 import {notable} from './notable.mjs'
-import {seedCells,seedName,seedPairs} from './score.mjs'
+import {titles} from './titles-en.mjs'
+import {seedCells,seedInfo,seedName,seedPairs} from './score.mjs'
 import {parse} from './features.mjs'
 import {generator,unpack,moods} from './generate.mjs'
 
@@ -46,28 +47,36 @@ function sample(list,weight,rng){
  return list.find((v,i)=>(x-=weights[i])<0)??list.at(-1)
 }
 const originals=seedPairs.flat().map(describe)
+const englishName=id=>titles[id]??seedInfo(id)?.original??seedName(id)
+function different(a,b){
+ const edition=seedInfo(a.id)?.edition
+ return a.id!==b.id&&seedName(a.id)!==seedName(b.id)&&englishName(a.id)!==englishName(b.id)&&
+  (!edition||edition!==seedInfo(b.id)?.edition)
+}
 const distance=(a,b)=>Math.abs(a.n-b.n)/13+Math.abs(a.off-b.off)*1.8+
  Math.abs(a.motion-b.motion)/4+Math.abs(a.height-b.height)/9
 
-// Choose a familiar starting point and a contrast. Browsing new pairs is
-// ephemeral. Only committed choices inform future pairs, when enabled.
+// Draw the first seed across the whole catalogue, including the very first
+// visit. Sample its partner by musical contrast, then randomize A/B order.
 export function offerSeeds(state,shown,seed){
  const rng=generator(seed)
  const all=model().pool.concat(originals)
  const recent=state.personalize?state.branches.filter(b=>b.theme&&b.parent==null).slice(-8).map(b=>b.theme):[]
  const last=recent.length?describe(recent.at(-1)):null
- const eligible=s=>!shown.has(s.id)&&!recent.includes(s.id)&&s.id!==state.branches[state.active]?.theme
- let options=all.filter(eligible)
- if(options.length<2){shown.clear();options=all.filter(eligible)}
- const featured=all.slice(0,32).filter(eligible)
- const first=!shown.size&&featured.length>=2
- if(first)options=featured
- const fit=s=>Math.exp(-Math.abs(s.n-15)/19-Math.max(0,s.motion-5)/4)
- const a=sample(options,s=>fit(s)*(last?1+5*Math.exp(-distance(last,s)):1),rng)
- const others=options.filter(s=>s!==a&&seedName(s.id)!==seedName(a.id))
- const b=sample(others.length?others:options.filter(s=>s!==a),
-  s=>fit(s)*(.04+Math.min(2,distance(a,s))**2),rng)
- shown.add(a.id);shown.add(b.id)
+ const eligible=s=>!recent.includes(s.id)&&s.id!==state.branches[state.active]?.theme
+ let options=all.filter(s=>eligible(s)&&!shown.has(s.id))
+ if(!options.length){shown.clear();options=all.filter(eligible)}
+ const a=last?sample(options,s=>1+5*Math.exp(-distance(last,s)),rng):options[Math.floor(rng()*options.length)]
+ let others=options.filter(s=>different(a,s))
+ // An odd final seed is still played. Only its partner starts a fresh round.
+ // If several related excerpts remain, keep them eligible for the next draw.
+ if(!others.length){
+  if(options.length===1)shown.clear()
+  others=all.filter(s=>eligible(s)&&different(a,s))
+ }
+ const b=sample(others,s=>.25+Math.min(2,distance(a,s))**2,rng)
+ shown.add(a.id)
+ shown.add(b.id)
  return rng()<.5?[a.id,b.id]:[b.id,a.id]
 }
 

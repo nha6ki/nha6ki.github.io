@@ -35,7 +35,9 @@ At **1:00**, the piano falls silent. For ten seconds the backing instruments car
 
 ## What changes on each pass
 
-The public edition draws on four original melodies and 276 excerpts adapted from my [Notable Musical Patterns](/projects/notable-musical-patterns/) catalogue. I fit each phrase to four bars and counted where notes tend to fall in bars with similar rhythms.
+The first pair comes from a pool of **1,041 seeds**. I wrote four of them and adapted the other 1,037 from material I collected for [Notable Musical Patterns](/projects/notable-musical-patterns/). I drew 241 excerpts from MIDI files and estimated 796 melodies from synthesized previews. You can check the source of a song in **Help**.
+
+I fit each phrase to four bars and counted where notes tend to fall in bars with similar rhythms.
 
 The arranger uses those counts to place bass notes and chord accents, favoring spaces left by the piano. The mood shapes the instrumentation, harmony and rhythm. A small recurrent neural network helps write brief replies to the piano during the refrain.
 
