@@ -24,7 +24,7 @@ links:
     icon: "github"
 ---
 
-<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=arrangement2">
+<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=generation3">
 
 ## How the accompaniment follows the melody
 
@@ -53,9 +53,15 @@ Listen for the piano in these three versions of *Sugar Cane*. The same **14 pian
   <span>Choose Play all for a 30-second comparison, or listen to one mood at a time.</span>
 </div>
 
-**Rhythm.** I adapted 1,037 four-bar phrases from [Notable Musical Patterns](/projects/notable-musical-patterns/) and [counted where notes start](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across all 4,148 bars. For each new bar, the arranger gives more weight to patterns with a similar note density and use of offbeats. It favors gaps between piano notes for bass accents and short chords.
+### Building the backing one bar at a time
 
-**Harmony.** When [choosing chords](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs), the arranger gives extra weight to notes the piano holds or plays on strong beats. If a backing note clashes with the piano for too long, it tries a nearby chord tone. It also [checks the bass line](https://github.com/nha6ki/MotifBloom/blob/main/dist/voicing.mjs) across the jump from bar four back to bar one.
+I adapted 1,037 phrases from [Notable Musical Patterns](/projects/notable-musical-patterns/) into four-bar loops. At 96 beats per minute, each loop lasts ten seconds. Whenever the piano plays the theme, the browser reuses the same pitches, timing and note lengths.
+
+**Instrumentation.** I gave each mood its own [instruments and playing patterns](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs). Snowlight holds a soft chord beneath the piano. Rain adds a vibraphone that accents groups of **3 + 3 + 2** eighth notes. Its 52 drum hits come from nine hi-hat hits and four other drum hits per bar.
+
+**Rhythm.** I [counted where notes begin](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across 4,148 bars. To place a bass accent, the arranger favors positions common in bars with similar note density and offbeats. It gives less weight to positions where a piano note already starts. Saving a song preserves those choices.
+
+**Harmony.** Each bar gets a chord that favors notes the piano holds or plays on strong beats. If a clash lasts too long, the arranger tries a nearby chord tone in the backing. It also [smooths out large jumps in the bass](https://github.com/nha6ki/MotifBloom/blob/main/dist/voicing.mjs) where bar four loops back to bar one.
 
 <details class="mb-method">
   <summary>Where the melodies came from and how I checked them</summary>
@@ -92,9 +98,9 @@ Adding variety reduced similarity for **1,020 of 1,037 melodies**, with a small 
   <p>For <i>Sugar Cane</i>, fit alone picked Sailboat, Way Home, Café and Back Alley. The app picked Sailboat, Cinema, Snowlight and Seaside. Mean fit went from 0.93 to 0.86 and similarity from 0.49 to 0.24. I chose the three listening examples above separately so you can hear the drums enter.</p>
 </details>
 
-## Why the flower opens at 1:10
+## How the music and the flower grow together
 
-The piano plays the phrase six times, then falls silent for ten seconds. I timed the flower to open on the first beat of the piano’s return. To hear it, choose Snowlight in the [comparison player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Grow with Snowlight**, then jump to **Bud**.
+I built the [two-and-a-half-minute score](https://github.com/nha6ki/MotifBloom/blob/main/dist/form.mjs) from fifteen passes through the four bars. The piano plays the first six, then falls silent for ten seconds. I timed the flower to open at **1:10**, on the first beat of the piano’s return. To hear it, choose Snowlight in the [comparison player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Grow with Snowlight**, then jump to **Bud**.
 
 <figure class="mb-form">
   <figcaption><strong><i>Sugar Cane</i> in Snowlight · 2:30</strong></figcaption>
@@ -108,6 +114,36 @@ The piano plays the phrase six times, then falls silent for ten seconds. I timed
   </ol>
 </figure>
 
-On every frame, I use the Web Audio playback position to [calculate how far the flower has opened](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs). The outer petals open over two beats (1.25 seconds). Drag the playhead back across 1:10 and the petals close again.
+The last eight passes make up Bloom. At 1:35 the piano hands the melody to another instrument. At 1:50 they play it together. In the final ten seconds, the piano drops out and the accompaniment settles on the closing chord.
 
-**Listen again at 2:10.** A second instrument answers the piano in pairs of notes. I trained a small recurrent neural network (GRU) on two-bar exercises. The [arranger](https://github.com/nha6ki/MotifBloom/blob/main/dist/develop.mjs) explores six variations of each two-bar phrase and uses the ending of the best match to shape a reply. It adjusts the reply to fit the chord and looks for space between piano notes.
+A [Web Worker](https://github.com/nha6ki/MotifBloom/blob/main/dist/render.mjs) turns each stage’s notes into stereo audio while the browser draws the flower. Web Audio schedules the next stage so the previous notes can ring across the boundary.
+
+On every frame, I use the same playback clock to [calculate how far the flower has opened](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs). The outer petals open over two beats (1.25 seconds). Drag the playhead back across 1:10 and the petals close again.
+
+### How the neural network helps write a reply
+
+Listen to **Snowlight from 2:10 to 2:20**. As the piano softens, a glassy instrument answers twice. I use a small recurrent neural network (GRU) to help write those replies.
+
+<figure class="mb-comparison mb-replies">
+  <figcaption><strong>Two replies in <i>Sugar Cane</i> · Snowlight</strong> <span>Bloom · 2:10–2:20</span></figcaption>
+  <div class="mb-legend" aria-hidden="true"><span class="mb-piano">Piano</span><span class="mb-other">Reply</span></div>
+  <div class="mb-timing" role="img" aria-label="The piano plays 2, 4, 4 and 4 notes across four bars. In bars 2 and 4, a glassy instrument adds two notes between piano attacks. Each reply starts at least 0.21 seconds from the nearest piano attack.">
+    <div class="mb-bars"><span>Bar 1</span><span>Bar 2</span><span>Bar 3</span><span>Bar 4</span></div>
+    <div class="mb-onsets">
+      <div class="mb-piano"><i style="left:16.256%"></i><i style="left:22.441%"></i><i style="left:27.717%"></i><i style="left:33.409%"></i><i style="left:38.615%"></i><i style="left:44.351%"></i><i style="left:50%"></i><i style="left:55.257%"></i><i style="left:66.765%"></i><i style="left:72.405%"></i><i style="left:77.715%"></i><i style="left:83.422%"></i><i style="left:89.076%"></i><i style="left:94.299%"></i></div>
+      <div class="mb-other"><i style="left:31.25%"></i><i style="left:47.013%"></i><i style="left:81.25%"></i><i style="left:97.013%"></i></div>
+    </div>
+    <div class="mb-scale"><span>2:10</span><span>2:15</span><span>2:20</span></div>
+  </div>
+  <div class="mb-note">Each mark shows when a note starts. Only the piano and the two replies are shown.</div>
+</figure>
+
+**Pitch.** For each two-bar phrase, the GRU suggests pitches while the [arranger](https://github.com/nha6ki/MotifBloom/blob/main/dist/develop.mjs) keeps the original rhythm. Of six variations, it favors one that follows the melody’s rise and fall without large jumps. The ending of that variation guides a [two-note reply](https://github.com/nha6ki/MotifBloom/blob/main/dist/cycle.mjs) that fits the current chord.
+
+**Timing.** A separate rule looks for gaps between piano notes. Here, each reply note starts at least 0.21 seconds away from the nearest piano note’s onset. The two instruments can still ring together.
+
+<details class="mb-method">
+  <summary>How I trained the reply model</summary>
+  <p>I wrote a separate set of <a href="https://github.com/nha6ki/MotifBloom/blob/main/tools/examples.mjs">two-bar exercises</a> and varied their pitch range, rhythm and endings. I used 448 examples for training and reserved 180 variations of three exercises for validation. The 1,037 playable melodies supply the rhythm statistics described above.</p>
+  <p>I <a href="https://github.com/nha6ki/MotifBloom/blob/main/tools/train-sequence.py">trained the GRU in NumPy</a>. At each eighth note, it uses the mood, chord, position in the bar, reference melody and earlier predictions to score possible next notes. The browser runs the trained model locally.</p>
+</details>
