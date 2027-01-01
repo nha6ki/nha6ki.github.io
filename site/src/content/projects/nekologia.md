@@ -12,8 +12,8 @@ technologies:
   - GitHub Pages
 order: 2
 featured: false
-image: "/images/projects/nekologia.svg"
-imageAlt: "A cat above three samples used in a home sniffing experiment, labeled owner, stranger and clean cotton."
+image: "/images/projects/nekologia.png"
+imageAlt: "Nekologia’s English homepage featuring the article ‘Does your scent comfort your cat?’ and a diagram of the three scent samples."
 links:
   - label: "Explore Nekologia"
     url: "https://nha6ki.github.io/nekologia/?lang=en"
@@ -32,7 +32,7 @@ links:
     icon: book
 ---
 
-*The three samples in a [home experiment](https://nha6ki.github.io/nekologia/?lang=en#humanscent). The illustration shows the setup. The researchers rotated the positions between trials.*
+*Nekologia’s English homepage featuring [Does your scent comfort your cat?](https://nha6ki.github.io/nekologia/?lang=en#humanscent)*
 
 ## What do 2.42 seconds tell us?
 
