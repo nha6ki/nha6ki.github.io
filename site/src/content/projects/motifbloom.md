@@ -14,8 +14,8 @@ technologies:
   - GitHub Pages
 order: 1
 featured: true
-image: "/images/projects/motifbloom.webp"
-imageAlt: "Pale violet petals open in a burst of golden light above a lakeshore in MotifBloom."
+image: "/images/projects/motifbloom.jpg"
+imageAlt: "MotifBloom at 1:11 in Sugar Cane, with the Snowlight flower opening above the lake. The top menu, six growth stages, waveform and playback controls are visible."
 links:
   - label: "Live Demo"
     url: "https://nha6ki.github.io/demos/motifbloom/?lang=en"
