@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07192e">
+<title>MotifBloom</title>
+<meta name="description" content="4小節の種を聴き比べて、好きな旋律から一曲を育てます。">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="firstSeed">
+<div class="world"><div class="sky"></div><canvas id="landscape" width="1672" height="941" aria-hidden="true"></canvas><canvas id="garden" aria-hidden="true"></canvas></div>
+<header>
+<h1 class="brand"><svg viewBox="-24 -24 48 48" width="39" height="39" aria-hidden="true"><path id="petal" d="M0,-3 C-6,-8 -6,-16 0,-22 C6,-16 6,-8 0,-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/><circle r="3.7" fill="currentColor"/></svg>MotifBloom</h1>
+<section class="hero" aria-label="曲を育てる" data-label="Grow a song">
+<p id="caption" data-en="Watch your favorite melody grow into a song in about 2½ minutes.">好きな旋律が、約2分半の一曲に育ちます。</p>
+<div class="branchbar">
+<button id="grow" aria-haspopup="dialog"><i data-icon="seed"></i><span id="seedAction">聴き比べて種を選ぶ</span></button>
+<button id="remood" aria-haspopup="dialog" hidden><i data-icon="sliders"></i><span data-en="Change mood">雰囲気を変える</span></button>
+</div>
+</section>
+<nav aria-label="育てた曲と使い方" data-label="My songs, help and language">
+<button id="library" aria-haspopup="dialog" aria-controls="dialog"><i data-icon="playlist"></i><span data-en="My songs">育てた曲</span></button>
+<button id="help" aria-haspopup="dialog" aria-controls="dialog"><i data-icon="book"></i><span data-en="Help">使い方</span></button>
+<button id="language" type="button" lang="en" aria-label="Switch to English" title="Switch to English"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg><span>EN</span></button>
+</nav>
+</header>
+<div id="toast" role="status" hidden></div>
+<div class="bottom">
+<div class="road" role="group" aria-label="成長段階を選択" data-label="Choose a growth stage" id="road"></div>
+<section class="deck" aria-label="プレーヤー" data-label="Player">
+<div class="controls">
+<div class="song">
+<h2 id="trackTitle"></h2>
+<div class="trackMood"><i id="moodIcon"></i><span id="trackMood"></span></div>
+</div>
+<div class="transport">
+<button id="prev" aria-label="前の段階" data-label="Previous stage" title="前の段階"><i data-icon="prev"></i></button>
+<button id="play" aria-label="再生"><i data-icon="play"></i></button>
+<button id="next" aria-label="次の段階" data-label="Next stage" title="次の段階"><i data-icon="next"></i></button>
+</div>
+<div class="tools">
+<button id="repeat" title="この段階を繰り返す" aria-label="この段階を繰り返す" aria-pressed="false"><i data-icon="repeat"></i></button>
+<div class="volume"><button id="mute" title="ミュート" aria-label="ミュート"><i data-icon="volume"></i></button><input id="vol" aria-label="音量" data-label="Volume" type="range" min="0" max="100" value="75"></div>
+</div>
+</div>
+<div class="progress"><span id="time">0:00</span><div class="wave"><canvas id="wave" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="150" step=".1" value="0" aria-label="曲全体の再生位置" data-label="Song position"></div><span id="duration">2:30</span></div>
+</section>
+</div>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+<div class="head"><h2 id="modalTitle"></h2><button id="close" aria-label="閉じる" data-label="Close"><i data-icon="close"></i></button></div>
+<div id="contents"></div>
+<div id="message" role="status"></div>
+</dialog>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
