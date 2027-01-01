@@ -21,15 +21,6 @@ links:
   - label: "日本語版"
     url: "https://nha6ki.github.io/nekologia/?lang=ja"
     icon: globe
-  - label: "Browse questions"
-    url: "https://nha6ki.github.io/nekologia/?lang=en#all?mode=questions"
-    icon: book
-  - label: "Review methods"
-    url: "https://nha6ki.github.io/nekologia/?lang=en#about"
-    icon: doc
-  - label: "GitHub"
-    url: "https://github.com/nha6ki/nekologia"
-    icon: github
 ---
 
 ## Why each question gets its own conclusion
