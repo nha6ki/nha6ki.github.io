@@ -1,5 +1,5 @@
-/* Two score illustrations for the MotifBloom project page. */
-.mb-form, .mb-comparison {
+/* Arrangement, ranking and timing figures for the MotifBloom project page. */
+.mb-form, .mb-comparison, .mb-ranking {
   --ink: #272142;
   --muted: var(--site-muted);
   margin: 1.5rem 0;
@@ -9,7 +9,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
-:is(.mb-form, .mb-comparison) figcaption {
+:is(.mb-form, .mb-comparison, .mb-ranking) figcaption {
   color: var(--ink);
   font-size: 1.0625rem;
   font-weight: 650;
@@ -99,6 +99,44 @@
 }
 .mb-bar span + span { box-shadow: inset 1px 0 0 white; }
 .mb-note { margin-top: 1rem; }
+
+/* Each track spans the full unit interval, including the zero baseline. */
+.mb-metric { margin-top: 1.125rem; font-size: .9375rem; }
+.mb-value {
+  display: grid;
+  grid-template-columns: 5rem 1fr 2.4rem;
+  align-items: center;
+  gap: .625rem;
+  font-size: .875rem;
+  margin-top: .4rem;
+  color: var(--site-muted);
+}
+.mb-value strong { text-align: right; color: var(--ink); }
+.mb-track {
+  display: block;
+  height: .875rem;
+  background: #f0f1f5;
+  border-radius: .2rem;
+  overflow: hidden;
+}
+.mb-track i {
+  display: block;
+  width: var(--score);
+  height: 100%;
+  background: #66718a;
+}
+.mb-value + .mb-value .mb-track i { background: #126e66; }
+
+.mb-method {
+  margin: 1rem 0 1.5rem;
+  padding: .85rem 1rem;
+  background: #f6f6fb;
+  border-radius: .625rem;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+.mb-method summary { cursor: pointer; font-weight: 600; color: var(--site-accent); }
+.project-body .mb-method p { margin: .8rem 0 0; }
 @media (max-width: 680px) {
   .mb-form .mb-stages li {
     grid-template-columns: 2.25rem auto 1fr;
@@ -116,7 +154,7 @@
   .mb-legend { font-size: .8125rem; }
 }
 @media print {
-  .mb-form, .mb-comparison { break-inside: avoid; print-color-adjust: exact; }
+  .mb-form, .mb-comparison, .mb-ranking { break-inside: avoid; print-color-adjust: exact; }
 }
 
 .mb-audition {
