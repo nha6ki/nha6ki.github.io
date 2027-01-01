@@ -2,7 +2,7 @@
 title: "MotifBloom"
 categories: ["web", "ai"]
 cardSummary: "Choose a four-bar melody and hear it grow into a song as a flower opens."
-summary: "I built MotifBloom to explore how much a song can change around a four-bar piano loop. Choose a melody, compare four accompaniments, then watch a flower open as the piano returns."
+summary: "I built MotifBloom to explore how much a song can change around a four-bar piano loop. Choose a melody, compare four accompaniments, then watch the flower grow in time with the music."
 date: "2027-01"
 technologies:
   - JavaScript
@@ -55,7 +55,7 @@ Listen for the piano in these three versions of *Sugar Cane*. The same **14 pian
 
 ### Building the backing one bar at a time
 
-I adapted 1,037 phrases from [Notable Musical Patterns](/projects/notable-musical-patterns/) into four-bar loops. At 96 beats per minute, each loop lasts ten seconds. Whenever the piano plays the theme, the browser reuses the same pitches, timing and note lengths.
+I adapted 1,037 phrases from [Notable Musical Patterns](/projects/notable-musical-patterns/) into four-bar loops. At 96 beats per minute, each loop lasts ten seconds. Whenever the piano plays the theme, the browser preserves the pitches, timing and note lengths, including any rest before the first note.
 
 **Instrumentation.** I gave each mood its own [instruments and playing patterns](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs). Snowlight holds a soft chord beneath the piano. Rain adds a vibraphone that accents groups of **3 + 3 + 2** eighth notes. Its 52 drum hits come from nine hi-hat hits and four other drum hits per bar.
 
@@ -100,7 +100,9 @@ Adding variety reduced similarity for **1,020 of 1,037 melodies**, with a small 
 
 ## How the music and the flower grow together
 
-I built the [two-and-a-half-minute score](https://github.com/nha6ki/MotifBloom/blob/main/dist/form.mjs) from fifteen passes through the four bars. The piano plays the first six, then falls silent for ten seconds. I timed the flower to open at **1:10**, on the first beat of the piano’s return. To hear it, choose Snowlight in the [comparison player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Grow with Snowlight**, then jump to **Bud**.
+I built the [two-and-a-half-minute score](https://github.com/nha6ki/MotifBloom/blob/main/dist/form.mjs) from fifteen passes through the four bars. The piano plays the first six and sits out the seventh. The flower starts to open when Bloom begins at **1:10**. Because *Sugar Cane* begins with a rest, the first piano note you hear after the break comes about **1.6 seconds later**.
+
+To hear the transition, choose Snowlight in the [comparison player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Grow with Snowlight**, then jump to **Bud**.
 
 <figure class="mb-form">
   <figcaption><strong><i>Sugar Cane</i> in Snowlight · 2:30</strong></figcaption>
@@ -110,11 +112,11 @@ I built the [two-and-a-half-minute score](https://github.com/nha6ki/MotifBloom/b
     <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22V10M12 11Q4 11 5 3Q12 4 12 11Q13 4 20 4Q20 10 12 11M12 17Q4 19 2 13Q9 11 12 17Q15 11 22 13Q20 19 12 17"/></svg></span> <b>Leaves</b> <span class="mb-when">0:20–0:30</span> <span class="mb-cue">A low note sounds beneath each chord.</span></li>
     <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22V7M12 20Q5 21 2 16Q9 14 12 20M12 17Q19 18 22 13Q15 12 12 17M12 13Q5 13 3 7Q10 7 12 13M12 10Q18 11 20 5Q14 5 12 10M12 8Q7 6 10 1Q14 4 12 8"/></svg></span> <b>Growth</b> <span class="mb-when">0:30–1:00</span> <span class="mb-cue">The loop plays three times. A second layer of chords enters on the middle pass.</span></li>
     <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-5M12 17C5 15 5 7 12 2C19 7 19 15 12 17ZM12 17Q9 13 3 10Q4 17 12 17Q19 17 21 10Q14 13 12 17ZM10 6Q14 9 14 13M12 19Q9 14 4 15Q6 19 12 19"/></svg></span> <b>Bud</b> <span class="mb-when">1:00–1:10</span> <span class="mb-cue">The piano drops out. The other instruments keep playing.</span></li>
-    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path transform="rotate(0 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(45 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(90 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(135 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(180 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(225 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(270 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(315 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/></svg></span> <b>Bloom</b> <span class="mb-when">1:10–2:30</span> <span class="mb-cue">The piano returns as the petals open. At 1:35, a glassy tone takes over the melody for two bars.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path transform="rotate(0 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(45 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(90 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(135 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(180 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(225 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(270 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(315 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/></svg></span> <b>Bloom</b> <span class="mb-when">1:10–2:30</span> <span class="mb-cue">The petals open. The piano comes back in at about 1:11.6.</span></li>
   </ol>
 </figure>
 
-The last eight passes make up Bloom. At 1:35 the piano hands the melody to another instrument. At 1:50 they play it together. In the final ten seconds, the piano drops out and the accompaniment settles on the closing chord.
+The last eight passes make up Bloom. From 1:35 to 1:40, a glassy tone takes over the melody for two bars. During the pass that starts at 1:50, the two instruments play the melody together. In the final ten seconds, the piano drops out and the accompaniment settles on the closing chord.
 
 A [Web Worker](https://github.com/nha6ki/MotifBloom/blob/main/dist/render.mjs) turns each stage’s notes into stereo audio while the browser draws the flower. Web Audio schedules the next stage so the previous notes can ring across the boundary.
 
