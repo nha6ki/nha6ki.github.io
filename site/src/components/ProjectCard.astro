@@ -7,6 +7,7 @@ interface Props {
 
 const { project } = Astro.props;
 const { cardImage } = project.data;
+const motifBloomCover = project.id === 'motifbloom' ? cardImage?.src : undefined;
 ---
 
 <a class="project-card" data-categories={project.data.categories.join(' ')} href={`/projects/${project.id}/`}>
@@ -16,8 +17,10 @@ const { cardImage } = project.data;
       {
         'project-card-media-empty': !cardImage,
         'project-card-media-cover-top': project.id === 'japan-fiscal-atlas',
+        'motifbloom-cover': !!motifBloomCover,
       },
     ]}
+    style={motifBloomCover ? { '--cover': `url("${motifBloomCover}")` } : undefined}
   >
     {cardImage ? (
       <img
@@ -86,6 +89,32 @@ const { cardImage } = project.data;
   .project-card-media-cover-top img {
     object-fit: cover;
     object-position: center top;
+  }
+
+  /* The 1363 × 936 player capture is taller than the 16:9 card.
+     Pin both control strips and crop only the scenery between them. */
+  .motifbloom-cover { position: relative; background: #0c213b; }
+  .motifbloom-cover img { object-fit: cover; object-position: center 72%; }
+
+  .motifbloom-cover::before,
+  .motifbloom-cover::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    background: var(--cover) center top / 100% auto no-repeat;
+    pointer-events: none;
+  }
+
+  .motifbloom-cover::before {
+    top: 0;
+    height: 16%;
+    mask-image: linear-gradient(black 56%, transparent);
+  }
+
+  .motifbloom-cover::after {
+    bottom: 0;
+    height: 23.5%;
+    background-position: center bottom;
   }
 
   .project-card-media-empty {
