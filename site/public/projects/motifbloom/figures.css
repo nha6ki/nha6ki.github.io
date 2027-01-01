@@ -1,46 +1,120 @@
-/* MotifBloom's four-bar comparison. The numbers carry the same information as the shading. */
-.mb-counts {
+/* Two score illustrations for the MotifBloom project page. */
+.mb-form, .mb-comparison {
+  --ink: #272142;
+  --muted: var(--site-muted);
   margin: 1.5rem 0;
-  padding: clamp(.5rem, 2vw, 1.25rem);
+  padding: clamp(.875rem, 3vw, 1.5rem);
   border: 1px solid var(--site-rule);
   border-radius: var(--card-radius);
   font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 }
-.mb-counts table {
-  width: 100%;
-  border-spacing: 3px;
-  text-align: center;
+:is(.mb-form, .mb-comparison) figcaption {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.mb-form { background: linear-gradient(175deg, white 35%, #f5f3fb); }
+.mb-form .mb-stages {
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+.mb-form .mb-stages li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem 4rem 5.4rem 1fr;
+  align-items: center;
+  gap: .875rem;
+  margin: 0;
+  padding: .55rem 0;
   font-size: .9375rem;
-  line-height: 1.35;
 }
-.mb-counts caption {
-  padding-bottom: .65rem;
-  text-align: left;
-  font-size: 1.1rem;
+.mb-stages li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(1.125rem - 1px);
+  height: 100%;
+  border-left: 2px solid #cededc;
+}
+.mb-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #e3f2ed;
+  color: #1d6b60;
+}
+.mb-stages li:nth-last-child(2) .mb-mark { color: var(--site-accent); background: #e6e0f4; }
+.mb-stages li:last-child .mb-mark { color: white; background: var(--site-accent); }
+.mb-stages li:last-child b { color: var(--site-accent); }
+.mb-when, .mb-note, .mb-mood span, .mb-comparison figcaption span {
+  font-size: .875rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.mb-when { white-space: nowrap; }
+.mb-comparison figcaption, .mb-mood, .mb-legend {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem .75rem;
+}
+.mb-comparison figcaption { justify-content: space-between; }
+.mb-piano { --part: var(--site-accent); }
+.mb-other { --part: #126e66; }
+.mb-drums { --part: #a84828; }
+.mb-legend { font-size: .875rem; margin-top: .8rem; gap: .4rem 1rem; }
+.mb-legend span::before {
+  content: "";
+  display: inline-block;
+  width: .78em;
+  height: .78em;
+  margin-right: .4em;
+  border-radius: .15rem;
+  background: var(--part);
+}
+.mb-sample { margin-top: 1.1rem; }
+.mb-mood { font-size: .9375rem; }
+.mb-bar {
+  display: flex;
+  margin-top: .375rem;
+  background: #f2f2f7;
+  border-radius: .3rem;
+  overflow: hidden;
+  font-size: .875rem;
   font-weight: 650;
 }
-.mb-counts span, .mb-counts figcaption {
-  color: var(--site-muted);
-  font-weight: 400;
-  font-size: .875rem;
+.mb-bar span {
+  /* All three tracks share the same scale, up to Rain's 106 events. */
+  flex: 0 0 calc(100% * var(--n) / 106);
+  padding: .36rem 0;
+  color: white;
+  background: var(--part);
+  text-align: center;
 }
-.mb-counts caption span { display: inline-block; margin-left: .5rem; }
-.mb-counts th, .mb-counts td { padding: .45rem .2rem; }
-.mb-counts th:first-child { text-align: left; }
-.mb-counts thead th { font-size: .8125rem; color: var(--site-muted); }
-.mb-counts tbody span { display: inline-block; margin-left: .35rem; }
-.mb-counts tbody + tbody tr:first-child > * { border-top: 1px solid var(--site-rule); }
-.mb-counts td { width: 14%; border-radius: 4px; }
-.mb-counts td:last-child { width: 12%; font-weight: 700; }
-.mb-counts td[data-n="1"] { background: #f4f2fb; }
-.mb-counts td[data-n="2"] { background: #eae6f7; }
-.mb-counts td[data-n="3"] { background: #dfd9f3; }
-.mb-counts td[data-n="4"] { background: #d2c9ee; }
-.mb-counts td[data-n="13"] { background: var(--site-accent); color: white; }
-.mb-counts figcaption { margin: .7rem .2rem 0; line-height: 1.55; }
-@media (max-width: 640px) {
-  .mb-counts table { border-spacing: 2px; font-size: .875rem; }
-  .mb-counts th, .mb-counts td { padding: .35rem 0; }
-  .mb-counts thead th, .mb-counts tbody span { font-size: .75rem; }
-  .mb-counts tbody span { display: block; margin: 0; }
+.mb-bar span + span { box-shadow: inset 1px 0 0 white; }
+.mb-note { margin-top: 1rem; }
+@media (max-width: 680px) {
+  .mb-form .mb-stages li {
+    grid-template-columns: 2.25rem auto 1fr;
+    gap: .15rem .75rem;
+    align-items: baseline;
+    padding: .65rem 0;
+  }
+  .mb-mark { grid-row: 1 / 3; align-self: start; }
+  .mb-stages li:not(:last-child)::before { top: 1.775rem; }
+  .mb-cue { grid-column: 2 / -1; }
+  .mb-legend { gap: .4rem .8rem; }
+}
+@media (max-width: 440px) {
+  .mb-mood span, .mb-comparison figcaption span { flex-basis: 100%; }
+  .mb-legend { font-size: .8125rem; }
+}
+@media print {
+  .mb-form, .mb-comparison { break-inside: avoid; print-color-adjust: exact; }
 }

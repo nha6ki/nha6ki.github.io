@@ -2,7 +2,7 @@
 title: "MotifBloom"
 categories: ["web", "ai"]
 cardSummary: "Choose a four-bar melody and hear it grow into a song as a flower opens."
-summary: "I built a browser instrument that turns a four-bar piano phrase into a two-and-a-half-minute arrangement. You choose the melody and mood, then watch a flower grow in time with the music."
+summary: "I built MotifBloom to see how much a piece could change while keeping a four-bar piano loop recognizable. Choose a melody and a mood, then watch a flower grow in time with the music."
 date: "2027-01"
 technologies:
   - JavaScript
@@ -11,7 +11,6 @@ technologies:
   - Canvas
   - Python
   - NumPy
-  - GitHub Pages
 order: 1
 featured: true
 image: "/images/projects/motifbloom.jpg"
@@ -27,73 +26,56 @@ links:
 
 <link rel="stylesheet" href="/projects/motifbloom/figures.css">
 
-## Listen for the piano
+## When the piano returns
 
-How long can a short loop hold your attention? I wanted the first few notes to stay recognizable even as the music around them changed.
+In the first minute, you hear the same piano phrase six times. Then the piano drops out. I timed the flower to open on the first beat of the piano’s return. To hear the transition, start a song in the demo and jump to **Bud**.
 
-Start with **Choose a seed**. Listen to two piano phrases, pick one, then preview it in four moods. Once the song starts, **Change mood** opens all 64 arrangements. Try the same melody in Moonlight and Rain and listen for where the bass enters.
-
-At **1:00**, the piano falls silent. For ten seconds the backing instruments carry the tune on their own. At **1:10**, the piano returns and the petals open. I timed the animation to that return so you can hear and see the same turning point.
-
-## How the first choices work
-
-I adapted **1,037 four-bar phrases** from the source material I collected for [Notable Musical Patterns](/projects/notable-musical-patterns/). Each phrase becomes a seed. I extracted 241 melodies from MIDI files and estimated the other 796 from synthesized previews. Those estimates can differ from the printed score. You can check each source in **Help**.
-
-For the first comparison, the app draws one melody at random. It favors a contrasting partner by comparing the number of notes, how often they fall between beats, the average pitch and the size of the jumps between notes. It then shuffles the pair.
-
-Once you pick a melody, the browser drafts all 64 accompaniments as lists of notes. It can [rank the drafts](https://github.com/nha6ki/MotifBloom/blob/main/dist/recommend.mjs) before rendering any audio. For a busy melody, the ranking favors sparser backing. Chords score higher when they support long piano notes on strong beats. The first preview comes from the eight highest-scoring drafts. The other three bring in different instruments, drum patterns and harmonies, with each preview drawn from a different mood group.
-
-## One melody, two rhythms
-
-I ran *Sugar Cane*, the melody in the screenshot, through **Moonlight** and **Rain** with the same random seed. The previews play the four bars of **Leaves**. In both versions, all 14 piano notes start at the same times, with the same pitches and durations.
-
-<figure class="mb-counts">
-  <table>
-    <caption>Sugar Cane <span>Leaves · 0:20–0:30</span></caption>
-    <thead>
-      <tr><th scope="col">Part</th><th scope="col">Bar 1</th><th scope="col">Bar 2</th><th scope="col">Bar 3</th><th scope="col">Bar 4</th><th scope="col">Total</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Piano <span>Both moods</span></th><td data-n="2">2</td><td data-n="4">4</td><td data-n="4">4</td><td data-n="4">4</td><td>14</td></tr>
-    </tbody>
-    <tbody>
-      <tr><th scope="row">Bass <span>Moonlight</span></th><td data-n="1">1</td><td data-n="2">2</td><td data-n="1">1</td><td data-n="2">2</td><td>6</td></tr>
-      <tr><th scope="row">Bass <span>Rain</span></th><td data-n="2">2</td><td data-n="2">2</td><td data-n="2">2</td><td data-n="2">2</td><td>8</td></tr>
-    </tbody>
-    <tbody>
-      <tr><th scope="row">Drums <span>Moonlight</span></th><td data-n="2">2</td><td data-n="3">3</td><td data-n="2">2</td><td data-n="3">3</td><td>10</td></tr>
-      <tr><th scope="row">Drums <span>Rain</span></th><td data-n="13">13</td><td data-n="13">13</td><td data-n="13">13</td><td data-n="13">13</td><td>52</td></tr>
-    </tbody>
-  </table>
-  <figcaption>Each cell counts note starts or drum hits. Simultaneous hits count separately. The comparison uses random seed 3141 and shows three parts of the arrangement.</figcaption>
+<figure class="mb-form">
+  <figcaption>How <i>Sugar Cane</i> unfolds in Snowlight</figcaption>
+  <ol class="mb-stages">
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 2.5C13 6 4.5 6 4.5 13.5C4.5 23 19.5 23 19.5 12Q19.5 7 16 2.5ZM11 20C6 13 15 11 16 3"/></svg></span><b>Seed</b><span class="mb-when">0:00–0:10</span><span class="mb-cue">The piano plays the four bars alone.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 21Q10 17 12 13C8 14 1 12 2 8C3 4 10 6 12 13C12 6 19 1 21 5C23 9 18 13 12 13Z M12 13Q8 9 6 9M12 13L18 7"/></svg></span><b>Sprout</b><span class="mb-when">0:10–0:20</span><span class="mb-cue">Sustained chords and glassy tones enter.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22V10M12 11Q4 11 5 3Q12 4 12 11Q13 4 20 4Q20 10 12 11M12 17Q4 19 2 13Q9 11 12 17Q15 11 22 13Q20 19 12 17"/></svg></span><b>Leaves</b><span class="mb-when">0:20–0:30</span><span class="mb-cue">A low note sounds beneath each chord.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22V7M12 20Q5 21 2 16Q9 14 12 20M12 17Q19 18 22 13Q15 12 12 17M12 13Q5 13 3 7Q10 7 12 13M12 10Q18 11 20 5Q14 5 12 10M12 8Q7 6 10 1Q14 4 12 8"/></svg></span><b>Growth</b><span class="mb-when">0:30–1:00</span><span class="mb-cue">The phrase repeats three times. An extra layer of chords enters on the second pass.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22v-5M12 17C5 15 5 7 12 2C19 7 19 15 12 17ZM12 17Q9 13 3 10Q4 17 12 17Q19 17 21 10Q14 13 12 17ZM10 6Q14 9 14 13M12 19Q9 14 4 15Q6 19 12 19"/></svg></span><b>Bud</b><span class="mb-when">1:00–1:10</span><span class="mb-cue">The piano drops out. The other instruments keep playing.</span></li>
+    <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path transform="rotate(0 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(45 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(90 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(135 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(180 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(225 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(270 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/><path transform="rotate(315 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/></svg></span><b>Bloom</b><span class="mb-when">1:10–2:30</span><span class="mb-cue">The petals open as the piano returns. At 1:35, another instrument takes the melody for two bars.</span></li>
+  </ol>
 </figure>
 
-Listen for the short, uneven groups of vibraphone notes in Rain. A bell and a busy hi-hat fill the gaps. In Moonlight, a sustained clarinet floats over electric piano chords whose notes start one after another.
+The [animation](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs) reads the Web Audio playback position on each frame. The outer petals open over two beats. Drag the playhead back across **1:10** and the flower closes again.
 
-## How the accompaniment finds space
+## The same four bars in three moods
 
-At 96 beats per minute in 4/4 time, four bars last ten seconds. I divided each bar into eight equal slots and [counted note starts](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across all 4,148 bars in the seed catalogue. I sorted them into four groups based on whether they have at least four note starts and whether any fall off the beat.
+The screenshot shows *Sugar Cane* in Snowlight. I arranged the same ten seconds in Moonlight and Rain, keeping the random seed fixed. All **14 piano notes** stay the same, but the drums go from silence in Snowlight to **52 hits** in Rain.
 
-For each bar of the chosen melody, the arranger blends the timing patterns of similar bars (72%) with the whole collection (28%). When choosing a bass entry or chord accent, it reduces a slot’s weight to 23% of its original value if the piano starts a note within 0.21 beats. That leaves room for the piano while still allowing the instruments to land together.
+<figure class="mb-comparison">
+  <figcaption>Note starts and drum hits in <i>Sugar Cane</i><span>Leaves · 0:20–0:30</span></figcaption>
+  <div class="mb-legend" aria-hidden="true"><span class="mb-piano">Piano</span><span class="mb-other">Other instruments</span><span class="mb-drums">Drums</span></div>
+  <div class="mb-sample" role="img" aria-label="Snowlight — sustained chords, no drums. 14 piano notes, 26 notes on other instruments and 0 drum hits.">
+    <div class="mb-mood"><b>Snowlight</b><span>Sustained chords, no drums</span></div>
+    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span><span class="mb-other" style="--n:26">26</span></div>
+  </div>
+  <div class="mb-sample" role="img" aria-label="Moonlight — clarinet and a sparse beat. 14 piano notes, 26 notes on other instruments and 10 drum hits.">
+    <div class="mb-mood"><b>Moonlight</b><span>Clarinet and a sparse beat</span></div>
+    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span><span class="mb-other" style="--n:26">26</span><span class="mb-drums" style="--n:10">10</span></div>
+  </div>
+  <div class="mb-sample" role="img" aria-label="Rain — vibraphone and a busy hi-hat. 14 piano notes, 40 notes on other instruments and 52 drum hits.">
+    <div class="mb-mood"><b>Rain</b><span>Vibraphone and a busy hi-hat</span></div>
+    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span><span class="mb-other" style="--n:40">40</span><span class="mb-drums" style="--n:52">52</span></div>
+  </div>
+  <div class="mb-note">Each note in a chord counts separately. Longer bars mean more notes and hits, regardless of volume.</div>
+</figure>
 
-The [harmony rules](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs) try several chord roots per bar. They reward shared notes, give longer melody notes more influence and penalize clashes a semitone apart. Each mood supplies its own choice of chord tones, instruments and rhythms.
+Try **Change mood** on any song. Each preview plays the same four bars from **Leaves**, so you can compare the arrangements directly.
 
-## Where the neural network comes in
+## How the arrangement takes shape
 
-Bloom lasts eight passes through the four bars. At **1:35**, a second instrument takes over the melody for two bars. At **1:50**, it doubles the piano. During the refrain at **2:10–2:20**, it plays short replies of its own.
+I adapted **1,037 four-bar phrases** from material I collected for [Notable Musical Patterns](/projects/notable-musical-patterns/). I extracted 241 from MIDI files and estimated 796 from synthesized previews. The estimates can differ from the printed scores.
 
-I [trained a small recurrent network](https://github.com/nha6ki/MotifBloom/blob/main/tools/train-sequence.py) in NumPy on a separate set of two-bar exercises and their variations. The network has a single layer of 48 gated recurrent units (GRUs) and 25,227 parameters in total. Its weights ship with the app, so prediction runs in the browser.
+**Finding space for the melody.** I [measured where notes begin](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across all 4,148 bars. The arranger uses bars with a similar rhythm to suggest places for bass notes and chord accents. It favors gaps between piano notes and [chooses chords](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs) that support the notes the piano holds longest.
 
-At each step, the model uses the chord, beat, mood, piano line and previous notes to score possible next notes. The arranger [compares six variations](https://github.com/nha6ki/MotifBloom/blob/main/dist/develop.mjs) of each two-bar phrase, favoring a similar melodic shape and small jumps. It uses the ending of the selected variation to shape a two-note reply, fits it to the chord and looks for gaps between piano notes. The original piano part stays intact.
+**Choosing four previews.** The browser drafts all 64 accompaniments as lists of notes. It [ranks them](https://github.com/nha6ki/MotifBloom/blob/main/dist/recommend.mjs) before rendering any audio. For a busy piano line, the ranking favors sparser backing. The first four previews balance that fit with variety in instruments, chords and rhythms.
 
-## How the flower keeps time
+**Answering the piano.** Listen for the two-note replies between **2:10 and 2:20**. I trained a small recurrent neural network on a separate set of two-bar exercises. The [arranger](https://github.com/nha6ki/MotifBloom/blob/main/dist/develop.mjs) uses the model to explore six variations of each two-bar phrase, then draws a reply from the ending of the best match. It fits the reply to the chord and looks for a gap in the piano line.
 
-A Web Worker renders each stage as 24 kHz stereo audio. While one stage plays, the app prepares the next and compares the audio levels on either side of the transition. It eases any [volume adjustment](https://github.com/nha6ki/MotifBloom/blob/main/dist/handoff.mjs) back to normal over the second and third bars.
-
-The Canvas animation reads the Web Audio playback position on every frame. At **1:10**, the bud is still closed. The [outer petals open](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs) over the next two beats, or 1.25 seconds. Seeking to the same moment recalculates the flower and landscape from the same clock. **My songs** stores the arrangement settings and playback position in the browser so you can return to them on that device.
-
-## What I tested
-
-I ran [automated score checks](https://github.com/nha6ki/MotifBloom/blob/main/tools/check-scores.mjs) on all **66,368 melody and mood combinations** using one fixed random seed. All passed the timing and melody checks. For each pass, the checks compare piano pitches, start times and durations with the seed. They also verify both piano breaks and confirm that no bass or drum notes start in the final 2.5 seconds.
-
-I use these checks to catch errors in the score. To judge whether a transition feels natural or a loop holds my attention, I still need to listen.
+**Preserving the theme.** I [tested all 66,368 combinations](https://github.com/nha6ki/MotifBloom/blob/main/tools/check-scores.mjs) of melody and mood with a fixed random seed. Across all six stages, every scheduled piano note matched the original four bars in pitch, timing and duration.
