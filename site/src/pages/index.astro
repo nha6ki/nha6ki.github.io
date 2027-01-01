@@ -9,6 +9,18 @@ import { getCollection } from 'astro:content';
 const projects = new Map((await getCollection('projects', ({ data }) => data.featured))
   .map(project => [project.id, project]));
 
+const coverStyles: Record<string, string> = {
+  'japan-fiscal-atlas': 'cover-top',
+  meowatlas: 'map',
+  motifbloom: 'landscape',
+  storychroma: 'chroma',
+  musicchroma: 'chroma',
+  'pouch-and-shelf': 'fill',
+  invoiceflow: 'invoice',
+  'web-regression': 'fill',
+  'local-llm-inference-amd-ryzen-ai-max': 'diagram',
+};
+
 const groups = [
   { title: 'Art', ids: ['art-museum-recommender', 'scene-to-art'] },
   { title: 'Cats', ids: ['nekologia', 'meowatlas', 'felisfield', 'cat-behavior-collar-signals'] },
@@ -83,7 +95,15 @@ const groups = [
                 {data.cardImage && (id === 'art-museum-recommender' || id === 'scene-to-art' ? (
                   <ArtCover src={data.cardImage.src} photos={id === 'scene-to-art'} />
                 ) : (
-                  <img class:list={{ 'cover-top': id === 'japan-fiscal-atlas' }} src={data.cardImage.src} alt="" loading="lazy" />
+                  <span class:list={['cover', coverStyles[id]]}>
+                    <img src={data.cardImage.src} alt="" loading="lazy" />
+                    {['chroma', 'landscape'].includes(coverStyles[id]) && (
+                      <>
+                        <img src={data.cardImage.src} alt="" loading="lazy" />
+                        <img src={data.cardImage.src} alt="" loading="lazy" />
+                      </>
+                    )}
+                  </span>
                 ))}
                 <span class="preview-copy">
                   <strong>{data.title}</strong>
@@ -249,16 +269,46 @@ const groups = [
     text-underline-offset: 3px;
   }
   .project-preview:focus-visible { outline-offset: -2px; }
-  .project-preview img {
-    display: block;
+  .cover {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: contain;
     background: #f5f7fa;
     border: 1px solid var(--site-rule);
     border-radius: var(--card-radius);
   }
-  .project-preview img.cover-top { object-fit: cover; object-position: center top; }
+  .cover img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .diagram { background: white; }
+  .cover:is(.fill, .map, .invoice, .cover-top, .chroma) img { object-fit: cover; }
+  .cover-top img, .invoice img { object-position: center top; }
+  .invoice img { transform: scale(1.03); transform-origin: center top; }
+  .map img { object-position: center 57%; }
+
+  /* Keep the player and header in view, blending only the gradient between them. */
+  .chroma img:nth-child(2) {
+    object-position: top;
+    mask-image: linear-gradient(black 20%, transparent 38%);
+  }
+  .chroma img:nth-child(3) {
+    object-position: bottom;
+    mask-image: linear-gradient(transparent 62%, black 78%);
+  }
+
+  /* Keep the full 1363 × 936 screenshot. Extend only the scenery at its edges. */
+  .landscape img:first-child { z-index: 1; }
+  .landscape img:nth-child(n+2) {
+    width: 220%;
+    transform: scaleX(-1);
+    object-fit: fill;
+  }
+  .landscape img:nth-child(2) { right: 90%; }
+  .landscape img:nth-child(3) { left: 90%; }
   .preview-copy {
     display: grid;
     gap: 5px;
