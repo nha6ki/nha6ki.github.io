@@ -49,7 +49,7 @@ The [animation](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs) 
 The screenshot shows *Sugar Cane* in Snowlight. I arranged the same ten seconds in Moonlight and Rain, keeping the random seed fixed. All **14 piano notes** stay the same, but the drums go from silence in Snowlight to **52 hits** in Rain.
 
 <figure class="mb-comparison">
-  <figcaption>Note starts and drum hits in <i>Sugar Cane</i> <span>Leaves · 0:20–0:30</span></figcaption>
+  <figcaption><strong>Note starts and drum hits in <i>Sugar Cane</i></strong> <span>Leaves · 0:20–0:30</span></figcaption>
   <div class="mb-legend" aria-hidden="true"><span class="mb-piano">Piano</span> <span class="mb-other">Other instruments</span> <span class="mb-drums">Drums</span></div>
   <div class="mb-sample" role="img" aria-label="Snowlight — sustained chords, no drums. 14 piano notes, 26 notes on other instruments and 0 drum hits.">
     <div class="mb-mood"><b>Snowlight</b> <span>Sustained chords, no drums</span></div>
