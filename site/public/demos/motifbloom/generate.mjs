@@ -1,7 +1,5 @@
 import {scenes} from './scenes.mjs'
 import {weights} from './model.mjs'
-import {features,parse} from './features.mjs'
-import {book,harmony} from './score.mjs'
 
 export const styles=[
  ['月夜','間をあけたピアノと弦','#f3d992'],
@@ -32,7 +30,7 @@ export const moodGroups=[
  ['幻想','夢 無重力 宇宙 オーロラ 星雲 流星群 万華鏡 水晶']
 ].map(([name,titles])=>({name,ids:titles.split(' ').map(t=>moodIds.get(t))}))
 export const moodId=b=>b.control?.mood??b.style
-export const unpack=x=>Array.isArray(x)?x:book[x]
+export const unpack=x=>Array.isArray(x)?x:undefined
 export const isAI=o=>Number.isInteger(o?.style)&&!!styles[o.style]
 export function generator(seed){
  let x=seed|0
@@ -49,59 +47,4 @@ export function predict(input){
   v=n===4?out:out.map(Math.tanh)
  }
  return v
-}
-export const chords=[['GH','EB','GS','HF','EA','DB'],['BE','GF','ES','GH','BC','EA'],['DG','GA','HB','EF','DB','SA'],['BF','EG','HA','GB','BE','FA']]
-function answer(k,ref,pair,rng,last){
- const seq=[]
- for(let t=0;t<16;t++){
-  const chord=harmony[pair[t>>3]],prev=seq.at(-1)?.[1]??last
-  const logits=predict(features(k,chord,t,ref,seq))
-  const gap=t-(seq.at(-1)?.[0]??-6)
-  let best=-Infinity,win=0
-  for(let j=0;j<logits.length;j++){
-   const p=j+60
-   let score=logits[j]
-   if(!j){
-    if(t%8===0||gap>=[5,3,3,4][k])continue
-    score+=k===0?.32:0
-   }else{
-    const shared=chord.some(q=>(q-p)%12===0)
-    if(!shared&&(![1,2,4,6,7,9,11].includes(p%12)||t%8===0))continue
-    if(p>85||p<62)continue
-    if(prev){
-     const leap=Math.abs(p-prev)
-     score-=Math.max(0,leap-6)*.69
-     if(leap===0)score-=seq.at(-2)?.[1]===p?6:1.6
-    }
-    if(shared)score+=t%2===0?.64:.19
-    score-=.06*Math.abs(p-[74,76,78,70][k])
-   }
-   score-=.9*Math.log(-Math.log(Math.max(1e-10,rng())))
-   if(score>best){best=score;win=j}
-  }
-  if(win)seq.push([t,win+60])
- }
- return [pair,seq.map(([t,p])=>t/2+':'+p).join(' ')]
-}
-// Preserve original theme and final cadence. New answers use both the
-// reference phrase and prior phrase ending. The stored seeds replay exactly.
-export function develop(stage,pattern,memory,recipe){
- const k=recipe.style,rng=generator(recipe.seed+101*stage)
- const heard=unpack(recipe.ref),result=[]
- const recurring=new Map()
- for(let i=0;i<pattern.length;i++){
-  const code=pattern[i]
-  if(i===memory&&heard){result.push(heard);continue}
-  if(code==='a'||code==='b'||(stage===5&&i>=28)){result.push(book[code]);continue}
-  if(recurring.has(code)&&rng()<.52){result.push(recurring.get(code));continue}
-  const precursor=result.at(-1)??book.b
-  const contour=heard??(code==='X'?book.a:book[code])
-  const basis=parse(contour[1])
-  const shifted=i%3===1?basis.map(([t,p])=>[t,p>77?p-2:p+2]):basis
-  const last=parse(precursor[1]).at(-1)[1]
-  const pair=i===pattern.length-2?'EA':chords[k][Math.floor(rng()*chords[k].length)]
-  const line=answer(k,shifted,pair,rng,last)
-  recurring.set(code,line);result.push(line)
- }
- return result
 }

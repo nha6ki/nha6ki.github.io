@@ -20,17 +20,17 @@ function view(still){
 const scenery=landscape($('landscape'))
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 import {duration,compact,stageOrder,interlude,bloomArc} from './form.mjs'
-import {upgrade08,migrateLoops,moodCandidates} from './growth.mjs'
+import {upgrade08,migrateLoops,moodCandidates,catalogueSong,resumeCatalogue} from './growth.mjs'
 import {recipe} from './branches.mjs'
 import {describeDrafts,rankMoods} from './recommend.mjs'
 import {moods,moodId,moodGroups} from './generate.mjs'
 const key='motifbloom.a08.v1'
-let state=upgrade08(),persistent=true
+const initial=upgrade08()
+let state=initial,persistent=true
 try{
- const read=k=>JSON.parse(localStorage.getItem(k))
- const saved=read(key)
- if(saved?.branches?.[saved.active]&&Array.isArray(saved.saved))state=saved
- else state=upgrade08(read('motifbloom.a07.v1'),read('motifbloom.a06.v1'),read('motifbloom.a05.v1'),read('motifbloom.a04.v1'),read('motifbloom.a03.v1'),read('motifbloom.a02.v1'),read('motifbloom.a01.v1'))
+ // The A.08 storage format is the first with catalogue songs. Leave older keys intact.
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(Array.isArray(saved?.branches)&&Array.isArray(saved.saved))state=saved
 }catch{persistent=false}
 migrateLoops(state)
 // Keep existing arrangements and legacy data intact. New seeds and mood
@@ -39,7 +39,7 @@ function compositionContext(){
  return {branches:state.branches,active:state.active,personalize:false,saved:[]}
 }
 
-let branch=state.branches[state.active]
+let branch=resumeCatalogue(state)??initial.branches[initial.active]
 let pair=[],selectedSeed=null
 const offered=new Set()
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
@@ -55,7 +55,7 @@ function toast(s){
  toastId=setTimeout(()=>$('toast').hidden=true,2900)
 }
 function save(){
- branch.index=index;branch.offset=position()
+ if(catalogueSong(branch)){branch.index=index;branch.offset=position()}
  try{localStorage.setItem(key,JSON.stringify(state))}catch{persistent=false}
 }
 function fail(){
@@ -196,6 +196,7 @@ async function queue(){
  }catch{if(token===plan)toast(translate('次の段階を読み込めません。再生し直してください。','The next stage could not load. Please try playing again.'))}
 }
 async function start(st=index,pos=offset){
+ if(firstSeed())return
  stop()
  if(pos>=duration(st,branch)-.01)pos=0
  if(st!==index||pos===0)held=false
@@ -281,7 +282,7 @@ function controls(){
  $('repeat').setAttribute('aria-label',$('repeat').title)
 }
 function firstSeed(){
- return state.branches.length===2&&!state.saved.length&&!state.branches.some(b=>Object.keys(b.records).length||b.theme)
+ return !catalogueSong(branch)
 }
 function paint(){
  player.classList.toggle('firstSeed',firstSeed())
@@ -411,7 +412,7 @@ function sourceInfo(id){
  const s=seedInfo(id)
  const summary=translate('出典・編曲','Source &amp; arrangement')
  const wrap=body=>'<details class="origin"><summary>'+summary+'</summary><div>'+body+'</div></details>'
- if(!s)return wrap(escape(songTitle(id))+' · '+translate('MotifBloomオリジナル旋律。雰囲気に応じて伴奏を生成。','Original MotifBloom melody with accompaniment generated for this mood.'))
+ if(!s)return ''
  const shift=s.shift===0?translate('移調なし','Original key'):(s.shift>0?'+':'')+s.shift+translate('半音',Math.abs(s.shift)===1?' semitone':' semitones')
  const creator=english?({'文部省唱歌':'Japanese Ministry of Education','邦楽全集':'Hōgaku Zenshū'})[s.creator]||s.creator:s.creator
  const method=s.method==='MIDI'?'MIDI':translate('試聴音から推定','Estimated from a synthesized preview')
@@ -468,7 +469,7 @@ function seedUI(){
 let moodSession=null
 function moodGrid(){
  const changing=modal==='remood'
- const theme=changing?(branch.theme||'ab'):selectedSeed
+ const theme=changing?branch.theme:selectedSeed
  const seed=changing?(branch.seed??48313):randomSeed()
  const context=compositionContext()
  const candidates=moodCandidates(context,theme,null,seed)
@@ -581,8 +582,7 @@ function tuneRow(b){
   '<i class="tunePlay">'+icon('play')+'</i></button>'
 }
 function library(){
- // Omit unused starter branches, but retain older arrangements without a date.
- const others=state.branches.filter(b=>b!==branch&&(b.theme||Object.keys(b.records).length||b.id>1)).reverse()
+ const others=state.branches.filter(b=>b!==branch&&catalogueSong(b)).reverse()
  const songs=[branch,...others]
  const filter=songs.length>6?'<div class="songFilter">'+icon('search')+
   '<input id="songQuery" type="search" placeholder="'+translate('曲名・雰囲気で検索','Search by song or mood')+'" aria-label="'+translate('曲名・雰囲気で検索','Search by song or mood')+'" autocomplete="off" aria-controls="tunes">'+
@@ -650,6 +650,7 @@ function show(type){
  miniUI()
 }
 function openModal(type){
+ if(firstSeed()&&(type==='remood'||type==='library'))type='grow'
  clearTimeout(toastId);$('toast').hidden=true
  resume=active;stop()
  if(type==='grow'){
@@ -702,7 +703,7 @@ $('contents').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.song!==undefined){
   const song=state.branches[Number(b.dataset.song)]
-  if(song)switchTo(song,0)
+  if(catalogueSong(song))switchTo(song,0)
   return
  }
  if(b.dataset.mood!==undefined){previewMood(+b.dataset.mood);return}

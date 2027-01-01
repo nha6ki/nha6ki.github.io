@@ -2,7 +2,7 @@
 // pitches in a song's backing: only eighth-note positions and direction.
 import {notable} from './notable.mjs'
 import {titles} from './titles-en.mjs'
-import {seedCells,seedInfo,seedName,seedPairs} from './score.mjs'
+import {seedCells,seedInfo,seedName} from './score.mjs'
 import {parse} from './features.mjs'
 import {generator,unpack,moods} from './generate.mjs'
 
@@ -46,7 +46,6 @@ function sample(list,weight,rng){
  let x=rng()*weights.reduce((a,b)=>a+b,0)
  return list.find((v,i)=>(x-=weights[i])<0)??list.at(-1)
 }
-const originals=seedPairs.flat().map(describe)
 const englishName=id=>titles[id]??seedInfo(id)?.original??seedName(id)
 function different(a,b){
  const edition=seedInfo(a.id)?.edition
@@ -60,7 +59,7 @@ const distance=(a,b)=>Math.abs(a.n-b.n)/13+Math.abs(a.off-b.off)*1.8+
 // visit. Sample its partner by musical contrast, then randomize A/B order.
 export function offerSeeds(state,shown,seed){
  const rng=generator(seed)
- const all=model().pool.concat(originals)
+ const all=model().pool
  const recent=state.personalize?state.branches.filter(b=>b.theme&&b.parent==null).slice(-8).map(b=>b.theme):[]
  const last=recent.length?describe(recent.at(-1)):null
  const eligible=s=>!recent.includes(s.id)&&s.id!==state.branches[state.active]?.theme

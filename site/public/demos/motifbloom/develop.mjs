@@ -1,12 +1,11 @@
 import {gru} from './sequence.mjs'
 import {features,parse} from './features.mjs'
-import {book,harmony} from './score.mjs'
-import {unpack,generator,chords} from './generate.mjs'
-const [W,U,b,V,c]=gru,m=V.length
+import {harmony} from './score.mjs'
+const [W,U,b,V,c]=gru.map(w=>Array.isArray(w[0])?w.map(row=>new Float64Array(row)):new Float64Array(w)),m=V.length
 function affine(x,w,y){
  for(let i=0;i<x.length;i++)if(x[i]){
-  const row=w[i]
-  for(let j=0;j<y.length;j++)y[j]+=x[i]*row[j]
+  const row=w[i],value=x[i]
+  for(let j=0;j<y.length;j++)y[j]+=value*row[j]
  }
  return y
 }
@@ -75,46 +74,6 @@ function candidate(pair,ref,prev,next,control,rng,echo){
  cost+=Math.abs(out.length-8-2.2*control.energy)*.46
  return {cell:[pair,encode(out)],cost}
 }
-export function compose(stage,form,memory,recipe){
- const {style:k,seed,control}=recipe
- const rng=generator(seed+101*stage),source=unpack(recipe.ref)
- const fixed=i=>form[i]==='a'||form[i]==='b'||stage===5&&i>=28?book[form[i]]:null
- const result=[],motifs=new Map()
- for(let i=0;i<form.length;i++){
-  const code=form[i]
-  if(fixed(i)){result.push(fixed(i));continue}
-  const prev=i?last(result[i-1]):null,next=fixed(i+1)?first(fixed(i+1)):null
-  const echo=!!source&&i===memory
-  const prior=motifs.get(code)
-  if(prior&&(!prev||!jump(prev,first(prior)))&&(!next||!jump(next,last(prior)))&&rng()<.62){
-   result.push(prior);continue
-  }
-  // Plan two-bar phrases. Alternate reference-driven replies with independent
-  // developments so a favorite does not dominate the whole arrangement.
-  const inherit=source&&(echo||stage===1||i%3===0||Math.abs(i-memory)===1)
-  const base=inherit?source:prior??(code==='X'?book.a:book[code])
-  const line=melody(base)
-  let best
-  for(let j=0;j<5;j++){
-   const pair=i===form.length-2?'EA':chords[k][Math.floor(rng()*6)]
-   const ref=contour(line,[0,2,-2,3,-3][j]+(i%3-1),control)
-   const a=candidate(pair,ref,prev,next,control,rng,echo)
-   if(echo){
-    const notes=melody(a.cell)
-    const same=notes.filter(([t,p],j)=>p===line[j][1]).length
-    if(same===line.length)a.cost+=100
-    for(let u=1;u<notes.length;u++){
-     const step=notes[u][1]-notes[u-1][1],d=line[u][1]-line[u-1][1]
-     a.cost+=.3*Math.abs(step-d)+(Math.sign(step)!==Math.sign(d)?3:0)
-    }
-   }
-   if(!best||a.cost<best.cost)best=a
-  }
-  motifs.set(code,best.cell);result.push(best.cell)
- }
- return result
-}
-
 // Phrase-level generation on a planned pair of chords. Six proposals explore
 // register and motion. Timings are locked for thematic statements only.
 export function vary(base,pair,prev,next,control,rng,lock=false,lift=0){

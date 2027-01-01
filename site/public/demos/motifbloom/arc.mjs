@@ -1,5 +1,5 @@
 import {influence} from './taste.mjs'
-import {book,harmony,seedCells} from './score.mjs'
+import {harmony,seedCells} from './score.mjs'
 import {parse} from './features.mjs'
 import {unpack,generator} from './generate.mjs'
 import {vary} from './develop.mjs'
@@ -44,7 +44,7 @@ export function arc(stage,recipe,parts,memory){
   const {key,j}=s
   if(stage===1)return [opening,null,signature,answer][i]
   if(key==='theme'||key==='reprise')return [opening,answer,signature,null][j]
-  if(key==='end'&&j===1)return ['AZ',book.q[1]]
+  if(key==='end'&&j===1)return ['AZ',answer[1]]
   if(key==='rise'&&s.count===4&&j===2)return signature
   return null
  }
@@ -69,7 +69,7 @@ export function arc(stage,recipe,parts,memory){
   const energy=clamp(control.energy*.76+(peak?.39:rise?f*.63-.33:dev?.16-f*.48:-.11))
   const register=clamp(control.register*.72+(peak?.56:dev?.26-f*.58:rise?.38*f:-.04))
   const local=pref?{...control,energy:clamp(energy+1.06*pref.density),register:clamp(register+1.07*pref.height)}:{...control,energy,register}
-  const material=variation?(source||opening):[opening,answer,signature,source||book.c][j%4]
+  const material=variation?(source||opening):[opening,answer,signature,source||answer][j%4]
   const lock=variation||dev&&j%2===0||peak&&(j===0||j===2)
   const pair=key==='reprise'?'ED':peak&&j===count-1?'SA':
     dev?route[j]:peak?route[(j+4)%8]:rise?['BE','GH','GF','EA'][j+4-count]:stage===1?'DB':'EA'
@@ -83,7 +83,7 @@ export function arc(stage,recipe,parts,memory){
  for(const {i,pair,energy,register,lift} of alternatives){
   const random=generator(seed+(recipe.roundId||0)*313+stage*37+i*191)
   const c={...control,energy:clamp(energy+.32*(random()-.5)),register:clamp(register+.4*(random()-.5))}
-  const material=[book.c,book.f,book.h,book.g][Math.floor(random()*4)]
+  const material=[opening,answer,signature,source||opening][Math.floor(random()*4)]
   result[i]=vary(material,pair,last(result[i-1]),first(result[i+1]),c,random,false,lift+(random()>.5?2:-2))
  }
  return result

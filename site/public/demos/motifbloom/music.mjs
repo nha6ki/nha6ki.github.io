@@ -1,157 +1,39 @@
-import {influence,observations} from './taste.mjs'
-// 星のしずく · original score. Four beats per bar, 96 bpm.
+import {observations} from './taste.mjs'
+// Catalogue playback at four beats per bar, 96 bpm.
 // Each two-bar cell is a melody, a harmonic outline and a performance.
 // Pitches are MIDI numbers; beat positions include the ends of rests.
-import {varyScore} from './variation.mjs'
-import {arc} from './arc.mjs'
-import {plan,profile,cycles,duration,compact,interlude,scoreStage,bloomArc} from './form.mjs'
-import {compose} from './develop.mjs'
+import {plan,cycles,duration,compact,interlude,scoreStage,bloomArc} from './form.mjs'
 import {cycleScore} from './cycle.mjs'
 import {instrument} from './voices.mjs'
 import {bank} from './bank.mjs'
 export const names=['種','発芽','若葉','成長','つぼみ','開花','間奏']
 export const descriptions=['ピアノの独奏','和音と応答','ベースとリズム','弦の広がり','楽器の掛け合い','主題の回帰','伴奏']
 export const length=cycles.map(n=>10*n)
-import {harmony,book,seedCells} from './score.mjs'
-import {develop,isAI,unpack} from './generate.mjs'
-const forms=['ab','aXcb','abceXfab','abcghXidefab','abcefgopXhijlkefab','opabcefgahidefopXjklcfemabgrnq']
-export const memory=[-1,1,4,5,8,16]
+import {seedCells} from './score.mjs'
+import {parse} from './features.mjs'
+
 export function arrangement(stage,recall){
- if(stage&&recall?.cycle){
+ const letters=seedCells(recall?.theme)
+ if(stage){
+  if(!recall.cycle)throw new RangeError('Expected a catalogue arrangement')
   const piano=arrangement(0,{theme:recall.theme})
   const part=scoreStage(stage,recall)
   return cycleScore(part===interlude?3:part,recall,piano,plan(stage,recall))
  }
- const target=stage&&recall?.v>=7?recall:null
- if(target)recall={...recall,v:6}
- const roles=[]
- let leadIndex=-1,chord=null
- const form=stage?forms[stage]:seedCells(recall?.theme)
- const ai=stage>0&&isAI(recall),k=ai?recall.style:-1
- const ctl=ai&&recall.v>=3?recall.control:null
- const pref=influence(recall,stage)
- const parts=profile(plan(stage,recall))
- const letters=parts.length?arc(stage,recall,parts,memory[stage]):ctl?compose(stage,form,memory[stage],recall):ai?develop(stage,form,memory[stage],recall):[...form].map((k,i)=>k==='X'?(book[recall]?recall:['','d','h','c','m','a'][stage]):k)
+ // Preserve the timing and touch of the original seed preview on every pass.
  const notes=[]
- function note(type,beat,pitch,dur,gain,pan=0){
-  const section=parts[Math.floor(beat/8)]
-  if(section){
-   const {key,gain:level,f}=section
-   gain*=level
-   if(key==='rise')gain*=.93+.14*(beat%8)/8
-   if(key==='end')gain*=1-.12*f
-   if(key==='intro'&&type==='pad')gain*=.6
-   if(key==='crest'&&type==='kit')gain*=1.12
-  }
-  if(pref){
-   if(type==='kit')gain*=1+.74*pref.rhythm
-   if(type==='bass')gain*=1+.26*pref.rhythm
-   if(type==='pad')gain*=1-.32*pref.density
-   if(type==='rhodes')gain*=1+.14*pref.density
-  }
-  if(ctl){
-   if(type==='kit')gain*=ctl.kit*(1+.35*ctl.energy)
-   if(type==='pad'&&ctl.pad)gain*=1.6
-   if(type==='bass')gain*=1-.2*ctl.register
-  }
-  if(ai){
-   if(type==='kit')gain*=[.46,.62,.96,1][k]
-   if(type==='bass')gain*=[.84,.79,.91,1.08][k]
-   if(type==='pad')gain*=[1.38,1.02,.76,.88][k]
-   if(type==='rhodes')gain*=[.95,.76,.82,1][k]
-  }
-  if(target)roles.push({i:Math.floor(beat/8),j:leadIndex,melody:leadIndex>=0,chord,beat})
-  notes.push([type,beat*.625,pitch,dur*.625,gain,pan])
- }
  let seed=19423
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- letters.forEach((letter,i)=>{
-  const [chords,phrase]=unpack(letter),t=8*i
-  const call=i===memory[stage]&&!!(ai?recall.ref:recall)
-  const part=parts[i],key=part?.key
-  const intro=part?key==='intro':stage===5&&i<2,coda=part?key==='end':stage===5&&i>=28
-  const quiet=key==='still',peak=key==='crest'
-  const lean=!!part&&(quiet||intro||coda||key==='rise'&&part.j===0||key==='theme'&&part.j===0)
-  const bridge=part?key==='develop'&&part.f>.6:stage>=4&&'opij'.includes(form[i])
-  const thin=intro||coda||lean||bridge
-  const heat=stage>=2&&!thin
-  const sparse=pref&&pref.density<-.16&&!peak
-  const pulse=pref?.rhythm??0
-  const tune=phrase.split(' ').map(str=>str.split(/[:/]/).map(Number))
-  const voice=part&&(quiet||coda)?(ctl.voice||'lead'):ctl?(ctl.voice||['lead',i%2?'lead':'bell',i%3?'nylon':'lead',i%3?'rhodes':'lead'][k]):call?'bell':ai?['lead',i%2?'lead':'bell',i%3?'nylon':'lead',i%3?'rhodes':'lead'][k]:(stage>=4&&'hjm'.includes(letter))?'nylon':(stage===5&&i===1)?'rhodes':'lead'
+ letters.forEach(([,phrase],i)=>{
+  const tune=parse(phrase)
   tune.forEach(([b,p,l],j)=>{
-   leadIndex=j
    const space=(tune[j+1]?.[0]??8)-b
-   const dur=l??Math.min(space*(.93-.10*(pref?.density??0)),2)
-   const vel=(.95+.12*rand())*(b%1===0?1:.82)*(stage===0?1.16:1)
-   note(voice,t+b+(b%1?rand()*.021:0),p,dur,.218*vel*(voice==='nylon'&&ai?1.18:1),voice==='bell'?-.16:.04)
-   if((part?peak:stage===5&&i>=18&&i<=25)&&j%3===0)note('bell',t+b+.025,p,dur,.085,-.32)
-   if(stage>=3&&i>0&&j===0&&!thin&&!call)note('rhodes',t+b+.03,p-12,dur*1.1,.076,-.25)
-   if(peak&&j%2===0&&p>=69)note('lead',t+b+.017,p-12,dur*.98,.103,.21)
+   const dur=l??Math.min(space*.93,2)
+   const vel=(.95+.12*rand())*(b%1===0?1:.82)*1.16
+   const beat=8*i+b+(b%1?rand()*.021:0)
+   notes.push(['lead',beat*.625,p,dur*.625,.218*vel,.04])
   })
-  leadIndex=-1
-  if(stage===0)return
-  for(let bar=0;bar<2;bar++){
-   const [bass,...ch]=harmony[chords[bar]],at=t+4*bar
-   const final=coda&&i===letters.length-1&&bar===1
-   const alternate=(i+bar)%2
-   const start=k===2&&heat?.5:k===0?0:heat&&alternate?.5:0
-   if(part&&(quiet||intro||coda)){
-    const rest=quiet&&part.j===part.count-1
-    if(rest&&bar)continue
-    if(!rest)note('lead',at,bass+12,final?3.7:2.85,.105,-.18)
-    if(!rest)ch.forEach((p,n)=>{
-     if(n!==1||final)note(coda?'rhodes':'pad',at+.03*n,p,final?3.65:3.4,coda?.065:.042,n*.15-.25)
-    })
-    continue
-   }
-   if((k===1||k===2)&&!lean){
-    const run=k===1?[0,1,3,2,1,3,2,1]:[1,3,2,0]
-    run.forEach((degree,j)=>(!sparse||j%2===0)&&note(k===1?'nylon':'lead',at+j*(k===1?.5:1),ch[degree]+(j%4===2?12:0),.73,k===1?.058:.051,.35))
-   }
-   chord=chords[bar]
-   ch.forEach((p,n)=>{
-    note('rhodes',at+start+(k===0?.17:.027)*n,p,thin?3.35:2.15,(.087-n*.004)*(k===1?.7:1),-.38+.11*n)
-    if((stage>=3||ctl?.pad)&&(i%3!==1||thin)&&n!==1)note('pad',at+.04,p+(n===2?12:0),3.88,.035+(stage===5?.009:0),.45-.25*n)
-    if(heat&&!sparse&&n>=1&&k!==0&&k!==1)note('rhodes',at+2.78+.013*n,p,.65,.048,-.22)
-   })
-   chord=null
-   if(stage===1||thin)note('lead',at,bass+12,final?3.7:2.9,.129,-.11)
-   if(stage>=2&&!intro&&(!part||!lean)){
-    note('bass',at,bass,heat?1.37:3.5,.166)
-    if(heat){
-     note('bass',at+(k===3?1.55:alternate?1.72:2.02),bass+7,.52,.098)
-     note('bass',at+2.78,bass+12,.89,.118)
-    }
-   }
-   if(heat&&ctl?.kit!==0){
-    for(const b of (k===0?[0]:k===3?[0,1.61,2.49]:k===2?[0,2]:[0,alternate?1.76:2.54]))note('kit',at+b,36,.7,b?.158:.219)
-    for(const b of [1.035,3.043]){
-     note('kit',at+b,37,.3,.099,.09)
-     if(stage>2)note('kit',at+b+.008,38,.4,.077,.03)
-    }
-    if(pulse>.13&&alternate)note('kit',at+3.56,37,.22,.078,.13)
-    const stride=pulse<-.17?(k===0?4:2):k===0&&pulse<.13?2:1
-    for(let j=0;j<8;j+=stride){
-     const hat=stage>2&&j===7&&bar&&i%2===0?46:42
-     note('kit',at+j*.5+(j%2?.051:.006)+rand()*.013,hat,.4,(j%2?.024:.044)*(.89+.18*rand()),.33)
-    }
-   }
-   if(!lean&&!sparse&&k!==1&&!final&&((stage>=3&&(bar||i%3===1))||stage===2&&i>=5)){
-    const inst=voice==='nylon'?'bell':'nylon'
-    const times=bridge?[.5,1.25,2,2.75,3.5]:[1.53,2.26,3.53]
-    times.forEach((b,j)=>{
-     const n=[1,2,3,2,0][j]
-     note(inst,at+b,ch[n]+12,.62,bridge?.101:.068,-.45)
-    })
-   }
-   if(!lean&&stage>=4&&!intro&&!final&&!call&&i%4===2){
-    note('bell',at+.54,ch[3]+12,1.4,.079,.48)
-    note('bell',at+2.54,ch[1]+12,.92,.055,.53)
-   }
-  }
  })
- if(target)return varyScore(stage,target,parts,letters,notes,roles,memory[stage])
  return {letters,notes}
 }
 export const rate=24000,tail=1.35

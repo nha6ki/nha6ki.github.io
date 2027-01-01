@@ -1,5 +1,5 @@
 import {titles} from './titles-en.mjs'
-import {seedName,seedInfo,themeKey} from './score.mjs'
+import {seedName,seedInfo} from './score.mjs'
 
 // Keep the language separate from the arrangement data and saved songs.
 const key='motifbloom.language'
@@ -13,11 +13,10 @@ try{setLanguage(localStorage.getItem(key) || new URLSearchParams(location.search
 
 const stages=['Seed','Sprout','Leaves','Growth','Bud','Bloom','Interlude']
 export const stageName=(id,ja)=>t(ja,stages[id])
-const originals={ab:'Stardrops',mn:'Moonboat',eq:'Morning Light',cd:'Path of the Wind'}
 export function songTitle(id,en=english){
  if(!en)return seedName(id)
  const entry=seedInfo(id)
- return entry?titles[id]??entry.original.replace('Traümerei','Träumerei'):originals[themeKey(id)]
+ return entry?titles[id]??entry.original.replace('Traümerei','Träumerei'):''
 }
 const groups={時間:'Time of Day',自然:'Nature',水辺:'Water',天気:'Weather',街:'City',暮らし:'Daily Life',旅:'Travel',幻想:'Fantasy'}
 export const groupName=name=>t(name,groups[name])

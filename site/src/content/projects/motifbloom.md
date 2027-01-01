@@ -37,7 +37,7 @@ At **1:00**, the piano falls silent. For ten seconds the backing instruments car
 
 ## How the first choices work
 
-The first pair comes from a pool of **1,041 four-bar phrases**, which I call seeds. I wrote four of them and adapted the other 1,037 from material I collected for [Notable Musical Patterns](/projects/notable-musical-patterns/). I drew 241 excerpts from MIDI files and estimated 796 melodies from synthesized previews. Those estimates can differ from the printed score. You can check each source in **Help**.
+I adapted **1,037 four-bar phrases** from the source material I collected for [Notable Musical Patterns](/projects/notable-musical-patterns/). Each phrase becomes a seed. I extracted 241 melodies from MIDI files and estimated the other 796 from synthesized previews. Those estimates can differ from the printed score. You can check each source in **Help**.
 
 For the first comparison, the app draws one melody at random. It favors a contrasting partner by comparing the number of notes, how often they fall between beats, the average pitch and the size of the jumps between notes. It then shuffles the pair.
 
@@ -72,7 +72,7 @@ Listen for the short, uneven groups of vibraphone notes in Rain. A bell and a bu
 
 ## How the accompaniment finds space
 
-At 96 beats per minute in 4/4 time, four bars last ten seconds. I divided each bar into eight equal slots and [counted note starts](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across the 4,148 bars in the imported collection. I sorted them into four groups based on whether they have at least four note starts and whether any fall off the beat.
+At 96 beats per minute in 4/4 time, four bars last ten seconds. I divided each bar into eight equal slots and [counted note starts](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) across all 4,148 bars in the seed catalogue. I sorted them into four groups based on whether they have at least four note starts and whether any fall off the beat.
 
 For each bar of the chosen melody, the arranger blends the timing patterns of similar bars (72%) with the whole collection (28%). When choosing a bass entry or chord accent, it reduces a slot’s weight to 23% of its original value if the piano starts a note within 0.21 beats. That leaves room for the piano while still allowing the instruments to land together.
 
@@ -82,7 +82,7 @@ The [harmony rules](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble
 
 Bloom lasts eight passes through the four bars. At **1:35**, a second instrument takes over the melody for two bars. At **1:50**, it doubles the piano. During the refrain at **2:10–2:20**, it plays short replies of its own.
 
-I [trained a small recurrent network](https://github.com/nha6ki/MotifBloom/blob/main/tools/train-sequence.py) in NumPy on original two-bar studies and variations. The network has a single layer of 48 gated recurrent units (GRUs) and 25,227 parameters in total. Its weights ship with the app, so prediction runs in the browser.
+I [trained a small recurrent network](https://github.com/nha6ki/MotifBloom/blob/main/tools/train-sequence.py) in NumPy on a separate set of two-bar exercises and their variations. The network has a single layer of 48 gated recurrent units (GRUs) and 25,227 parameters in total. Its weights ship with the app, so prediction runs in the browser.
 
 At each step, the model uses the chord, beat, mood, piano line and previous notes to score possible next notes. The arranger [compares six variations](https://github.com/nha6ki/MotifBloom/blob/main/dist/develop.mjs) of each two-bar phrase, favoring a similar melodic shape and small jumps. It uses the ending of the selected variation to shape a two-note reply, fits it to the chord and looks for gaps between piano notes. The original piano part stays intact.
 
@@ -94,6 +94,6 @@ The Canvas animation reads the Web Audio playback position on every frame. At **
 
 ## What I tested
 
-I ran [automated score checks](https://github.com/nha6ki/MotifBloom/blob/main/tools/check-scores.mjs) on all **66,624 melody and mood combinations** using one fixed random seed. All passed the timing and melody checks. For each pass, the checks compare piano pitches, start times and durations with the seed. They also verify both piano breaks and confirm that no bass or drum notes start in the final 2.5 seconds.
+I ran [automated score checks](https://github.com/nha6ki/MotifBloom/blob/main/tools/check-scores.mjs) on all **66,368 melody and mood combinations** using one fixed random seed. All passed the timing and melody checks. For each pass, the checks compare piano pitches, start times and durations with the seed. They also verify both piano breaks and confirm that no bass or drum notes start in the final 2.5 seconds.
 
 I use these checks to catch errors in the score. To judge whether a transition feels natural or a loop holds my attention, I still need to listen.

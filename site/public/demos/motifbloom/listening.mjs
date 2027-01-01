@@ -1,11 +1,12 @@
-// The eight short comparisons use only MotifBloom's four original themes.
+// The eight short comparisons use four catalogue excerpts.
+const [a,b,c,d]=['m931','wNMP-062','wNMP-383','wNMP-906']
 export const examples=[
- ['ab',0,'月夜'],['mn',29,'紅葉'],['eq',4,'朝露'],['cd',1,'雨'],
- ['ab',7,'ネオン'],['mn',44,'喫茶店'],['eq',37,'陽炎'],['cd',60,'水晶']
+ [a,0,'月夜'],[b,29,'紅葉'],[c,4,'朝露'],[d,1,'雨'],
+ [a,7,'ネオン'],[b,44,'喫茶店'],[c,37,'陽炎'],[d,60,'水晶']
 ]
 
-// Previously similar pairs. Both sides use the same original piano theme.
+// Previously similar pairs. Both sides use the same catalogue excerpt.
 export const comparisons=[
- ['ab',3,44],['mn',1,19],['eq',41,59],['cd',29,56],
- ['ab',20,28],['mn',25,62],['eq',7,41],['cd',21,58]
+ [a,3,44],[b,1,19],[c,41,59],[d,29,56],
+ [a,20,28],[b,25,62],[c,7,41],[d,21,58]
 ]

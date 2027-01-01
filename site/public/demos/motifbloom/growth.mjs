@@ -5,6 +5,7 @@ import {controls,estimateFactors,axes as factorAxes} from './factors.mjs'
 import {plant05,upgrade05,refreshTaste,recipe} from './branches.mjs'
 import {duration,interlude,bloomArc} from './form.mjs'
 import {backing} from './patterns.mjs'
+import {seedInfo} from './score.mjs'
 import {styles,moods,unpack} from './generate.mjs'
 const day=86400000
 const axes=['density','height','rhythm']
@@ -194,11 +195,20 @@ function directControls(control){
  delete next.introLoops
  return next
 }
+// Keep legacy data in place. Branch IDs double as array indexes, so removing
+// or renumbering hidden entries would break references to retained songs.
+export const catalogueSong=b=>!!(b?.cycle&&seedInfo(b.theme))
+export function resumeCatalogue(s){
+ const current=s.branches[s.active]
+ const song=catalogueSong(current)?current:s.branches.findLast(catalogueSong)
+ if(song)s.active=song.id
+ return song
+}
 // Migrate previously created loop songs as well as their frozen stage recipes.
 // Keep the original recipe for any saved audio excerpt that changes position.
 export function migrateLoops(s){
  for(const b of s.branches){
-  if(!b.cycle||!b.theme||b.control?.bloomArc===bloomArc)continue
+  if(!catalogueSong(b)||b.control?.bloomArc===bloomArc)continue
   if(b.control?.directBloom==='refrain'){
    // Only the bloom changes. Keep every previously saved excerpt reproducible.
    for(const f of s.saved)if(f.branch===b.id&&f.stage===5&&!f.original)f.original=recipe(b,5)
