@@ -38,5 +38,3 @@ Diagrams show how researchers set up each comparison. In the article on whether 
 The [reference list](https://nha6ki.github.io/nekologia/?lang=en#references) links to the sources and records which parts of each paper were available for review.
 
 When studies disagree, I check which cats the researchers included, how they measured the outcome and whether different papers drew on the same group of cats. I also explain what new evidence could change my conclusion.
-
-Japanese is the original language. The English edition uses machine-assisted translation. Independent expert review and a full bilingual check are still pending.
