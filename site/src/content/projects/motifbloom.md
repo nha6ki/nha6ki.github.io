@@ -31,7 +31,7 @@ links:
 In the first minute, you hear the same piano phrase six times. Then the piano drops out. I timed the flower to open on the first beat of the piano’s return. To hear the transition, start a song in the demo and jump to **Bud**.
 
 <figure class="mb-form">
-  <figcaption>How <i>Sugar Cane</i> unfolds in Snowlight</figcaption>
+  <figcaption><strong>How <i>Sugar Cane</i> unfolds in Snowlight</strong></figcaption>
   <ol class="mb-stages">
     <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 2.5C13 6 4.5 6 4.5 13.5C4.5 23 19.5 23 19.5 12Q19.5 7 16 2.5ZM11 20C6 13 15 11 16 3"/></svg></span> <b>Seed</b> <span class="mb-when">0:00–0:10</span> <span class="mb-cue">The piano plays the four bars alone.</span></li>
     <li><span class="mb-mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 21Q10 17 12 13C8 14 1 12 2 8C3 4 10 6 12 13C12 6 19 1 21 5C23 9 18 13 12 13Z M12 13Q8 9 6 9M12 13L18 7"/></svg></span> <b>Sprout</b> <span class="mb-when">0:10–0:20</span> <span class="mb-cue">Sustained chords and glassy tones enter.</span></li>
