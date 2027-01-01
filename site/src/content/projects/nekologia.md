@@ -16,11 +16,14 @@ image: "/images/projects/nekologia.svg"
 imageAlt: "A cat above three samples used in a home sniffing experiment, labeled owner, stranger and clean cotton."
 links:
   - label: "Explore Nekologia"
-    url: "https://nha6ki.github.io/demos/nekologia/?lang=en"
+    url: "https://nha6ki.github.io/nekologia/?lang=en"
     icon: app
   - label: "日本語版"
-    url: "https://nha6ki.github.io/demos/nekologia/?lang=ja"
+    url: "https://nha6ki.github.io/nekologia/?lang=ja"
     icon: globe
+  - label: "GitHub"
+    url: "https://github.com/nha6ki/nekologia"
+    icon: github
   - label: "Sniffing study"
     url: "https://doi.org/10.1371/journal.pone.0324016"
     icon: book
@@ -29,13 +32,13 @@ links:
     icon: book
 ---
 
-*The three samples in a [home experiment](https://nha6ki.github.io/demos/nekologia/?lang=en#humanscent). The illustration shows the setup. The researchers rotated the positions between trials.*
+*The three samples in a [home experiment](https://nha6ki.github.io/nekologia/?lang=en#humanscent). The illustration shows the setup. The researchers rotated the positions between trials.*
 
 ## What do 2.42 seconds tell us?
 
 In a [study of 30 cats at home](https://doi.org/10.1371/journal.pone.0324016), owners presented cotton carrying their scent, cotton carrying a stranger’s scent and clean cotton. Cats spent an average of **4.82 seconds** sniffing the stranger’s sample, **2.40 seconds** on their owner’s and **1.93 seconds** on the clean cotton.
 
-Subtracting the first two means gives 2.42 seconds. The same cats encountered both scents. To work out how precise that difference is, we need to know how the two measurements varied together within cats. Nekologia [shows the subtraction](https://nha6ki.github.io/demos/nekologia/?lang=en#humanscent/calc) and explains why I left the confidence interval open.
+Subtracting the first two means gives 2.42 seconds. The same cats encountered both scents. To work out how precise that difference is, we need to know how the two measurements varied together within cats. Nekologia [shows the subtraction](https://nha6ki.github.io/nekologia/?lang=en#humanscent/calc) and explains why I left the confidence interval open.
 
 ## Would a familiar blanket help?
 
