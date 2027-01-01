@@ -1,5 +1,6 @@
 import {season,climate} from './season.mjs'
 import {entryGain,shape,bar} from './handoff.mjs'
+import {sugarCane} from './listening.mjs'
 import {offerSeeds} from './patterns.mjs'
 import {english,t as translate,setLanguage,songTitle,stageName,moodName,groupName,songCount} from './locale.mjs'
 import {seedInfo,seedCount} from './score.mjs'
@@ -226,7 +227,13 @@ function tick(){
   const chain=mini.chain&&$('dialog').open&&!document.hidden
   mini.v=null
   if(chain&&modal==='seeds')playSeed(1)
-  else miniUI()
+  else if(chain&&modal==='compare'&&mini.remaining.length){
+   const [nextMood,...rest]=mini.remaining
+   previewMood(nextMood,rest)
+  }else{
+   mini=null
+   miniUI()
+  }
  }
  update()
 }
@@ -486,6 +493,16 @@ function moodGrid(){
   '<div class="moodDecision">'+(changing?'':'<button id="backSeeds">'+icon('back')+translate('種を選び直す','Back to seeds')+'</button>')+
   '<button id="commitMood" disabled aria-live="polite"></button></div>'
 }
+// Keep the three project previews outside the library until Grow is pressed.
+function comparisonGrid(){
+ const {theme,seed,moods:ids}=sugarCane
+ moodSession={candidates:moodCandidates(compositionContext(),theme,null,seed),
+  pages:[ids],page:0,chosen:null,current:null}
+ return '<div class="moodInfo"><span>'+translate('若葉','Leaves')+' · 0:20–0:30</span><span>'+translate('各10秒','10s each')+'</span></div>'+
+  '<div class="moodGrid trio" id="moodGrid">'+moodCards()+'</div>'+
+  '<div class="moodDecision"><button id="playTrio" autofocus></button>'+
+  '<button id="commitMood" disabled aria-live="polite"></button></div>'+sourceInfo(theme)
+}
 function moodCards(){
  const {pages,page,current}=moodSession
  const cards=ids=>ids.map(i=>{
@@ -512,16 +529,17 @@ function changeMoods(step){
  moodUI()
  $('moodGrid').querySelector('button').focus({preventScroll:true})
 }
-function previewMood(i){
+function previewMood(i,remaining=null){
  const draft=moodSession?.candidates[i]
  if(!draft||selected)return
- const stop=mini?.mood===i&&mini.v
+ const stop=!remaining&&mini?.mood===i&&mini.v
  endMini()
  if(stop)return
  if(!state.volume)volume(previousVolume)
  moodSession.chosen=null
  // The first four bars of 若葉 keep both seed phrases and include the arrangement.
- mini={id:'mood'+i,mood:i,st:2,duration:length[0],recipe:recipe(i===moodSession.current?branch:draft,2)}
+ mini={id:'mood'+i,mood:i,st:2,duration:length[0],recipe:recipe(i===moodSession.current?branch:draft,2),
+  chain:remaining!==null,remaining}
  playMini()
 }
 function moodUI(){
@@ -541,6 +559,12 @@ function moodUI(){
   b.querySelector('i').style.width='0%'
  }
  const commit=$('commitMood')
+ if(modal==='compare'){
+  const running=!!mini?.chain
+  const play=$('playTrio')
+  play.innerHTML=icon(running?'stop':'play')+(running?translate('停止','Stop'):translate('続けて聴く','Play all')+' · 30s')
+  play.setAttribute('aria-pressed',String(running))
+ }
  const changing=modal==='remood'
  const unchanged=chosen!==null&&chosen===moodSession.current
  commit.disabled=chosen===null||unchanged
@@ -636,6 +660,9 @@ function show(type){
  if(type==='grow'){
   $('modalTitle').innerHTML=icon('sliders')+translate('雰囲気を選ぶ','Choose a mood')
   $('contents').innerHTML=moodGrid()+sourceInfo(selectedSeed)
+ }else if(type==='compare'){
+  $('modalTitle').innerHTML=icon('sliders')+escape(songTitle(sugarCane.theme))
+  $('contents').innerHTML=comparisonGrid()
  }else if(type==='remood'){
   $('modalTitle').innerHTML=icon('sliders')+translate('雰囲気を変える','Change mood')
   $('contents').innerHTML=moodGrid()
@@ -672,6 +699,11 @@ for(const id of ['help','grow','remood','library'])$(id).onclick=()=>openModal(i
 $('close').onclick=()=>$('dialog').close()
 $('dialog').onclick=e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close()}}
 $('dialog').onclose=()=>{
+ if(modal==='compare'){
+  const url=new URL(location.href)
+  url.searchParams.delete('compare')
+  history.replaceState(history.state,'',url)
+ }
  endMini();moodSession=null;modal=''
  if(selected){
   const {b,st,pos,changing}=selected;selected=null
@@ -708,6 +740,14 @@ $('contents').onclick=e=>{
  }
  if(b.dataset.mood!==undefined){previewMood(+b.dataset.mood);return}
  if(b.id==='previousMoods'||b.id==='nextMoods'){changeMoods(b.id==='nextMoods'?1:-1);return}
+ if(b.id==='playTrio'){
+  if(mini?.chain)endMini()
+  else{
+   const [first,...rest]=sugarCane.moods
+   previewMood(first,rest)
+  }
+  return
+ }
  if(b.id==='commitMood'){growFromMood();return}
  if(b.dataset.seed!==undefined){
   endMini()
@@ -745,8 +785,18 @@ async function playMini(){
   mini.v=voice(song,audio.currentTime+.018,0,mini.duration)
   $('message').textContent=''
   if(mini.mood!==undefined)moodSession.chosen=mini.mood
+  // Render the next clip while this one plays. Only the active preview can start it.
+  if(mini.remaining?.length){
+   const nextDraft=moodSession.candidates[mini.remaining[0]]
+   track(2,recipe(nextDraft,2)).catch(()=>{})
+  }
   miniUI()
- }catch{if(token===mt)$('message').textContent=translate('試聴を開始できませんでした。','Could not play the preview.')}finally{clearTimeout(pending)}
+ }catch{
+  if(token===mt){
+   endMini()
+   $('message').textContent=translate('試聴を開始できませんでした。','Could not play the preview.')
+  }
+ }finally{clearTimeout(pending)}
 }
 function miniUI(){
  if(moodSession&&$('commitMood'))moodUI()
@@ -786,3 +836,4 @@ $('language').onclick=()=>{
 volume(state.volume);localize()
 garden($('garden'),view)
 setInterval(tick,65)
+if(new URLSearchParams(location.search).get('compare')==='sugar-cane')openModal('compare')

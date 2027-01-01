@@ -24,7 +24,7 @@ links:
     icon: "github"
 ---
 
-<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=29697a9f">
+<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=trio1">
 
 ## When the piano returns
 
@@ -66,7 +66,10 @@ The screenshot shows *Sugar Cane* in Snowlight. I arranged the same ten seconds 
   <div class="mb-note">Each note in a chord counts separately. Longer bars mean more notes and hits, regardless of volume.</div>
 </figure>
 
-Try **Change mood** on any song. Each preview plays the same four bars from **Leaves**, so you can compare the arrangements directly.
+<div class="mb-audition">
+  <a href="/demos/motifbloom/?lang=en&amp;compare=sugar-cane">Compare all three in MotifBloom <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+  <span>Play all 30 seconds or listen to each mood separately.</span>
+</div>
 
 ## How the arrangement takes shape
 

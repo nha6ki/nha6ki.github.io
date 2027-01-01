@@ -1,3 +1,6 @@
+// Same seed, stage and arrangement order as the chart on the project page.
+export const sugarCane={theme:'wNMP-208',seed:3141,moods:[6,0,1]}
+
 // The eight short comparisons use four catalogue excerpts.
 const [a,b,c,d]=['m931','wNMP-062','wNMP-383','wNMP-906']
 export const examples=[

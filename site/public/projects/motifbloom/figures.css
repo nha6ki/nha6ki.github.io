@@ -118,3 +118,34 @@
 @media print {
   .mb-form, .mb-comparison { break-inside: avoid; print-color-adjust: exact; }
 }
+
+.mb-audition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .625rem 1rem;
+  margin: -.375rem 0 1.5rem;
+}
+.project-body .mb-audition a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 46px;
+  padding: .75rem 1.1rem;
+  color: white;
+  background: var(--site-accent);
+  border-radius: 10px;
+  font-size: .9375rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.project-body .mb-audition a:hover { background: #43336f; }
+.mb-audition svg { flex: none; }
+.mb-audition span { flex: 1 1 14rem; color: var(--site-muted); font-size: .9rem; line-height: 1.5; }
+@media (max-width: 560px) {
+  .mb-audition a { width: 100%; }
+  .mb-audition span { text-align: center; }
+}
