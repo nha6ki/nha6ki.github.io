@@ -612,7 +612,7 @@ $('contents').addEventListener('input',e=>{
  $('tunes').scrollTop=0
 })
 const creditsTitle=()=>translate('クレジットとライセンス','Credits &amp; licenses')
-function creditsPanel(fromHelp){
+function creditsPanel(){
  const project='https://github.com/nha6ki/MotifBloom'
  const author=link('https://nha6ki.github.io/','Haruki Niwa')
  const catalogue=link('https://nha6ki.github.io/notable-musical-patterns/','Notable Musical Patterns')
@@ -635,11 +635,10 @@ function creditsPanel(fromHelp){
    translate('曲別の出典と利用条件は、曲を選んだ後に「使い方」の「出典・編曲」で確認できます。',
     'After choosing a song, open Help → Source &amp; arrangement for its source and terms.')+' '+
    link(project+'#sources-and-credits',translate('出典一覧','Source list')))+
-  (fromHelp?'<button type="button" id="backToHelp">'+icon('back')+translate('使い方に戻る','Back to Help')+'</button>':'')+
   '</div>'
 }
 function guide(){
- const about='<button type="button" id="guideCredits">'+creditsTitle()+'</button>'
+ const about='<details><summary>'+creditsTitle()+'</summary>'+creditsPanel()+'</details>'
  const step=(glyph,title,body)=>'<li><i>'+icon(glyph)+'</i><div><h3>'+title+'</h3><p>'+body+'</p></div></li>'
  const detail=(title,body)=>'<details><summary>'+title+'</summary><p>'+body+'</p></details>'
  if(english)return '<section class="guide"><ol>'+
@@ -665,7 +664,6 @@ $('contents').addEventListener('toggle',e=>{
  if(e.target.open)e.target.scrollIntoView({block:'nearest'})
 },true)
 function show(type){
- const fromHelp=modal==='help'
  modal=type
  $('message').textContent=persistent?'':translate('このタブを閉じると新しい記録は消えます。','New songs will be lost when you close this tab.')
  if(type==='grow'){
@@ -686,7 +684,7 @@ function show(type){
  }else if(type==='credits'){
   $('message').textContent=''
   $('modalTitle').innerHTML=icon('flower')+creditsTitle()
-  $('contents').innerHTML=creditsPanel(fromHelp)
+  $('contents').innerHTML=creditsPanel()
  }
  $('contents').scrollTop=0
  miniUI()
@@ -750,8 +748,6 @@ $('contents').onchange=e=>{
 }
 $('contents').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
- if(b.id==='guideCredits'){show('credits');$('close').focus({preventScroll:true});return}
- if(b.id==='backToHelp'){show('help');$('guideCredits').focus();return}
  if(b.dataset.song!==undefined){
   const song=state.branches[Number(b.dataset.song)]
   if(catalogueSong(song))switchTo(song,0)
