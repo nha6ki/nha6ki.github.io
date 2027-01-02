@@ -398,6 +398,7 @@ function nextPair(){
  pair=offerSeeds(branch.theme,offered,randomSeed())
  seedScreen()
 }
+const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(url)+'">'+text+'</a>'
 function sourceInfo(id){
  const s=seedInfo(id)
  const summary=translate('出典・編曲','Source &amp; arrangement')
@@ -406,7 +407,6 @@ function sourceInfo(id){
  const shift=s.shift===0?translate('移調なし','Original key'):(s.shift>0?'+':'')+s.shift+translate('半音',Math.abs(s.shift)===1?' semitone':' semitones')
  const creator=english?({'文部省唱歌':'Japanese Ministry of Education','邦楽全集':'Hōgaku Zenshū'})[s.creator]||s.creator:s.creator
  const method=s.method==='MIDI'?'MIDI':translate('試聴音から推定','Estimated from a synthesized preview')
- const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(url)+'">'+text+'</a>'
  const credits=[s.edition,s.ref,s.detail,s.credit].filter(Boolean).map(escape).join('<br>')
  const notes=english&&/[ぁ-ヿ一-龯]/.test(s.original+credits)?'<details><summary>Original source notes (Japanese)</summary><div lang="ja">'+escape(s.original)+'<br>'+credits+'</div></details>':credits
  const terms=s.credit.startsWith('CC0')?'CC0 1.0':s.edition?'Public Domain':translate('原譜の利用条件','Source terms')
@@ -611,7 +611,35 @@ $('contents').addEventListener('input',e=>{
  $('noTunes').hidden=count!==0
  $('tunes').scrollTop=0
 })
+const creditsTitle=()=>translate('クレジットとライセンス','Credits &amp; licenses')
+function creditsPanel(fromHelp){
+ const project='https://github.com/nha6ki/MotifBloom'
+ const author=link('https://nha6ki.github.io/','Haruki Niwa')
+ const catalogue=link('https://nha6ki.github.io/notable-musical-patterns/','Notable Musical Patterns')
+ const cc=link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')
+ const mit=link('./LICENSE.txt',translate('MITライセンス','MIT License'))
+ const section=(title,body)=>'<section><h3>'+title+'</h3><p>'+body+'</p></section>'
+ return '<div class="creditsPanel">'+
+  '<p class="byline">'+translate('企画・開発','Created by')+' '+author+' · '+link(project,'GitHub')+'</p>'+
+  section(translate('ソースコード','Source code'),
+   '© 2027 Haruki Niwa · '+mit+'<br>'+
+   translate('MotifBloom独自のコードは、著作権表示と許諾文を残して、商用利用・改変・再配布ができます。',
+    'You may use, modify and redistribute the original code, including commercially. Keep the copyright and permission notices.'))+
+  section(translate('旋律カタログ','Melody catalogue'),
+   catalogue+'<br>© 2026 Haruki Niwa · '+cc+'<br>'+
+   translate('カタログ独自の解説とその構成が対象です。掲載項目を抜粋し、表示用の曲名を追加しました。',
+    'This license covers the original descriptions and their arrangement. MotifBloom selects entries and adds display titles.'))+
+  section(translate('楽曲と素材','Music and other assets'),
+   translate('旋律を4小節に整え、伴奏を生成しています。楽曲、旋律データ、音源、画像はMITライセンスの対象外です。',
+    'MotifBloom adapts each melody to four bars and generates accompaniment. The MIT license excludes music, melody data, audio and images.')+'<br>'+
+   translate('曲別の出典と利用条件は、曲を選んだ後に「使い方」の「出典・編曲」で確認できます。',
+    'After choosing a song, open Help → Source &amp; arrangement for its source and terms.')+' '+
+   link(project+'#sources-and-credits',translate('出典一覧','Source list')))+
+  (fromHelp?'<button type="button" id="backToHelp">'+icon('back')+translate('使い方に戻る','Back to Help')+'</button>':'')+
+  '</div>'
+}
 function guide(){
+ const about='<button type="button" id="guideCredits">'+creditsTitle()+'</button>'
  const step=(glyph,title,body)=>'<li><i>'+icon(glyph)+'</i><div><h3>'+title+'</h3><p>'+body+'</p></div></li>'
  const detail=(title,body)=>'<details><summary>'+title+'</summary><p>'+body+'</p></details>'
  if(english)return '<section class="guide"><ol>'+
@@ -622,7 +650,7 @@ function guide(){
   detail('Replay a favorite part','Drag along the waveform to skip ahead or go back. Select a stage to play from its beginning. Use '+icon('repeat')+' to repeat it.')+
   detail('Change the mood or revisit a song','Change mood offers 64 arrangements. The original stays in My songs. Select any song to play it from the beginning.'+(persistent?' Songs are saved in this browser.':''))+
   detail('Show the menu again','Tap the screen or move your pointer to bring the menu back.')+
-  (firstSeed()?'':sourceInfo(branch.theme))+'</section>'
+  (firstSeed()?'':sourceInfo(branch.theme))+about+'</section>'
  return '<section class="guide"><ol>'+
   step('seed','種を選ぶ',seedCount.toLocaleString('ja-JP')+'種類から選ばれた2つの旋律を聴き比べ、好きな方を選びます。')+
   step('sliders','雰囲気を選ぶ','4つを聴き比べます。「ほかの雰囲気」で別の4つも試せます。')+
@@ -631,12 +659,13 @@ function guide(){
   detail('好きなところを聴き返す','波形をなぞると再生位置が変わります。段階名を押すと、その段階の最初から再生します。リピートボタン '+icon('repeat')+' で同じ段階を繰り返せます。')+
   detail('雰囲気を変える・過去の曲を開く','「雰囲気を変える」で64種類から選べます。元の曲も「育てた曲」に残ります。曲を押すと最初から再生します。'+(persistent?'曲はこのブラウザーに保存されます。':''))+
   detail('上のメニューが消えたら','画面をタップするか、マウスを動かすと戻ります。')+
-  (firstSeed()?'':sourceInfo(branch.theme))+'</section>'
+  (firstSeed()?'':sourceInfo(branch.theme))+about+'</section>'
 }
 $('contents').addEventListener('toggle',e=>{
  if(e.target.open)e.target.scrollIntoView({block:'nearest'})
 },true)
 function show(type){
+ const fromHelp=modal==='help'
  modal=type
  $('message').textContent=persistent?'':translate('このタブを閉じると新しい記録は消えます。','New songs will be lost when you close this tab.')
  if(type==='grow'){
@@ -654,6 +683,10 @@ function show(type){
  }else if(type==='help'){
   $('modalTitle').innerHTML=icon('book')+translate('使い方','Help')
   $('contents').innerHTML=guide()
+ }else if(type==='credits'){
+  $('message').textContent=''
+  $('modalTitle').innerHTML=icon('flower')+creditsTitle()
+  $('contents').innerHTML=creditsPanel(fromHelp)
  }
  $('contents').scrollTop=0
  miniUI()
@@ -677,14 +710,16 @@ function openModal(type){
   }
  }
 }
-for(const id of ['help','grow','remood','library'])$(id).onclick=()=>openModal(id)
+for(const id of ['help','grow','remood','library','credits'])$(id).onclick=()=>openModal(id)
 $('close').onclick=()=>$('dialog').close()
 $('dialog').onclick=e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close()}}
 $('dialog').onclose=()=>{
- if(modal==='compare'){
+ if(modal==='compare'||modal==='credits'){
   const url=new URL(location.href)
-  url.searchParams.delete('compare')
-  history.replaceState(history.state,'',url)
+  if(url.searchParams.has(modal)){
+   url.searchParams.delete(modal)
+   history.replaceState(history.state,'',url)
+  }
  }
  endMini();moodSession=null;modal=''
  if(selected){
@@ -715,6 +750,8 @@ $('contents').onchange=e=>{
 }
 $('contents').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
+ if(b.id==='guideCredits'){show('credits');$('close').focus({preventScroll:true});return}
+ if(b.id==='backToHelp'){show('help');$('guideCredits').focus();return}
  if(b.dataset.song!==undefined){
   const song=state.branches[Number(b.dataset.song)]
   if(catalogueSong(song))switchTo(song,0)
@@ -819,3 +856,4 @@ volume(state.volume);localize()
 garden($('garden'),view)
 setInterval(tick,65)
 if(new URLSearchParams(location.search).get('compare')==='sugar-cane')openModal('compare')
+else if(new URLSearchParams(location.search).get('credits')==='1')openModal('credits')

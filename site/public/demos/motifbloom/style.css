@@ -335,16 +335,16 @@ main.idle header{
 }
 
 /* Library and listening guide */
-#dialog:has(.songShelf,.guide,.seedChoice,.moodGrid){
+#dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid){
  width:min(536px,94vw);max-height:90svh;padding:20px 24px;
  background:linear-gradient(160deg,#142e49,#0a1b31 72%);
 }
-#dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) .head{margin-bottom:14px}
-#dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) #modalTitle{
+#dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) .head{margin-bottom:14px}
+#dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) #modalTitle{
  display:flex;gap:11px;align-items:center;font-size:1.26rem;letter-spacing:.06em;
 }
 #modalTitle>svg{width:23px;height:23px;color:var(--gold)}
-#dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) #contents{padding:0;max-height:calc(90svh - 104px)}
+#dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) #contents{padding:0;max-height:calc(90svh - 104px)}
 #dialog:has(.songShelf) #contents{display:flex;overflow:hidden}
 .songShelf{width:100%;min-height:0;display:flex;flex-direction:column}
 .songFilter{
@@ -409,10 +409,10 @@ main.idle header{
 #contents .guide details p,.guide .origin>div{padding:0 0 14px}
 .guide p svg{display:inline;vertical-align:middle;width:18px;height:18px;color:var(--gold)}
 @media(max-width:520px){
- #dialog:has(.songShelf,.guide,.seedChoice,.moodGrid){padding:13px 14px;border-radius:19px}
- #dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) .head{margin-bottom:8px}
- #dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) #modalTitle{font-size:1.1rem;gap:9px}
- #dialog:has(.songShelf,.guide,.seedChoice,.moodGrid) #contents{max-height:calc(90svh - 84px)}
+ #dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid){padding:13px 14px;border-radius:19px}
+ #dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) .head{margin-bottom:8px}
+ #dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) #modalTitle{font-size:1.1rem;gap:9px}
+ #dialog:has(.songShelf,.guide,.creditsPanel,.seedChoice,.moodGrid) #contents{max-height:calc(90svh - 84px)}
  #tunes{padding-right:0}
  .songFilter{margin-bottom:8px}
  .tune{padding:10px 7px;gap:9px;min-height:68px}
@@ -654,4 +654,37 @@ html[lang=en] .origin details{margin-top:8px}
  .moodGrid.trio button{min-height:58px;flex-direction:row;justify-content:start;padding:0 48px 0 16px;gap:14px}
  .trio .auditionIcon{top:50%;transform:translateY(-50%);right:14px;width:26px;height:26px}
  .trio+.moodDecision button{font-size:.84rem}
+}
+
+/* Keep attribution off the player, but always available through Help. */
+main:not(.firstSeed) .creditEntry{display:none}
+.creditEntry{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0;text-align:center}
+#credits{
+ font-size:clamp(.74rem,3.3vw,.84rem);color:#e0e9f6;min-height:44px;
+ gap:8px;padding:4px 12px;border-radius:24px;background:#061329a6;
+}
+#credits:hover,#credits:focus-visible{color:var(--gold);background:#061329db}
+#guideCredits,#backToHelp{
+ display:flex;width:100%;border-top:1px solid var(--line);min-height:48px;
+ color:var(--gold);font-size:.9rem;outline-offset:-2px;
+}
+#guideCredits{justify-content:space-between;padding-inline:3px}
+#guideCredits:after{
+ content:'';width:7px;height:7px;margin:0 6px;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+}
+#guideCredits:hover,#backToHelp:hover{color:white}
+#backToHelp svg{width:18px}
+.creditsPanel{padding:0 5px;overflow-wrap:anywhere}
+.creditsPanel section{border-top:1px solid var(--line);padding:13px 0}
+.creditsPanel section:last-child{padding-bottom:3px}
+#contents .creditsPanel h3{margin:0 0 4px;color:var(--ink);font-size:.97rem}
+#contents .creditsPanel p{margin:0;color:#d2dfef;font-size:.9rem;line-height:1.68;text-wrap:pretty}
+#contents .creditsPanel .byline{margin-bottom:15px}
+.creditsPanel a{color:var(--gold);text-underline-offset:3px;text-decoration-color:#ffdf9c99}
+.creditsPanel a:hover{color:white}
+.creditsPanel a:focus-visible{outline-offset:1px}
+@media(max-width:370px){
+ #dialog:has(.creditsPanel) #modalTitle{font-size:1rem;letter-spacing:0;gap:6px}
+ #dialog:has(.creditsPanel) #modalTitle svg{display:none}
 }
