@@ -1,54 +1,45 @@
 import {season,climate} from './season.mjs'
-import {entryGain,shape,bar} from './handoff.mjs'
+import {entryGain,shape,bar,rate,tail} from './handoff.mjs'
 import {sugarCane} from './listening.mjs'
 import {offerSeeds} from './patterns.mjs'
 import {english,t as translate,setLanguage,songTitle,stageName,moodName,groupName,songCount} from './locale.mjs'
 import {seedInfo,seedCount} from './score.mjs'
 import {garden} from './flower.mjs'
 import {landscape} from './landscape.mjs'
-import {names,length,rate,tail} from './music.mjs'
 import {icon,stages} from './icons.mjs'
+import {duration,stageOrder,stages as form,starts,totalSeconds,passSeconds} from './form.mjs'
+import {newState,emptySong,migrateLoops,moodCandidates,catalogueSong,resumeCatalogue,recipe} from './songs.mjs'
+import {describeDrafts,rankMoods} from './recommend.mjs'
+import {moods,moodId,moodGroups} from './generate.mjs'
 const $=id=>document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 let held=false
 const sky=document.querySelector('.sky')
 let weather
 function view(still){
- const scene=season(index,position(),duration(index,branch),held,still)
+ const scene=season(index,position(),duration(index),held,still)
  scenery(scene,weather)
  return {scene,weather,playing:!!now}
 }
 const scenery=landscape($('landscape'))
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
-import {duration,compact,stageOrder,interlude,bloomArc} from './form.mjs'
-import {upgrade08,migrateLoops,moodCandidates,catalogueSong,resumeCatalogue} from './growth.mjs'
-import {recipe} from './branches.mjs'
-import {describeDrafts,rankMoods} from './recommend.mjs'
-import {moods,moodId,moodGroups} from './generate.mjs'
 const key='motifbloom.a08.v1'
-const initial=upgrade08()
-let state=initial,persistent=true
+let state=newState(),persistent=true
 try{
  // The A.08 storage format is the first with catalogue songs. Leave older keys intact.
  const saved=JSON.parse(localStorage.getItem(key))
  if(Array.isArray(saved?.branches)&&Array.isArray(saved.saved))state=saved
 }catch{persistent=false}
 migrateLoops(state)
-// Keep existing arrangements and legacy data intact. New seeds and mood
-// suggestions do not receive the former listening profile or saved phrases.
-function compositionContext(){
- return {branches:state.branches,active:state.active,personalize:false,saved:[]}
-}
-
-let branch=resumeCatalogue(state)??initial.branches[initial.active]
+let branch=resumeCatalogue(state)??emptySong
 let pair=[],selectedSeed=null
 const offered=new Set()
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 let selected=null
-let index=branch.index,offset=Math.min(Math.max(branch.offset,0),duration(index,branch)),loop=false,active=false
+let index=branch.index,offset=Math.min(Math.max(branch.offset,0),duration(index)),loop=false,active=false
 let audio,master,now=null,next=null,ver=0,plan=0,loading=false
 let toastId,previousVolume=75,lastSec=-1,modal='',resume=false,mini=null,mt=0
-const voices=new Set(),worker=new Worker('./render.mjs',{type:'module'})
+const voices=new Set(),worker=new Worker('./render.mjs?v=a17',{type:'module'})
 const cache=new Map(),promises=new Map()
 let seq=0
 function toast(s){
@@ -82,7 +73,7 @@ function track(st,motif){
  if(!cache.has(k)){
   let id=++seq
   const p=new Promise((resolve,reject)=>{promises.set(id,{resolve,reject});worker.postMessage({id,st,motif})})
-  .then(o=>({l:o.l,r:o.r,wave:o.wave,st,motif}))
+  .then(o=>({l:o.l,r:o.r,wave:o.wave,st}))
   .catch(e=>{cache.delete(k);throw e})
   if(cache.size>=6)cache.delete(cache.keys().next().value)
   cache.set(k,p)
@@ -117,7 +108,7 @@ function cut(v){
  voices.delete(v)
 }
 function position(){
- return now?Math.min(duration(index,branch),now.off+Math.max(0,audio.currentTime-now.time)):offset
+ return now?Math.min(duration(index),now.off+Math.max(0,audio.currentTime-now.time)):offset
 }
 // Stage changes never reset the inactivity timer for the top controls.
 const player=document.querySelector('main')
@@ -160,54 +151,51 @@ function stop(){
  for(const v of voices)cut(v)
  controls();save()
 }
-function memoryFor(st){return recipe(branch,st)}
 function commit(song){
  index=song.st
  timeline.parts.find(p=>p.st===index).wave=song.wave
  lastDraw=-1
  paint();save()
 }
-function playbackLength(st,r){
- return duration(st,r)+(st===5&&compact(r)?0:tail)
+function playbackLength(st){
+ return duration(st)+(st===5?0:tail)
 }
 function adjacent(step){
- const order=stageOrder(branch)
- return order[order.indexOf(index)+step]
+ return stageOrder[index+step]
 }
 async function queue(){
  if(!now)return
  const token=++plan
  const j=loop?index:adjacent(1)
  if(j===undefined){cut(next);next=null;return}
- const motif=memoryFor(j)
+ const motif=recipe(branch,j)
  try{
   const song=await track(j,motif)
   if(token!==plan||!active)return
   buffer(song)
   if(next&&next.time<=audio.currentTime+.02)return
   cut(next)
-  const span=duration(index,branch)
-  const modern=motif?.control?.bloomArc===bloomArc
+  const span=duration(index)
   const channels=b=>[b.getChannelData(0),b.getChannelData(1)]
-  const gain=modern&&j!==index&&span-now.off>=bar
-   ?entryGain(channels(now.song.buffer),channels(song.buffer),span*rate,rate,j):1
+  const gain=j!==index&&span-now.off>=bar
+   ?entryGain(channels(now.song.buffer),channels(song.buffer),span*rate,rate,j,motif):1
   const when=Math.max(now.time+span-now.off,audio.currentTime+.01)
-  next=voice(song,when,0,playbackLength(j,motif),gain,modern&&j===5)
+  next=voice(song,when,0,playbackLength(j),gain,j===5)
   tick()
  }catch{if(token===plan)toast(translate('次の段階を読み込めません。再生し直してください。','The next stage could not load. Please try playing again.'))}
 }
 async function start(st=index,pos=offset){
  if(firstSeed())return
  stop()
- if(pos>=duration(st,branch)-.01)pos=0
+ if(pos>=duration(st)-.01)pos=0
  if(st!==index||pos===0)held=false
  const token=ver
  index=st;offset=pos;loading=true;active=true;paint()
  try{
-  const [,song]=await Promise.all([unlock(),track(index,memoryFor(index))])
+  const [,song]=await Promise.all([unlock(),track(index,recipe(branch,index))])
   if(token!==ver)return
   buffer(song);loading=false
-  now=voice(song,audio.currentTime+.025,pos,playbackLength(st,branch)-pos,1,st===5&&song.motif?.control?.bloomArc===bloomArc)
+  now=voice(song,audio.currentTime+.025,pos,playbackLength(st)-pos,1,st===5)
   commit(song);queue();showTopControls()
  }catch{if(token===ver)fail()}
 }
@@ -218,7 +206,7 @@ function tick(){
    now=next;next=null;offset=0
    commit(now.song);queue()
   }else if(!next&&audio.currentTime>=now.finish){
-   const end=duration(index,branch);stop();offset=end;save();paint()
+   const end=duration(index);stop();offset=end;save();paint()
   }
   const sec=Math.floor(position())
   if(sec!==lastSec){lastSec=sec;save()}
@@ -240,13 +228,8 @@ function tick(){
 // One absolute clock for the slider, labels and drawing. Audio remains stage-relative.
 let timeline,lastDraw=-1
 function makeTimeline(b){
- let total=0
- const parts=stageOrder(b).map(st=>{
-  const from=total
-  total+=duration(st,b)
-  return {st,from,until:total,wave:null}
- })
- return {branch:b,parts,total}
+ const parts=stageOrder.map(st=>({st,from:starts[st],until:starts[st]+duration(st),wave:null}))
+ return {branch:b,parts,total:totalSeconds}
 }
 // Reuse the playback worker and its cache, requesting only one stage at a time.
 // Retain just the small amplitude arrays in the overview, not the audio buffers.
@@ -267,7 +250,7 @@ function update(){
  const text=fmt(elapsed)
  if($('time').textContent!==text)$('time').textContent=text
  $('seek').value=elapsed
- $('seek').setAttribute('aria-valuetext',stageName(index,names[index])+translate('、',', ')+text+' / '+fmt(timeline.total))
+ $('seek').setAttribute('aria-valuetext',stageName(index,form[index].name)+translate('、',', ')+text+' / '+fmt(timeline.total))
  waveform(elapsed)
  if(mini?.v){
   const target=mini.mood===undefined?'data-clip="'+mini.id.slice(-1)+'"':'data-mood="'+mini.mood+'"'
@@ -279,7 +262,7 @@ function update(){
 function controls(){
  $('play').innerHTML=icon(active?'pause':'play')
  $('play').classList.toggle('loading',loading)
- const finished=index===5&&!loop&&position()>=duration(5,branch)-.01
+ const finished=index===5&&!loop&&position()>=duration(5)-.01
  $('play').title=active?translate('一時停止','Pause'):finished?translate('種からもう一度再生','Play again from Seed'):translate('再生','Play')
  $('play').setAttribute('aria-label',$('play').title)
  $('prev').disabled=index===0&&position()===0&&!active
@@ -311,7 +294,7 @@ function paint(){
   $('seek').max=line.total
   if(!firstSeed())setTimeout(()=>fillWaves(line,i),100)
  }
- const road=$('road'),order=stageOrder(branch),at=order.indexOf(i)
+ const road=$('road'),order=stageOrder,at=order.indexOf(i)
  $('seedAction').textContent=firstSeed()?translate('聴き比べて種を選ぶ','Choose a seed'):translate('新しい種','New seed')
  $('remood').setAttribute('aria-label',translate('雰囲気を変える','Change mood')+(mood?translate('、現在は',', currently ')+moodName(mood):''))
  if(road.childElementCount!==order.length){
@@ -322,7 +305,7 @@ function paint(){
  timeline.parts.forEach(({st,from,until},pos)=>{
   const b=road.children[pos]
   b.onclick=()=>start(st,0)
-  const label=stageName(st,names[st]),action=translate(label+'から再生','Play from '+label)
+  const label=stageName(st,form[st].name),action=translate(label+'から再生','Play from '+label)
   b.querySelector('span').textContent=label
   b.setAttribute('aria-label',action)
   b.title=action+translate('（',' (')+fmt(from)+translate('〜','–')+fmt(until)+translate('）',')')
@@ -369,7 +352,7 @@ function waveform(elapsed){
 }
 $('play').onclick=()=>{
  if(active)stop()
- else if(index===5&&!loop&&offset>=duration(5,branch)-.01)start(0,0)
+ else if(index===5&&!loop&&offset>=duration(5)-.01)start(0,0)
  else start()
 }
 $('prev').onclick=()=>start(adjacent(-1)??0,0)
@@ -412,7 +395,7 @@ function beginSeeds(){
  nextPair()
 }
 function nextPair(){
- pair=offerSeeds(compositionContext(),offered,randomSeed())
+ pair=offerSeeds(branch.theme,offered,randomSeed())
  seedScreen()
 }
 function sourceInfo(id){
@@ -457,7 +440,7 @@ function playSeed(i,chain=false){
  endMini()
  if(!state.volume)volume(previousVolume)
  const theme=pair[i]
- mini={id:'seed'+i,chain,st:0,duration:length[0],recipe:{theme}}
+ mini={id:'seed'+i,chain,st:0,duration:passSeconds,recipe:{theme}}
  playMini()
 }
 function seedUI(){
@@ -478,9 +461,8 @@ function moodGrid(){
  const changing=modal==='remood'
  const theme=changing?branch.theme:selectedSeed
  const seed=changing?(branch.seed??48313):randomSeed()
- const context=compositionContext()
- const candidates=moodCandidates(context,theme,null,seed)
- const pages=changing?null:rankMoods(context,describeDrafts(candidates),seed)
+ const candidates=moodCandidates(state.branches.length,theme,seed)
+ const pages=changing?null:rankMoods(describeDrafts(candidates),seed)
  moodSession={candidates,pages,page:0,chosen:null,choices:[],current:changing?moodId(branch):null}
  const pager=changing?'':'<div class="moreMoods"><button id="previousMoods" disabled>'+icon('back')+translate('前の4つ','Previous four')+'</button>'+
   '<button id="nextMoods">'+icon('shuffle')+translate('ほかの雰囲気','More moods')+'</button></div>'
@@ -496,7 +478,7 @@ function moodGrid(){
 // Keep the three project previews outside the library until Grow is pressed.
 function comparisonGrid(){
  const {theme,seed,moods:ids}=sugarCane
- moodSession={candidates:moodCandidates(compositionContext(),theme,null,seed),
+ moodSession={candidates:moodCandidates(state.branches.length,theme,seed),
   pages:[ids],page:0,chosen:null,current:null}
  return '<div class="moodInfo"><span>'+translate('若葉','Leaves')+' · 0:20–0:30</span><span>'+translate('各10秒','10s each')+'</span></div>'+
   '<div class="moodGrid trio" id="moodGrid">'+moodCards()+'</div>'+
@@ -538,7 +520,7 @@ function previewMood(i,remaining=null){
  if(!state.volume)volume(previousVolume)
  moodSession.chosen=null
  // The first four bars of 若葉 keep both seed phrases and include the arrangement.
- mini={id:'mood'+i,mood:i,st:2,duration:length[0],recipe:recipe(i===moodSession.current?branch:draft,2),
+ mini={id:'mood'+i,mood:i,st:2,duration:passSeconds,recipe:recipe(i===moodSession.current?branch:draft,2),
   chain:remaining!==null,remaining}
  playMini()
 }
@@ -577,8 +559,8 @@ function growFromMood(){
  const child=moodSession?.candidates[moodSession.chosen]
  if(selected||!child||child.id!==state.branches.length||moodSession.chosen===moodSession.current)return
  const changing=modal==='remood'
- const st=changing?(index===interlude?4:index):0
- const pos=changing?Math.min(offset,duration(st,child)):0
+ const st=changing?index:0
+ const pos=changing?Math.min(offset,duration(st)):0
  endMini()
  child.createdAt=Date.now()
  state.branches.push(child)

@@ -69,5 +69,5 @@ const paths={
  bud:'<path d="M12 22v-5M12 17C5 15 5 7 12 2C19 7 19 15 12 17ZM12 17Q9 13 3 10Q4 17 12 17Q19 17 21 10Q14 13 12 17ZM10 6Q14 9 14 13M12 19Q9 14 4 15Q6 19 12 19"/>',
  flower:'<circle cx="12" cy="12" r="3"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+i*45+' 12 12)" d="M10.5 9.3C6.5 4 10 1.4 12 1.4S17.5 4 13.5 9.3"/>').join('')
 }
-export const stages=['seed','sprout','leaf','growth','bud','flower','wind']
+export const stages=['seed','sprout','leaf','growth','bud','flower']
 export function icon(name){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+paths[name]+'</svg>'}

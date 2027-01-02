@@ -57,11 +57,12 @@ function addsClash(p,q,t,d,line){
  }
  return false
 }
-export function voiceLoop(notes,start,base,line,harmony,ending){
+export function voiceLoop(notes,start,base,line,harmony,ending,answers=null,fixed=null){
  const low=[]
  for(let j=start;j<notes.length;j++){
   const n=notes[j],[v,time,p,d]=n,t=time-base
-  if(v==='kit'||ending&&t>=5)continue
+  // Fixed events still participate in doubling checks, but never move.
+  if(fixed?.has(n)||v==='kit'||ending&&t>=5)continue
   if(v==='bass'||v==='sub'){low.push(n);continue}
   if(ending||d<.18)continue
   let best=tension(p,t,d,line)
@@ -77,6 +78,8 @@ export function voiceLoop(notes,start,base,line,harmony,ending){
    for(let i=start;i<notes.length;i++){
     const other=notes[i]
     if(i!==j&&other[2]===q&&other[0]!=='kit'&&other[1]<time+d-.065&&other[1]+other[3]>time+.065){
+     // New replies follow the backing. They must never retune it.
+     if(answers?.includes(other)&&!answers.includes(n))continue
      doubles=true;break
     }
    }

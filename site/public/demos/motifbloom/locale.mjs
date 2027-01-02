@@ -11,7 +11,7 @@ export function setLanguage(lang,persist=false){
 }
 try{setLanguage(localStorage.getItem(key) || new URLSearchParams(location.search).get('lang'))}catch{}
 
-const stages=['Seed','Sprout','Leaves','Growth','Bud','Bloom','Interlude']
+const stages=['Seed','Sprout','Leaves','Growth','Bud','Bloom']
 export const stageName=(id,ja)=>t(ja,stages[id])
 export function songTitle(id,en=english){
  if(!en)return seedName(id)

@@ -84,10 +84,10 @@ function arrange([title,icon,hue,voice,reply,mode,touch,seq,order,kit,kicks,acce
   mix,energy,register,palette:harmony[mode],roots:minor?[1,2,5]:[0,3,4],
   offsets:minor?[-2,0,2]:[0,2,-2],low,lag,offbeat:.62+lag*9+energy*.36,
   texture:quiet?'swell':'pad',reply,sub:['deep','metal'].includes(kit),
-  play({key,put,chord,h,odd,hit,lo,low,light,thin,stab,second,lag}){
+  play({key,put,chord,h,odd,hit,lo,low,thin,stab,second,lag}){
    const at=t=>t/4+(t%4===2?lag:t%2?lag*.34:0)
    for(const [i,t] of steps.entries()){
-    if((thin||light)&&i%2&&steps.length>5)continue
+    if(thin&&i%2&&steps.length>5)continue
     const j=indices[i],time=at(t),side=i%2?.24:-.31
     const end=i+1===steps.length?4:at(steps[i+1])
     const gate=Math.max(.18,end-time-.035)
@@ -98,7 +98,7 @@ function arrange([title,icon,hue,voice,reply,mode,touch,seq,order,kit,kicks,acce
      if(i===0)put('pad',.02,h[0],3.76,.038,.27)
     }else if(touch==='echo'){
      key(voice,time,h[j],1.28,.107,side)
-     if(time<3.26&&!light)put(voice,time+.65,h[j],.71,.045,-side)
+     if(time<3.26)put(voice,time+.65,h[j],.71,.045,-side)
     }else{
      const length=touch==='roll'?1.58:touch==='pulse'?.31:.69
      key(voice,time,h[j],length,(steps.length>9?.079:.105)*(i%3?.83:1.2),side)
@@ -107,7 +107,7 @@ function arrange([title,icon,hue,voice,reply,mode,touch,seq,order,kit,kicks,acce
    // A second voice answers in the selected motif's gaps.
    const replyAt=odd?stab:at(2)
    put(reply,replyAt,h[odd?3:1],quiet?1.72:.83,.089,.36)
-   if(!thin&&!light)put(reply,odd?at(2):stab,h[odd?1:2],.7,.066,.25)
+   if(!thin)put(reply,odd?at(2):stab,h[odd?1:2],.7,.066,.25)
    if(walk){
     for(const [step,offset,duration,gain] of walk)low(at(step),lo+offset,duration,gain)
    }else{
@@ -117,9 +117,9 @@ function arrange([title,icon,hue,voice,reply,mode,touch,seq,order,kit,kicks,acce
    }
    for(const t of feet)hit(36,at(t),quiet?.113:t?.187:.26)
    for(const t of back)hit(snare,at(t),volume,.12)
-   if(ticks&&!light){
+   if(ticks){
     for(const [i,t] of ticks.entries())hit(hat,at(t),i%2?.038:.069,-.23)
-   }else if(stride&&!light)for(let t=2;t<16;t+=stride)hit(hat,at(t),t%4===2?.064:.037,-.26)
+   }else if(stride)for(let t=2;t<16;t+=stride)hit(hat,at(t),t%4===2?.064:.037,-.26)
   }}
 }
 export const arrangements=scores.map(arrange)

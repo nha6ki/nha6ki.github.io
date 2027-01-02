@@ -1,42 +1,24 @@
-import {observations} from './taste.mjs'
-// Catalogue playback at four beats per bar, 96 bpm.
-// Each two-bar cell is a melody, a harmonic outline and a performance.
-// Pitches are MIDI numbers; beat positions include the ends of rests.
-import {plan,cycles,duration,compact,interlude,scoreStage,bloomArc} from './form.mjs'
-import {cycleScore} from './cycle.mjs'
+import {duration,stages} from './form.mjs'
+import {rate,tail} from './handoff.mjs'
+import {seedPiano} from './score.mjs'
+import {ensemble} from './ensemble.mjs'
 import {instrument} from './voices.mjs'
+import {weighted} from './level.mjs'
 import {bank} from './bank.mjs'
-export const names=['種','発芽','若葉','成長','つぼみ','開花','間奏']
-export const descriptions=['ピアノの独奏','和音と応答','ベースとリズム','弦の広がり','楽器の掛け合い','主題の回帰','伴奏']
-export const length=cycles.map(n=>10*n)
-import {seedCells} from './score.mjs'
-import {parse} from './features.mjs'
 
-export function arrangement(stage,recall){
- const letters=seedCells(recall?.theme)
- if(stage){
-  if(!recall.cycle)throw new RangeError('Expected a catalogue arrangement')
-  const piano=arrangement(0,{theme:recall.theme})
-  const part=scoreStage(stage,recall)
-  return cycleScore(part===interlude?3:part,recall,piano,plan(stage,recall))
- }
- // Preserve the timing and touch of the original seed preview on every pass.
- const notes=[]
- let seed=19423
- const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- letters.forEach(([,phrase],i)=>{
-  const tune=parse(phrase)
-  tune.forEach(([b,p,l],j)=>{
-   const space=(tune[j+1]?.[0]??8)-b
-   const dur=l??Math.min(space*.93,2)
-   const vel=(.95+.12*rand())*(b%1===0?1:.82)*1.16
-   const beat=8*i+b+(b%1?rand()*.021:0)
-   notes.push(['lead',beat*.625,p,dur*.625,.218*vel,.04])
-  })
- })
- return {letters,notes}
+// Only older saved songs need the previous network. Load it on demand.
+export async function prepareSong(stage,song){
+ if(!stages[stage].passes.includes('refrain')||song.backing?.[1]?.reply||song.legacyReplies)return song
+ const {makeReplies}=await import('./legacy/replies.mjs')
+ return {...song,legacyReplies:makeReplies(song,seedPiano(song.theme).letters)}
 }
-export const rate=24000,tail=1.35
+
+export function arrangement(stage,song){
+ const piano=seedPiano(song.theme)
+ if(stage===0)return piano
+ return ensemble(stage,song,piano,song.legacyReplies)
+}
+
 // Ease the handoff from piano to accompaniment. Keep dynamics within a bar,
 // cap each trim at 2 dB and crossfade it over a beat around each downbeat.
 function balanceBloom(l,r,space,seconds){
@@ -79,35 +61,15 @@ function shapeBloom(l,r){
 // Render the stereo performance at its native rate with sub-sample interpolation.
 // The release continues beyond the next downbeat, never splicing an oscillator.
 export function render(stage,recall,pcm){
- const {letters,notes}=arrangement(stage,recall)
- const seconds=duration(stage,recall)
+ const {notes,answers}=arrangement(stage,recall)
+ const seconds=duration(stage)
  const frames=Math.round((seconds+tail)*rate)
- const l=new Float32Array(frames),r=new Float32Array(frames)
- // A single backing event has two sample components at intermediate timbres.
- const voices=recall?.v===8?notes.flatMap(n=>{
-  if(!n[0].startsWith('blend'))return [n]
-  const angle=Number(n[0].slice(5))*Math.PI/2
-  const make=(kind,gain)=>[kind,n[1],n[2],n[3],n[4]*gain,n[5]]
-  return [make('rhodes',Math.cos(angle)),make('nylon',Math.sin(angle))]
- }):notes
- for(const [kind,t,p,d,v,pan] of voices){
-  const voice=instrument(kind,p,rate)
-  const root=voice?.root??Object.keys(bank[kind]).map(Number).reduce((a,b)=>Math.abs(p-a)<=Math.abs(p-b)?a:b)
-  const samples=voice?.data??pcm
-  const [base,size]=voice?[0,samples.length]:bank[kind][root],speed=2**((p-root)/12)
-  const pos=Math.round(t*rate),gate=Math.round(d*rate),isKit=kind==='kit'
-  const k=voice?.decay??(kind==='pad'?6:kind==='bass'?28:kind==='bell'?6.7:12)
-  const end=Math.min(frames-pos,Math.floor((size-1)/speed),isKit?size:gate+Math.ceil(7*rate/k))
-  const decay=Math.exp(-k/rate)
-  let amp=voice?v:v/32768
-  const L=Math.sqrt(1-pan),R=Math.sqrt(1+pan)
-  for(let j=0;j<end;j++){
-   const a=speed*j,i=Math.floor(a),o=base+i
-   if(!isKit&&j>gate)amp*=decay
-   const y=(samples[o]+(a-i)*(samples[o+1]-samples[o]))*amp
-   l[pos+j]+=y*L;r[pos+j]+=y*R
-  }
- }
+ const polish=recall.control?.polish===1&&recall.control.loop===1
+ // Let the last reply ring into an exposed gap before the piano returns.
+ // Its written gate and the four-bar pulse stay intact.
+ const last=polish&&stage===4?answers.at(-1):null
+ const linger=last&&last[1]+last[3]<seconds-.18?last:null
+ const {l,r}=dry(notes,pcm,frames,recall?.v===8,linger)
  // Short diffuse reflections and a low stereo feedback tail.
  let sq=0
  const n=seconds*rate
@@ -119,20 +81,60 @@ export function render(stage,recall,pcm){
   if(i>7589){l[i]+=.073*r[i-7589];r[i]+=.058*l[i-7411]}
   if(i<n)sq+=(l[i]*l[i]+r[i]*r[i])*.5
  }
- if(stage===5&&recall?.cycle&&recall.control?.bloomArc)balanceBloom(l,r,recall.factors?.space||0,seconds)
- // Do not normalize a sparse interlude up to the loudness of the full band.
- const short=compact(recall,stage)
- const levels=recall?.control?.interlude?[.114,.114,.114,.111,.106,.107,.091]:[.114,.101,.114,.091,.106,.107]
- const level=short?levels[scoreStage(stage,recall)]:.114
- const gain=Math.min(2.5,level/Math.sqrt(sq/n))
- if(stage===5&&seconds===80&&recall?.cycle&&recall.control?.bloomArc===bloomArc)shapeBloom(l,r)
+ if(stage===5)balanceBloom(l,r,recall.factors?.space||0,seconds)
+ // Bud has no piano. Retain its quieter target level.
+ const level=[.114,.114,.114,.111,.091,.107][stage]
+ // Keep the quiet Bud and the peak of Bloom. Correct only part of the
+ // instrument-dependent difference between broadband and weighted power.
+ let trim=1
+ if(polish&&sq>0){
+  const ratio=(weighted(l,0,n)+weighted(r,0,n))/(2*sq)
+  const target=stage===4?.76:.86
+  trim=Math.max(.89,Math.min(1.12,(target/ratio)**.36))
+ }
+ const gain=Math.min(2.5,level*trim/Math.sqrt(sq/n))
+ if(stage===5)shapeBloom(l,r)
+ // The player already fades the final second. Leave the chord audible
+ // into that fade and taper only the very end of the standalone buffer.
+ const release=rate*(polish?.55:1.65)
  const wave=new Float32Array(120)
  for(let j=0;j<frames;j++){
-  const m=gain*(short&&stage===5?Math.min(1,Math.max(0,(n-j)/(1.65*rate))):Math.min(1,(frames-j)/10000))
+  const m=gain*(stage===5?Math.min(1,Math.max(0,(n-j)/release)):Math.min(1,(frames-j)/10000))
   l[j]=.94*Math.tanh(l[j]*m);r[j]=.94*Math.tanh(r[j]*m)
   if(j<n)wave[Math.floor(j*120/n)]+=l[j]*l[j]+r[j]*r[j]
  }
  const peak=Math.max(...wave)
- const cells=recall?.inspect?letters.map((_,i)=>JSON.stringify(notes.filter(n=>Math.floor(n[1]/5)===i))):undefined
- return {cells,letters,traits:observations({letters,notes}),l,r,wave:wave.map(x=>Math.sqrt(x/peak))}
+ return {l,r,wave:wave.map(x=>Math.sqrt(x/peak))}
+}
+
+// A dry stem can be metered without reverb or stage normalization.
+export function dry(notes,pcm,frames,blend=false,linger=null){
+ const l=new Float32Array(frames),r=new Float32Array(frames)
+ // A single backing event has two sample components at intermediate timbres.
+ const voices=blend?notes.flatMap(n=>{
+  if(!n[0].startsWith('blend'))return [n]
+  const angle=Number(n[0].slice(5))*Math.PI/2
+  const make=(kind,gain)=>[kind,n[1],n[2],n[3],n[4]*gain,n[5]]
+  return [make('rhodes',Math.cos(angle)),make('nylon',Math.sin(angle))]
+ }):notes
+ for(const note of voices){
+  const [kind,t,p,d,v,pan]=note
+  const voice=instrument(kind,p,rate)
+  const root=voice?.root??Object.keys(bank[kind]).map(Number).reduce((a,b)=>Math.abs(p-a)<=Math.abs(p-b)?a:b)
+  const samples=voice?.data??pcm
+  const [base,size]=voice?[0,samples.length]:bank[kind][root],speed=2**((p-root)/12)
+  const pos=Math.round(t*rate),gate=Math.round(d*rate),isKit=kind==='kit'
+  const k=note===linger?3.6:voice?.decay??(kind==='pad'?6:kind==='bass'?28:kind==='bell'?6.7:12)
+  const end=Math.min(frames-pos,Math.floor((size-1)/speed),isKit?size:gate+Math.ceil(7*rate/k))
+  const decay=Math.exp(-k/rate)
+  let amp=voice?v:v/32768
+  const L=Math.sqrt(1-pan),R=Math.sqrt(1+pan)
+  for(let j=0;j<end;j++){
+   const a=speed*j,i=Math.floor(a),o=base+i
+   if(!isKit&&j>gate)amp*=decay
+   const y=(samples[o]+(a-i)*(samples[o+1]-samples[o]))*amp
+   l[pos+j]+=y*L;r[pos+j]+=y*R
+  }
+ }
+ return {l,r}
 }

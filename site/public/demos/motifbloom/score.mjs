@@ -1,4 +1,5 @@
 import {notable} from './notable.mjs'
+export const parse=str=>str.split(' ').map(s=>s.split(/[:/]/).map(Number))
 // Only catalogue entries can be used as song seeds.
 const catalogue=new Map(notable.map(s=>[s.id,s]))
 export const seedCount=catalogue.size
@@ -9,10 +10,21 @@ export function seedCells(id){
  if(!entry)throw new RangeError('Unknown catalogue seed')
  return entry.cells
 }
-export const harmony={
- Z:[38,50,54,57,62],
- G:[31,50,54,57,59], F:[30,49,52,57,61], B:[35,50,54,57,61],
- E:[28,50,54,55,59], A:[33,49,55,59,64], D:[38,54,57,61,64],
- C:[37,52,57,59,64], S:[33,50,55,59,62], T:[35,51,57,60,66],
- M:[34,50,53,57,62], H:[30,50,57,61,64]
+export function seedPiano(theme){
+ const letters=seedCells(theme)
+ // Preserve the timing and touch of the original seed preview on every pass.
+ const notes=[]
+ let seed=19423
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ letters.forEach(([,phrase],i)=>{
+  const tune=parse(phrase)
+  tune.forEach(([b,p,l],j)=>{
+   const space=(tune[j+1]?.[0]??8)-b
+   const dur=l??Math.min(space*.93,2)
+   const vel=(.95+.12*rand())*(b%1===0?1:.82)*1.16
+   const beat=8*i+b+(b%1?rand()*.021:0)
+   notes.push(['lead',beat*.625,p,dur*.625,.218*vel,.04])
+  })
+ })
+ return {letters,notes}
 }
