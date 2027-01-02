@@ -394,17 +394,19 @@ main.idle header{
 #contents .guide h3{font-size:1rem;line-height:1.45;font-weight:600;color:var(--ink);margin:0 0 4px}
 #contents .guide p,.guide .origin>div{font-size:.91rem;line-height:1.65;color:#cddced;margin:0;text-wrap:pretty}
 .guide details{border-top:1px solid var(--line);padding:0 3px;margin:0}
-.guide details summary{
+.guide details summary,#guideCredits{
  display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;
  width:auto;cursor:pointer;padding:9px 0;color:#e1ebfa;font-size:.92rem;list-style:none;
 }
 .guide details summary::-webkit-details-marker{display:none}
-.guide summary:focus-visible{outline-offset:-2px}
-.guide summary:after{
+#guideCredits{width:100%;padding-inline:3px;border-top:1px solid var(--line)}
+.guide summary:focus-visible,#guideCredits:focus-visible{outline-offset:-2px}
+.guide summary:after,#guideCredits:after{
  content:'';width:7px;height:7px;margin:0 6px;flex-shrink:0;border:solid currentColor;
  border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-1px,-1px);
 }
-.guide details[open] summary,.guide summary:hover{color:var(--gold)}
+#guideCredits:after{transform:rotate(-45deg)}
+.guide details[open] summary,.guide summary:hover,#guideCredits:hover{color:var(--gold)}
 .guide details[open] summary:after{transform:rotate(225deg)}
 #contents .guide details p,.guide .origin>div{padding:0 0 14px}
 .guide p svg{display:inline;vertical-align:middle;width:18px;height:18px;color:var(--gold)}
@@ -427,14 +429,14 @@ main.idle header{
  .guide li i{width:33px;height:33px}
  .guide li svg{width:19px;height:19px}
  #contents .guide h3{font-size:.94rem}
- #contents .guide p,.guide details summary,.guide .origin>div{font-size:.86rem}
+ #contents .guide p,.guide details summary,#guideCredits,.guide .origin>div{font-size:.86rem}
 }
 @media(max-width:360px){
  .tuneMeta time{flex-basis:100%}
  .tuneMeta{margin-top:2px}
  .tune:not([aria-current]){min-height:82px}
  #contents .guide li{padding-block:6px}
- .guide details summary{min-height:44px}
+ .guide details summary,#guideCredits{min-height:44px}
 }
 
 /* A pair of previews, each with its own selection action. */
@@ -664,16 +666,11 @@ main:not(.firstSeed) .creditEntry{display:none}
  gap:8px;padding:4px 12px;border-radius:24px;background:#061329a6;
 }
 #credits:hover,#credits:focus-visible{color:var(--gold);background:#061329db}
-#guideCredits,#backToHelp{
+#backToHelp{
  display:flex;width:100%;border-top:1px solid var(--line);min-height:48px;
  color:var(--gold);font-size:.9rem;outline-offset:-2px;
 }
-#guideCredits{justify-content:space-between;padding-inline:3px}
-#guideCredits:after{
- content:'';width:7px;height:7px;margin:0 6px;border:solid currentColor;
- border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
-}
-#guideCredits:hover,#backToHelp:hover{color:white}
+#backToHelp:hover{color:white}
 #backToHelp svg{width:18px}
 .creditsPanel{padding:0 5px;overflow-wrap:anywhere}
 .creditsPanel section{border-top:1px solid var(--line);padding:13px 0}
