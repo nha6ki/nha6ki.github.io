@@ -23,7 +23,7 @@ links:
     icon: "github"
 ---
 
-<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=sugar-cane-4">
+<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=sugar-cane-5">
 
 ## One melody, three moods
 
@@ -54,17 +54,32 @@ Listen for the drums in *Sugar Cane*. They enter in Moonlight and play a busier 
 
 ## How the accompaniment takes shape
 
-**Chords.** MotifBloom favors chords that support long notes and notes on strong beats. It [chooses the four chords together](https://github.com/nha6ki/MotifBloom/blob/main/dist/ensemble.mjs) so the bass can move smoothly from the last chord back to the first.
+You choose a four-bar piano melody. Each of the **64 moods** sets the instruments and basic rhythm. MotifBloom fits the chords and short answering phrases to your melody.
 
-**Rhythm.** MotifBloom [counts where notes start](https://github.com/nha6ki/MotifBloom/blob/main/dist/patterns.mjs) in 1,037 four-bar melodies from [Notable Musical Patterns](/projects/notable-musical-patterns/). It uses these patterns to place bass accents in gaps between piano notes.
+<figure class="mb-comparison mb-score">
+  <figcaption><strong><i>Sugar Cane</i> · Snowlight</strong><span>Growth · 0:50–1:00</span></figcaption>
+  <div class="mb-staff" role="img" aria-label="Four bars of Snowlight. The piano plays two notes in the first bar and four in each remaining bar. The chords in bars two and three are identical. Two short notes answer the piano in bar two and two more in bar four.">
+    <div class="mb-count"><span>Bar 1</span><span>Bar 2</span><span>Bar 3</span><span>Bar 4</span></div>
+    <b class="mb-piano">Piano</b><div class="mb-lane mb-piano"><svg viewBox="0 0 1000 97" width="1000" height="97" preserveAspectRatio="none" aria-hidden="true"><rect x="162.564" y="54" width="59.4" height="7" rx="4"/><rect x="224.412" y="81" width="49.5" height="7" rx="4"/><rect x="277.171" y="66" width="54.4" height="7" rx="4"/><rect x="334.086" y="54" width="49.5" height="7" rx="4"/><rect x="386.146" y="45" width="54.4" height="7" rx="4"/><rect x="443.507" y="30" width="54.4" height="7" rx="4"/><rect x="500" y="18" width="49.5" height="7" rx="4"/><rect x="552.568" y="9" width="59.1" height="7" rx="4"/><rect x="667.652" y="9" width="54.4" height="7" rx="4"/><rect x="724.045" y="15" width="49.5" height="7" rx="4"/><rect x="777.152" y="24" width="54.4" height="7" rx="4"/><rect x="834.223" y="33" width="54.4" height="7" rx="4"/><rect x="890.756" y="39" width="49.5" height="7" rx="4"/><rect x="942.995" y="45" width="54.4" height="7" rx="4"/></svg></div>
+    <b class="mb-other">Chords</b><div class="mb-lane mb-other"><svg viewBox="0 0 1000 106" width="1000" height="106" preserveAspectRatio="none" aria-hidden="true"><rect x="2.5" y="90" width="236.2" height="7" rx="4"/><rect x="5.937" y="69" width="236.2" height="7" rx="4"/><rect x="9.375" y="54" width="236.2" height="7" rx="4"/><rect x="12.813" y="33" width="236.2" height="7" rx="4"/><rect x="252.5" y="66" width="236.2" height="7" rx="4"/><rect x="255.937" y="45" width="236.2" height="7" rx="4"/><rect x="259.375" y="30" width="236.2" height="7" rx="4"/><rect x="262.813" y="9" width="236.2" height="7" rx="4"/><rect x="502.5" y="66" width="236.2" height="7" rx="4"/><rect x="505.937" y="45" width="236.2" height="7" rx="4"/><rect x="509.375" y="30" width="236.2" height="7" rx="4"/><rect x="512.813" y="9" width="236.2" height="7" rx="4"/><rect x="752.5" y="81" width="236.2" height="7" rx="4"/><rect x="755.937" y="60" width="236.2" height="7" rx="4"/><rect x="759.375" y="45" width="236.2" height="7" rx="4"/><rect x="762.813" y="24" width="236.2" height="7" rx="4"/></svg></div>
+    <b class="mb-answer">Replies</b><div class="mb-lane mb-answer"><svg viewBox="0 0 1000 46" width="1000" height="46" preserveAspectRatio="none" aria-hidden="true"><rect x="312.5" y="9" width="41.875" height="7" rx="4"/><rect x="470.125" y="30" width="41.875" height="7" rx="4"/><rect x="812.5" y="9" width="41.875" height="7" rx="4"/><rect x="970.125" y="24" width="29.875" height="7" rx="4"/></svg></div>
+  </div>
+  <div class="mb-note">Read left to right. Each line is a note. Within each row, its height shows pitch and its length shows duration.</div>
+</figure>
 
-**Mood.** The browser scores 64 arrangements against your melody. For a busy piano part, it favors a sparse backing. To give you distinct choices, MotifBloom [selects four previews](https://github.com/nha6ki/MotifBloom/blob/main/dist/recommend.mjs) with different instruments and rhythms.
+**Piano.** The melody keeps its original notes and timing. Compare bars 2 and 3. The piano moves higher, but the chord beneath it stays the same.
+
+**Chords.** MotifBloom favors chords that contain the notes the piano holds longest or plays on strong beats. It compares four-bar sequences to keep the bass moving smoothly, even when bar 4 loops back to bar 1.
+
+**Replies.** In bars 2 and 4, a second instrument answers the piano with two notes from the current chord. Both replies start on the same note, but the first drops farther.
+
+**Which two notes?** MotifBloom measures where notes start and how far they rise or fall in 1,037 four-bar excerpts from [Notable Musical Patterns](/projects/notable-musical-patterns/). It favors pitch changes common in bars with a similar rhythm. It uses the timing patterns to place bass accents and looks for gaps between piano notes for the replies.
 
 ## From loop to full piece
 
-MotifBloom reuses the four bars of accompaniment you chose. As the song grows, different instruments take the lead.
+MotifBloom suggests **four contrasting arrangements** from the 64 it creates. For a busy melody, it favors a sparser backing. Once you choose, the same accompaniment carries the piece as different instruments take the lead.
 
-In the [player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Snowlight**, then **Grow with Snowlight**. Jump to **Bud** at **1:00** and listen for the piano’s return.
+In the [player](/demos/motifbloom/?lang=en&compare=sugar-cane), choose **Snowlight**, then **Grow with Snowlight**. Jump to **0:50** to follow the three rows above. At **1:00**, listen for the same two replies without the piano.
 
 <figure class="mb-form">
   <figcaption><strong><i>Sugar Cane</i> · Snowlight</strong></figcaption>
@@ -78,6 +93,6 @@ In the [player](/demos/motifbloom/?lang=en&compare=sugar-cane), select **Snowlig
   </ol>
 </figure>
 
-The animation follows the [audio clock](https://github.com/nha6ki/MotifBloom/blob/main/dist/season.mjs). Drag the playhead back across **1:10** and the petals close again.
+Drag the playhead back across **1:10** and the petals close again. The flower follows the music even when you skip ahead or rewind.
 
 [How I tested all 66,368 combinations](https://github.com/nha6ki/MotifBloom#a17-release-checks)

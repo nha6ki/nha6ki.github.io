@@ -100,6 +100,43 @@
 .mb-bar span + span { box-shadow: inset 1px 0 0 white; }
 .mb-note { margin-top: 1rem; }
 
+/* Four equal bars, with note starts and held durations from Snowlight at 0:50. */
+.mb-staff {
+  --grid: #dcdbe8;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(.5rem, 2vw, 1rem);
+  margin-top: 1rem;
+  font-size: .875rem;
+}
+.mb-count {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  color: var(--muted);
+  font-size: .8125rem;
+  padding-bottom: .4rem;
+}
+.mb-answer { --part: #9d4c11; }
+.mb-staff b { color: var(--part); }
+.mb-lane {
+  background:
+    repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px 25%),
+    repeating-linear-gradient(to right, #fafafe 0 25%, #f0f1f7 25% 50%);
+  border-top: 1px solid var(--grid);
+  box-shadow: inset -1px 0 var(--grid);
+}
+.mb-lane:last-child { border-bottom: 1px solid var(--grid); }
+.mb-lane svg { display: block; width: 100%; fill: var(--part); }
+.mb-lane.mb-piano svg { height: 5.5rem; }
+.mb-lane.mb-other svg { height: 6rem; }
+.mb-lane.mb-answer svg { height: 2.625rem; }
+@media (max-width: 440px) {
+  .mb-staff, .mb-count { font-size: .75rem; }
+}
+
 @media (max-width: 680px) {
   .mb-form .mb-stages li {
     grid-template-columns: 2.25rem auto 1fr;
