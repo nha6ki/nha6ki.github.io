@@ -23,38 +23,45 @@ links:
     icon: "github"
 ---
 
-<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=sugar-cane-5">
+<link rel="stylesheet" href="/projects/motifbloom/figures.css?v=sugar-cane-6">
 
-## One melody, three moods
+## How the 64 moods were designed
 
-Listen for the drums in *Sugar Cane*. They enter in Moonlight and play a busier pattern in Rain. The piano plays the same **14 notes** at the same times in all three versions.
+Each mood has its own arrangement rules, written in advance. They specify which instruments play, which chords to consider, how to play each chord and which beats to accent. The mood picker organizes them into eight groups of eight.
 
-<div class="mb-audition">
-  <a href="/demos/motifbloom/?lang=en&amp;compare=sugar-cane">Compare three versions <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-  <span>Choose <b>Play all</b> for a 30-second comparison.</span>
-</div>
+Two moods in **Weather** show how this works. In *Snowlight*, the notes of each chord enter one by one and linger. In *Rain*, a vibraphone plays over a quick hi-hat pattern. Count eight pulses and listen for the vibraphone on **1, 4 and 7**.
 
-<figure class="mb-comparison">
-  <figcaption><strong>Notes and drum hits in ten seconds</strong> <span>0:20–0:30</span></figcaption>
-  <div class="mb-legend" aria-hidden="true"><span class="mb-piano">Piano</span> <span class="mb-other">Other instruments</span> <span class="mb-drums">Drums</span></div>
-  <div class="mb-sample" role="img" aria-label="Snowlight — sustained chords, no drums. 14 piano notes, 26 notes on other instruments and 0 drum hits.">
-    <div class="mb-mood"><b>Snowlight</b> <span>Sustained chords, no drums</span></div>
-    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span> <span class="mb-other" style="--n:26">26</span></div>
+<figure class="mb-comparison mb-listen">
+  <figcaption><strong>One melody, three moods</strong><span><i>Sugar Cane</i> · 0:20–0:30</span></figcaption>
+  <p>The piano plays the same 14 notes each time. Listen for how the drum pattern changes.</p>
+  <div class="mb-rhythm">
+    <div class="mb-guide" aria-hidden="true"><span>Listen for</span><div><span>Bar 1</span><span>Bar 2</span><span>Bar 3</span><span>Bar 4</span></div><span>Hits</span></div>
+    <div class="mb-groove" role="img" aria-label="Snowlight. Long, glassy chords. No drums.">
+      <div class="mb-voice"><b>Snowlight</b><span>Long, glassy chords</span></div>
+      <div class="mb-dots" aria-hidden="true"></div>
+      <strong>0</strong>
+    </div>
+    <div class="mb-groove" role="img" aria-label="Moonlight. Electric piano and clarinet. Two drum hits in bars one and three, three in bars two and four.">
+      <div class="mb-voice"><b>Moonlight</b><span>Electric piano and clarinet</span></div>
+      <div class="mb-dots" aria-hidden="true"><i style="grid-column:1"></i><i style="grid-column:9"></i><i style="grid-column:17"></i><i style="grid-column:25"></i><i style="grid-column:31"></i><i style="grid-column:33"></i><i style="grid-column:41"></i><i style="grid-column:49"></i><i style="grid-column:57"></i><i style="grid-column:63"></i></div>
+      <strong>10</strong>
+    </div>
+    <div class="mb-groove" role="img" aria-label="Rain. Vibraphone and a brisk hi-hat. Thirteen drum hits per bar, with a shifting kick drum.">
+      <div class="mb-voice"><b>Rain</b><span>Vibraphone and a brisk hi-hat</span></div>
+      <div class="mb-dots" aria-hidden="true"><i style="grid-column:1" class="mb-double"></i><i style="grid-column:3"></i><i style="grid-column:4"></i><i style="grid-column:5"></i><i style="grid-column:7" class="mb-double"></i><i style="grid-column:9"></i><i style="grid-column:11"></i><i style="grid-column:12"></i><i style="grid-column:13"></i><i style="grid-column:15"></i><i style="grid-column:16"></i><i style="grid-column:17" class="mb-double"></i><i style="grid-column:19"></i><i style="grid-column:20"></i><i style="grid-column:21"></i><i style="grid-column:23"></i><i style="grid-column:25"></i><i style="grid-column:27"></i><i style="grid-column:28" class="mb-double"></i><i style="grid-column:29"></i><i style="grid-column:31"></i><i style="grid-column:32"></i><i style="grid-column:33" class="mb-double"></i><i style="grid-column:35"></i><i style="grid-column:36"></i><i style="grid-column:37"></i><i style="grid-column:39" class="mb-double"></i><i style="grid-column:41"></i><i style="grid-column:43"></i><i style="grid-column:44"></i><i style="grid-column:45"></i><i style="grid-column:47"></i><i style="grid-column:48"></i><i style="grid-column:49" class="mb-double"></i><i style="grid-column:51"></i><i style="grid-column:52"></i><i style="grid-column:53"></i><i style="grid-column:55"></i><i style="grid-column:57"></i><i style="grid-column:59"></i><i style="grid-column:60" class="mb-double"></i><i style="grid-column:61"></i><i style="grid-column:63"></i><i style="grid-column:64"></i></div>
+      <strong>52</strong>
+    </div>
   </div>
-  <div class="mb-sample" role="img" aria-label="Moonlight — clarinet and a sparse beat. 14 piano notes, 26 notes on other instruments and 10 drum hits.">
-    <div class="mb-mood"><b>Moonlight</b> <span>Clarinet and a sparse beat</span></div>
-    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span> <span class="mb-other" style="--n:26">26</span> <span class="mb-drums" style="--n:10">10</span></div>
+  <div class="mb-note">Each dot marks a drum hit. Stacked dots show two hits at or near the same instant.</div>
+  <div class="mb-audition">
+    <a href="/demos/motifbloom/?lang=en&amp;compare=sugar-cane">Compare three moods <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    <span>Choose <b>Play all</b> to hear the rows in order (30 seconds).</span>
   </div>
-  <div class="mb-sample" role="img" aria-label="Rain — vibraphone and a busy hi-hat. 14 piano notes, 40 notes on other instruments and 52 drum hits.">
-    <div class="mb-mood"><b>Rain</b> <span>Vibraphone and a busy hi-hat</span></div>
-    <div class="mb-bar"><span class="mb-piano" style="--n:14">14</span> <span class="mb-other" style="--n:40">40</span> <span class="mb-drums" style="--n:52">52</span></div>
-  </div>
-  <div class="mb-note">Each note in a chord counts separately.</div>
 </figure>
 
 ## How the accompaniment takes shape
 
-You choose a four-bar piano melody. Each of the **64 moods** sets the instruments and basic rhythm. MotifBloom fits the chords and short answering phrases to your melody.
+When you choose a four-bar melody, MotifBloom writes an accompaniment for each mood. The mood sets the instruments and basic rhythm. The melody guides the choice of chords and short replies.
 
 <figure class="mb-comparison mb-score">
   <figcaption><strong><i>Sugar Cane</i> · Snowlight</strong><span>Growth · 0:50–1:00</span></figcaption>
@@ -77,7 +84,7 @@ You choose a four-bar piano melody. Each of the **64 moods** sets the instrument
 
 ## From loop to full piece
 
-MotifBloom suggests **four contrasting arrangements** from the 64 it creates. For a busy melody, it favors a sparser backing. Once you choose, the same accompaniment carries the piece as different instruments take the lead.
+MotifBloom suggests **four contrasting arrangements** that suit the melody. For a busy piano part, it favors a sparser backing. The arrangement you pick stays with the song as different instruments take the lead.
 
 In the [player](/demos/motifbloom/?lang=en&compare=sugar-cane), choose **Snowlight**, then **Grow with Snowlight**. Jump to **0:50** to follow the three rows above. At **1:00**, listen for the same two replies without the piano.
 
@@ -94,5 +101,3 @@ In the [player](/demos/motifbloom/?lang=en&compare=sugar-cane), choose **Snowlig
 </figure>
 
 Drag the playhead back across **1:10** and the petals close again. The flower follows the music even when you skip ahead or rewind.
-
-[How I tested all 66,368 combinations](https://github.com/nha6ki/MotifBloom#a17-release-checks)
