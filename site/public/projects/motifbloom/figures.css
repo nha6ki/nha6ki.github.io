@@ -1,4 +1,4 @@
-/* Sugar Cane listening guide, score and six-stage timeline. */
+/* MotifBloom project page. */
 .mb-form, .mb-comparison {
   --ink: #272142;
   --muted: var(--site-muted);
@@ -52,19 +52,19 @@
 .mb-stages li:nth-last-child(2) .mb-mark { color: var(--site-accent); background: #e6e0f4; }
 .mb-stages li:last-child .mb-mark { color: white; background: var(--site-accent); }
 .mb-stages li:last-child b { color: var(--site-accent); }
-.mb-when, .mb-note, .mb-comparison figcaption span {
+.mb-when, .mb-note, .mb-comparison figcaption span, .mb-form figcaption span {
   font-size: .875rem;
   color: var(--muted);
   font-weight: 400;
 }
 .mb-when { white-space: nowrap; }
-.mb-comparison figcaption {
+.mb-comparison figcaption, .mb-form figcaption {
+  justify-content: space-between;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: .15rem .75rem;
 }
-.mb-comparison figcaption { justify-content: space-between; }
 .mb-piano { --part: var(--site-accent); }
 .mb-other { --part: #126e66; }
 /* Each row spans four bars. Drum hits snap to the nearest sixteenth. */
@@ -114,9 +114,67 @@
   .mb-groove strong::after { content: " hits"; }
   .mb-groove strong { font-size: .8125rem; }
 }
-.mb-note { margin-top: 1rem; }
+.mb-note { margin-top: .875rem; line-height: 1.5; }
 
-/* Four equal bars, with note starts and held durations from Snowlight at 0:50. */
+/* The sustained chords are shared across the three ten-second excerpts. */
+.mb-switch {
+  position: relative;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: .375rem;
+}
+.mb-switch legend, .mb-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mb-switch label {
+  cursor: pointer;
+  border: 1px solid var(--site-rule);
+  border-radius: .55rem;
+  color: var(--ink);
+  background: #faf9fd;
+  text-align: center;
+  padding: .5rem 0;
+  font-size: .9375rem;
+  font-weight: 650;
+}
+.mb-switch label span { display: block; font-size: .8125rem; font-weight: 450; }
+.mb-switch label:hover { border-color: var(--site-accent); }
+.mb-switch input:checked + label { background: var(--site-accent); color: white; border-color: var(--site-accent); }
+.mb-switch input:focus-visible + label { outline: 2px solid var(--site-accent); outline-offset: 2px; }
+.mb-staff, .mb-transition { grid-column: 1 / -1; }
+.mb-transition { margin-top: .5rem; color: var(--ink); font-size: .9375rem; min-height: 2.9em; }
+.mb-transition span { display: none; }
+#mb-growth:checked ~ .mb-transition #mb-growth-desc,
+#mb-bud:checked ~ .mb-transition #mb-bud-desc,
+#mb-bloom:checked ~ .mb-transition #mb-bloom-desc { display: block; }
+.mb-lane { position: relative; }
+#mb-bud:checked ~ .mb-staff .mb-piano svg,
+#mb-bloom:checked ~ .mb-staff .mb-answer svg { visibility: hidden; }
+#mb-bud:checked ~ .mb-staff .mb-lane.mb-piano::after,
+#mb-bloom:checked ~ .mb-staff .mb-lane.mb-answer::after {
+  content: "Rest";
+  color: var(--site-muted);
+  font-size: .8125rem;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+@media (max-width: 440px) {
+  .mb-switch label { font-size: .875rem; }
+  .mb-switch label span { font-size: .75rem; }
+  .mb-transition { min-height: 4.35em; }
+}
+
 .mb-staff {
   --grid: #dcdbe8;
   display: grid;
@@ -165,7 +223,7 @@
   .mb-cue { grid-column: 2 / -1; }
 }
 @media (max-width: 440px) {
-  .mb-comparison figcaption span { flex-basis: 100%; }
+  .mb-comparison figcaption span, .mb-form figcaption span { flex-basis: 100%; }
 }
 @media print {
   .mb-form, .mb-comparison { break-inside: avoid; print-color-adjust: exact; }
